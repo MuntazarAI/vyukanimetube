@@ -124,7 +124,7 @@ export default function WatchSection() {
         const animeById = new Map<string, string>(
           (Array.isArray(data.anime) ? data.anime : []).map((item: { id: string; title: string }) => [item.id, item.title])
         )
-        const episodesById = new Map<string, { id: string; anime_id: string; season_id?: string; title: string; episode_number: number }>(
+        const episodesById = new Map<string, { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null }>(
           (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null }) => [item.id, item])
         )
         const seasons = new Map<string, { id: string; title: string; order_index: number }>((Array.isArray(data.seasons) ? data.seasons : []).map((season: { id: string; title: string; order_index: number }) => [season.id, season]))
