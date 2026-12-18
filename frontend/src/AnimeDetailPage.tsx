@@ -28,6 +28,7 @@ interface CanonicalEpisode {
   episode_number: number
   synopsis?: string
   duration_seconds?: number | null
+  thumbnail_url?: string | null
   air_date?: string | null
   episode_type?: string
 }
@@ -194,7 +195,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
                         const offer = offerByEpisode.get(episode.id)
                         return (
                           <article className="verified-episode-row" key={episode.id}>
-                            <div className="verified-episode-number">{String(episode.episode_number).padStart(2, '0')}</div>
+                            {episode.thumbnail_url ? <img className="verified-episode-thumb" src={episode.thumbnail_url} alt="" loading="lazy" /> : <div className="verified-episode-number">{String(episode.episode_number).padStart(2, '0')}</div>}
                             <div className="verified-episode-copy">
                               <strong>{episode.title}</strong>
                               <span>{episode.episode_type === 'special' ? 'Special' : 'Episode'} {episode.episode_number}{episode.air_date ? ` · ${episode.air_date}` : ''}{episode.duration_seconds ? ` · ${Math.round(episode.duration_seconds / 60)} min` : ''}</span>
@@ -202,7 +203,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
                             </div>
                             {offer?.embed_url
                               ? <button className="verified-play-button" onClick={() => playEpisode(episode.id)}><Play size={13} fill="currentColor" /> Play</button>
-                              : <span className="verified-unavailable">Not playable in India</span>}
+                              : offer?.official_url ? <a className="verified-provider-link" href={offer.official_url} target="_blank" rel="noreferrer">Open provider <ExternalLink size={11} /></a> : <span className="verified-unavailable">Not available in India</span>}
                           </article>
                         )
                       })}
