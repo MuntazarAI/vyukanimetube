@@ -57,7 +57,8 @@ def build_catalog_from_approved_episodes(
         if any(record.get(flag) is not True for flag in required_flags):
             rejected.append(f"record {index}: required approval/review gates are incomplete")
             continue
-        if record.get("provider", "").casefold() != "youtube":
+        provider = record.get("provider")
+        if not isinstance(provider, str) or provider.casefold() != "youtube":
             rejected.append(f"record {index}: unsupported provider")
             continue
         if not isinstance(video_id, str) or not YOUTUBE_ID.fullmatch(video_id):
