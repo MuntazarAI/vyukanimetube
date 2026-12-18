@@ -242,7 +242,7 @@ export default function WatchSection() {
       )}
 
       {resumeEpisode && !selected && <button className="genre-chip resume-last-episode" onClick={() => chooseEpisode(resumeEpisode)}>Continue {resumeEpisode.anime_title} · {resumeEpisode.season_title} · EP {resumeEpisode.episode_number}{progress[resumeEpisode.id] ? ` · ${formatPlaybackTime(progress[resumeEpisode.id].seconds)} / ${formatPlaybackTime(progress[resumeEpisode.id].duration)}` : ''}</button>}
-      {continueWatching.length > 0 && !selected && (
+      {continueWatching.length > 0 && (
         <div className="continue-watching-shelf" aria-label="Continue watching">
           <h3>Continue watching</h3>
           <div className="continue-watching-items">
