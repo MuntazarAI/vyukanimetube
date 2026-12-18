@@ -4,8 +4,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from app import catalog
+from app import catalog, metadata_catalog
 from app.main import (
+    get_metadata_catalog,
     get_recommendation_rankings,
     get_related_anime,
     get_recommendation_taxonomy,
@@ -61,3 +62,105 @@ def test_missing_exports_return_empty_payloads(tmp_path, monkeypatch):
     assert get_recommendation_rankings()["count"] == 0
     assert get_related_anime("unknown")["related"] == []
     assert get_recommendation_taxonomy()["tags"] == []
+
+
+
+def test_metadata_catalog_excludes_pending_sources(tmp_path, monkeypatch):
+    registry = tmp_path / "registry.json"
+    processed = tmp_path / "processed"
+    source_dir = processed / "kitsu"
+    source_dir.mkdir(parents=True)
+    registry.write_text(json.dumps({
+        "sources": [{
+            "id": "kitsu",
+            "type": "metadata",
+            "status": "pending_review",
+            "production_allowed": False,
+        }]
+    }), encoding="utf-8")
+    (source_dir / "batch.json").write_text(json.dumps({
+        "records": [{
+            "id": "kitsu-1",
+            "title": "Example",
+            "metadata_source": "Kitsu",
+            "source_id": "1",
+        }]
+    }), encoding="utf-8")
+    monkeypatch.setattr(metadata_catalog, "REGISTRY_PATH", registry)
+    monkeypatch.setattr(metadata_catalog, "PROCESSED_DIR", processed)
+
+    response = get_metadata_catalog()
+
+    assert response["count"] == 0
+    assert response["anime"] == []
+    assert response["source"] == "no_approved_metadata"
+
+
+def test_metadata_catalog_loads_only_approved_matching_source_records(tmp_path, monkeypatch):
+    registry = tmp_path / "registry.json"
+    processed = tmp_path / "processed"
+    kitsu_dir = processed / "kitsu"
+    other_dir = processed / "other"
+    kitsu_dir.mkdir(parents=True)
+    other_dir.mkdir(parents=True)
+    registry.write_text(json.dumps({
+        "sources": [
+            {
+                "id": "kitsu",
+                "type": "metadata",
+                "status": "approved",
+                "production_allowed": True,
+            },
+            {
+                "id": "other",
+                "type": "metadata",
+                "status": "pending_review",
+                "production_allowed": False,
+            },
+            {
+                "id": "community",
+                "type": "community_reviews",
+                "status": "approved",
+                "production_allowed": True,
+            },
+        ]
+    }), encoding="utf-8")
+    (kitsu_dir / "batch.json").write_text(json.dumps({
+        "records": [
+            {
+                "id": "kitsu-1",
+                "title": "Approved Example",
+                "metadata_source": "Kitsu",
+                "source_id": "1",
+            },
+            {
+                "id": "wrong-source-2",
+                "title": "Wrong Source",
+                "metadata_source": "other",
+                "source_id": "2",
+            },
+        ]
+    }), encoding="utf-8")
+    (other_dir / "batch.json").write_text(json.dumps({
+        "records": [{
+            "id": "other-1",
+            "title": "Pending Example",
+            "metadata_source": "other",
+            "source_id": "1",
+        }]
+    }), encoding="utf-8")
+    monkeypatch.setattr(metadata_catalog, "REGISTRY_PATH", registry)
+    monkeypatch.setattr(metadata_catalog, "PROCESSED_DIR", processed)
+
+    response = get_metadata_catalog()
+
+    assert response["count"] == 1
+    assert response["anime"][0]["id"] == "kitsu-1"
+    assert response["source"] == "approved_metadata"
+
+
+def test_metadata_catalog_returns_empty_when_registry_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(metadata_catalog, "REGISTRY_PATH", tmp_path / "missing.json")
+    monkeypatch.setattr(metadata_catalog, "PROCESSED_DIR", tmp_path / "processed")
+
+    assert get_metadata_catalog()["anime"] == []
