@@ -267,7 +267,7 @@ def test_anilist_discovery_maps_metadata_without_granting_playback_rights(monkey
         }],
     })
 
-    response = get_anime_discovery(search="Example", genre="", page=1, per_page=24)
+    response = get_anime_discovery(search="Example", genre="", page=1, per_page=24, sort="TRENDING_DESC")
 
     assert response["count"] == 1
     assert response["anime"][0]["id"] == "anilist-21"
@@ -276,21 +276,22 @@ def test_anilist_discovery_maps_metadata_without_granting_playback_rights(monkey
     assert response["anime"][0]["metadata_source"] == "AniList"
     assert response["anime"][0]["rights_status"] == "metadata_only"
     assert response["has_next_page"] is True
+    assert response["sort"] == "TRENDING_DESC"
     assert "rights" in response["notice"].lower()
 
 
 def test_anilist_discovery_clamps_pagination_and_caches(monkeypatch):
     monkeypatch.setattr(anilist_catalog, "_CACHE", {})
     calls = []
-    def fake_fetch(search, genre, page, per_page):
-        calls.append((search, genre, page, per_page))
+    def fake_fetch(search, genre, sort, page, per_page):
+        calls.append((search, genre, sort, page, per_page))
         return {"pageInfo": {"hasNextPage": False}, "media": []}
     monkeypatch.setattr(anilist_catalog, "_fetch_page", fake_fetch)
 
-    first = anilist_catalog.discover_anime("  ", "", page=-5, per_page=500)
-    second = anilist_catalog.discover_anime("", "", page=1, per_page=50)
+    first = anilist_catalog.discover_anime("  ", "", page=-5, per_page=500, sort="not-a-sort")
+    second = anilist_catalog.discover_anime("", "", page=1, per_page=50, sort="POPULARITY_DESC")
 
-    assert calls == [("", "", 1, 50)]
+    assert calls == [("", "", "POPULARITY_DESC", 1, 50)]
     assert first == second
     assert first["per_page"] == 50
 
@@ -306,3 +307,23 @@ def test_anilist_discovery_returns_gateway_error_on_provider_failure(monkeypatch
         assert exc.status_code == 502
     else:
         raise AssertionError("Expected AniList failure to become HTTP 502")
+
+
+
+def test_anilist_discovery_uses_sort_in_cache_key(monkeypatch):
+    monkeypatch.setattr(anilist_catalog, "_CACHE", {})
+    calls = []
+
+    def fake_fetch(search, genre, sort, page, per_page):
+        calls.append(sort)
+        return {"pageInfo": {"hasNextPage": False}, "media": []}
+
+    monkeypatch.setattr(anilist_catalog, "_fetch_page", fake_fetch)
+    trending = anilist_catalog.discover_anime(sort="TRENDING_DESC")
+    top_rated = anilist_catalog.discover_anime(sort="SCORE_DESC")
+    trending_again = anilist_catalog.discover_anime(sort="TRENDING_DESC")
+
+    assert calls == ["TRENDING_DESC", "SCORE_DESC"]
+    assert trending["sort"] == "TRENDING_DESC"
+    assert top_rated["sort"] == "SCORE_DESC"
+    assert trending_again == trending

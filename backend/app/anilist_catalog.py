@@ -12,12 +12,12 @@ import json
 
 API_URL = "https://graphql.anilist.co"
 CACHE_TTL_SECONDS = 300
-_CACHE: dict[tuple[str, str, int, int], tuple[float, dict[str, Any]]] = {}
+_CACHE: dict[tuple[str, str, str, int, int], tuple[float, dict[str, Any]]] = {}
 _QUERY = """
-query ($page: Int, $perPage: Int, $search: String, $genre: String) {
+query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [MediaSort!]) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { currentPage hasNextPage }
-    media(type: ANIME, sort: POPULARITY_DESC, search: $search, genre: $genre) {
+    media(type: ANIME, sort: $sort, search: $search, genre: $genre) {
       id
       title { romaji english native }
       description(asHtml: false)
@@ -35,7 +35,7 @@ query ($page: Int, $perPage: Int, $search: String, $genre: String) {
 """
 
 
-def _fetch_page(search: str, genre: str, page: int, per_page: int) -> dict[str, Any]:
+def _fetch_page(search: str, genre: str, sort: str, page: int, per_page: int) -> dict[str, Any]:
     body = json.dumps({
         "query": _QUERY,
         "variables": {
@@ -43,6 +43,7 @@ def _fetch_page(search: str, genre: str, page: int, per_page: int) -> dict[str, 
             "perPage": per_page,
             "search": search or None,
             "genre": genre or None,
+            "sort": sort,
         },
     }).encode("utf-8")
     request = Request(
@@ -75,19 +76,23 @@ def _clean_description(value: Any) -> str:
     return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]*>", " ", value))).strip()
 
 
-def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: int = 24) -> dict[str, Any]:
+def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: int = 24, sort: str = "POPULARITY_DESC") -> dict[str, Any]:
     """Return paginated, unreviewed anime metadata; never video playback offers."""
     normalized_search = search.strip()[:100]
     normalized_genre = genre.strip()[:40]
     page = max(1, min(int(page), 1000))
     per_page = max(1, min(int(per_page), 50))
-    key = (normalized_search.casefold(), normalized_genre.casefold(), page, per_page)
+    allowed_sorts = {"TRENDING_DESC", "POPULARITY_DESC", "SCORE_DESC", "START_DATE_DESC"}
+    normalized_sort = sort.strip().upper() if isinstance(sort, str) else "POPULARITY_DESC"
+    if normalized_sort not in allowed_sorts:
+        normalized_sort = "POPULARITY_DESC"
+    key = (normalized_search.casefold(), normalized_genre.casefold(), normalized_sort, page, per_page)
     now = time.monotonic()
     cached = _CACHE.get(key)
     if cached and now - cached[0] < CACHE_TTL_SECONDS:
         return cached[1]
 
-    page_data = _fetch_page(normalized_search, normalized_genre, page, per_page)
+    page_data = _fetch_page(normalized_search, normalized_genre, normalized_sort, page, per_page)
     records = []
     media_items = page_data.get("media", [])
     if not isinstance(media_items, list):
@@ -128,6 +133,7 @@ def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: i
         "anime": records,
         "page": page,
         "per_page": per_page,
+        "sort": normalized_sort,
         "has_next_page": page_info.get("hasNextPage") is True,
         "source": "anilist_live_discovery",
         "notice": "Metadata discovery only. Video rights, regional availability, and embedding permission are reviewed separately.",

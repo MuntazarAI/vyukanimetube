@@ -69,6 +69,7 @@ function App() {
   const [discoveryStatus, setDiscoveryStatus] = useState('loading')
   const [discoveryError, setDiscoveryError] = useState('')
   const [discoveryPage, setDiscoveryPage] = useState(1)
+  const [discoverySort, setDiscoverySort] = useState<'TRENDING_DESC' | 'POPULARITY_DESC' | 'SCORE_DESC' | 'START_DATE_DESC'>('TRENDING_DESC')
   const [discoveryHasNextPage, setDiscoveryHasNextPage] = useState(false)
   const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
   const [rankings, setRankings] = useState<Ranking[]>([])
@@ -190,7 +191,7 @@ function App() {
     const timer = window.setTimeout(async () => {
       setDiscoveryStatus('loading')
       setDiscoveryError('')
-      const params = new URLSearchParams({ page: String(discoveryPage), per_page: '24' })
+      const params = new URLSearchParams({ page: String(discoveryPage), per_page: '24', sort: discoverySort })
       if (query.trim()) params.set('search', query.trim())
       if (genre !== 'All') params.set('genre', genre)
       try {
@@ -216,7 +217,7 @@ function App() {
       }
     }, 300)
     return () => { window.clearTimeout(timer); controller.abort() }
-  }, [query, genre, discoveryPage])
+  }, [query, genre, discoveryPage, discoverySort])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -535,6 +536,7 @@ function App() {
             <span className="pipeline-status">{discoveryStatus === 'available' ? 'ANILIST LIVE' : discoveryStatus === 'loading' ? 'LOADING' : 'SOURCE OFFLINE'}</span>
           </div>
           <p className="muted-note">Catalogue information is supplied by AniList. It does not imply that an episode is licensed, available in India, or approved for playback.</p>
+          <div className="catalog-toolbar"><label htmlFor="catalog-sort">Sort anime</label><select id="catalog-sort" value={discoverySort} onChange={event => { setDiscoverySort(event.target.value as typeof discoverySort); setDiscoveryPage(1) }}><option value="TRENDING_DESC">Trending</option><option value="POPULARITY_DESC">Most popular</option><option value="SCORE_DESC">Top rated</option><option value="START_DATE_DESC">Recently released</option></select></div>
           {discoveryStatus === 'loading' && <div className="empty-state">Discovering anime titles...</div>}
           {discoveryStatus === 'unavailable' && <div className="empty-state">Live anime discovery is unavailable. {discoveryError} Approved metadata records: {metadataAnime.length}.</div>}
           {discoveryStatus === 'available' && (
@@ -594,7 +596,7 @@ function App() {
               </h2>
               <p>Explore stories from across the anime universe.</p>
             </div>
-            <button onClick={() => { setGenre('All'); setQuery(''); setDiscoveryPage(1) }}>
+            <button onClick={() => { setGenre('All'); setQuery(''); setDiscoverySort('TRENDING_DESC'); setDiscoveryPage(1) }}>
               Reset filters ↗
             </button>
           </div>
