@@ -3,6 +3,10 @@ import { Search, X } from 'lucide-react'
 
 interface WatchEpisode {
   id: string
+  anime_id: string
+  season_id: string
+  season_title: string
+  season_order: number
   anime_title: string
   episode_number: number
   episode_title: string
@@ -48,6 +52,7 @@ function languageName(code: string) {
 
 export default function WatchSection() {
   const [episodes, setEpisodes] = useState<WatchEpisode[]>([])
+  const [lastEpisode, setLastEpisode] = useState(() => { try { return localStorage.getItem('vyuk-last-episode') ?? '' } catch { return '' } })
   const [selected, setSelected] = useState<WatchEpisode | null>(null)
   const [candidates, setCandidates] = useState<DiscoveredCandidate[]>([])
   const [subtitleLanguage, setSubtitleLanguage] = useState('off')
@@ -69,9 +74,10 @@ export default function WatchSection() {
         const animeById = new Map<string, string>(
           (Array.isArray(data.anime) ? data.anime : []).map((item: { id: string; title: string }) => [item.id, item.title])
         )
-        const episodesById = new Map<string, { id: string; anime_id: string; title: string; episode_number: number }>(
-          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; title: string; episode_number: number }) => [item.id, item])
+        const episodesById = new Map<string, { id: string; anime_id: string; season_id?: string; title: string; episode_number: number }>(
+          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; season_id?: string; title: string; episode_number: number }) => [item.id, item])
         )
+        const seasons = new Map<string, { id: string; title: string; order_index: number }>((Array.isArray(data.seasons) ? data.seasons : []).map((season: { id: string; title: string; order_index: number }) => [season.id, season]))
         const offers = Array.isArray(data.provider_offers) ? data.provider_offers : []
         const playableIds = new Set<string>(Array.isArray(data.playable_episode_ids) ? data.playable_episode_ids : [])
         const approved: WatchEpisode[] = offers
@@ -81,6 +87,10 @@ export default function WatchSection() {
             if (!episode) return []
             return [{
               id: episode.id,
+              anime_id: episode.anime_id,
+              season_id: episode.season_id ?? '',
+              season_title: seasons.get(episode.season_id ?? '')?.title ?? 'Episodes',
+              season_order: seasons.get(episode.season_id ?? '')?.order_index ?? 0,
               anime_title: animeById.get(episode.anime_id) ?? 'Unknown anime',
               episode_number: episode.episode_number,
               episode_title: episode.title,
@@ -92,7 +102,7 @@ export default function WatchSection() {
               audio_languages: offer.audio_languages ?? [],
             }]
           })
-        setEpisodes(approved)
+        setEpisodes(Array.from(new Map(approved.map(episode => [episode.id, episode])).values()))
         setSelected(null)
         setStatus(approved.length ? 'ready' : 'empty')
       })
@@ -135,13 +145,14 @@ export default function WatchSection() {
   const groupedEpisodes = useMemo(() => {
     const groups = new Map<string, WatchEpisode[]>()
     for (const episode of episodes) {
-      const current = groups.get(episode.anime_title) ?? []
+      const current = groups.get(episode.anime_id) ?? []
       current.push(episode)
-      groups.set(episode.anime_title, current)
+      groups.set(episode.anime_id, current)
     }
-    return Array.from(groups.entries()).map(([title, items]) => ({
-      title,
-      episodes: items.sort((a, b) => a.episode_number - b.episode_number),
+    return Array.from(groups.entries()).map(([id, items]) => ({
+      id,
+      title: items[0].anime_title,
+      episodes: items.sort((a, b) => a.season_order - b.season_order || a.episode_number - b.episode_number),
     }))
   }, [episodes])
 
@@ -153,12 +164,15 @@ export default function WatchSection() {
     )
   }, [episodes, searchQuery])
 
-  const activeSeries = selected ? groupedEpisodes.find(group => group.title === selected.anime_title)?.episodes ?? [] : []
+  const activeSeries = selected ? groupedEpisodes.find(group => group.id === selected.anime_id)?.episodes ?? [] : []
   const activeIndex = activeSeries.findIndex(episode => episode.id === selected?.id)
   function chooseEpisode(episode: WatchEpisode) {
     setSelected(episode)
+    setLastEpisode(episode.id)
+    try { localStorage.setItem('vyuk-last-episode', episode.id) } catch { /* Storage unavailable */ }
     setSubtitleLanguage('off')
   }
+  const resumeEpisode = episodes.find(episode => episode.id === lastEpisode)
   const embedUrl = selected
     ? `${selected.embed_url}${selected.embed_url.includes('?') ? '&' : '?'}cc_load_policy=${subtitleLanguage === 'off' ? '0' : '1'}${subtitleLanguage === 'off' ? '' : `&cc_lang_pref=${encodeURIComponent(subtitleLanguage)}`}`
     : ''
@@ -182,6 +196,7 @@ export default function WatchSection() {
         </div>
       )}
 
+      {resumeEpisode && !selected && <button className="genre-chip" onClick={() => chooseEpisode(resumeEpisode)}>Return to {resumeEpisode.anime_title} · {resumeEpisode.season_title} · Episode {resumeEpisode.episode_number}</button>}
       {status === 'ready' && (
         <div className="watch-layout">
           {!selected && <div className="empty-state">Choose an episode from the series library to start watching.</div>}
@@ -203,7 +218,7 @@ export default function WatchSection() {
                 {selected.poster_url && <img className="watch-poster" src={selected.poster_url} alt={selected.anime_title + ' official poster'} />}
                 <div>
                   <h3>{selected.anime_title}</h3>
-                  <p>Episode {selected.episode_number}: {selected.episode_title}</p>
+                  <p>{selected.season_title} · Episode {selected.episode_number}: {selected.episode_title}</p>
                 </div>
               </div>
               <a href={selected.source_url} target="_blank" rel="noreferrer">Open official source ↗</a>
@@ -244,7 +259,7 @@ export default function WatchSection() {
               const matching = group.episodes.filter(episode => visibleEpisodes.some(visible => visible.id === episode.id))
               if (!matching.length) return null
               return (
-                <div className="episode-series" key={group.title}>
+                <div className="episode-series" key={group.id}>
                   <h4>{group.title}<small>{matching.length} episode{matching.length === 1 ? '' : 's'}</small></h4>
                   {matching.map(episode => (
                     <button
@@ -253,7 +268,7 @@ export default function WatchSection() {
                       onClick={() => chooseEpisode(episode)}
                     >
                       {episode.poster_url && <img className="episode-thumb" src={episode.poster_url} alt="" />}
-                      <span>EP {episode.episode_number}</span>
+                      <span>{episode.season_title} · EP {episode.episode_number}</span>
                       <span>{episode.episode_title}</span>
                       <span>▶</span>
                     </button>
