@@ -32,6 +32,17 @@ def _valid_episode(item):
     if not isinstance(video_id, str) or not YOUTUBE_ID.fullmatch(video_id):
         return None
 
+    # A channel being official does not prove this individual video is
+    # authorised for embedding or available in the user's region.
+    if item.get("embedding_reviewed") is not True:
+        return None
+    rights_evidence_url = item.get("rights_evidence_url")
+    if not isinstance(rights_evidence_url, str) or not rights_evidence_url.startswith("https://"):
+        return None
+    regions = item.get("available_regions")
+    if not isinstance(regions, list) or "IN" not in regions:
+        return None
+
     episode_number = item.get("episode_number")
     if isinstance(episode_number, bool) or not isinstance(episode_number, int):
         return None
