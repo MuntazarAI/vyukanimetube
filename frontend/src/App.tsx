@@ -46,9 +46,11 @@ interface Ranking {
 }
 interface TaxonomyTag { name: string; mentions: number }
 
-const genres = [
-  'All', 'Action', 'Adventure', 'Fantasy', 'Mystery',
-  'Sci-Fi', 'Drama', 'Psychological', 'Romance'
+const baseGenres = [
+  'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Historical',
+  'Horror', 'Mecha', 'Mystery', 'Music', 'Psychological', 'Romance',
+  'Sci-Fi', 'School', 'Slice of Life', 'Sports', 'Supernatural',
+  'Thriller', 'Isekai'
 ]
 
 function App() {
@@ -196,6 +198,17 @@ function App() {
     }
   }
 
+  const availableGenres = useMemo(() => {
+    const discovered = metadataAnime.flatMap(item => item.genres ?? [])
+    const seeded = anime.map(item => item.genre)
+    const unique = new Map<string, string>()
+    for (const value of [...baseGenres, ...seeded, ...discovered]) {
+      const label = value.trim()
+      if (label) unique.set(label.toLocaleLowerCase(), label)
+    }
+    return ['All', ...Array.from(unique.values()).sort((a, b) => a.localeCompare(b))]
+  }, [anime, metadataAnime])
+
   const filtered = useMemo(() => anime.filter(item => {
     const matchesGenre = genre === 'All' || item.genre === genre
     const matchesQuery = item.title
@@ -290,12 +303,12 @@ function App() {
           <div className="section-heading">
             <div>
               <h2>Explore by genre</h2>
-              <p>Find your next favourite story.</p>
+              <p>Browse action, fantasy, comedy, mystery, sci-fi and more. Genres are also collected from approved anime metadata.</p>
             </div>
           </div>
 
           <div className="genre-list">
-            {genres.map(item => (
+            {availableGenres.map(item => (
               <button
                 key={item}
                 className={`genre-chip ${genre === item ? 'selected' : ''}`}
@@ -385,7 +398,9 @@ function App() {
                     <h3>{item.title}</h3>
                     <p>{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
                     <div className="reason-tags">
-                      {(item.genres ?? []).slice(0, 5).map(value => <span key={value}>{value}</span>)}
+                      {(item.genres ?? []).map(value => (
+                        <button className="genre-chip metadata-genre-chip" key={value} onClick={() => setGenre(value)}>{value}</button>
+                      ))}
                     </div>
                     {item.description && <p className="metadata-description">{item.description}</p>}
                     <small>Source: {item.metadata_source}</small>
