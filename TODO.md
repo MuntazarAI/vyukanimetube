@@ -108,3 +108,29 @@ New episode every week, watch inside the site, login like Crunchyroll.
 - No downloading, copying, or re-hosting YouTube video files.
 - No fake ratings, votes, or subtitle/audio promises.
 - Unapproved discoveries stay in the review queue, never in the player.
+
+## From the Crunchyroll study (`docs/CRUNCHYROLL_STUDY.md`)
+
+Adopt next, in order:
+
+- [ ] User action: create a free YouTube Data API key (Google Cloud) and set
+      repo secret `YOUTUBE_API_KEY` (`gh secret set YOUTUBE_API_KEY`). CI
+      plumbing is done: full-archive discovery + technical verify activate
+      automatically when the secret exists; without it, recent-feed mode
+      continues unchanged.
+- [ ] After the first full-archive scan: approve Japanese-audio versions
+      wherever embedding is allowed (Ani-One pattern); keep Muse
+      EN-sub versions as link-only (embedding disabled by channel,
+      browser-verified Dec 2026).
+- [ ] Google login + Postgres (Phase 5): server-side watchlist, progress,
+      profiles, per-profile audio/subtitle defaults.
+- [ ] Deployment: Docker/hosting for backend + static frontend; health
+      endpoint and CORS env already exist.
+- [ ] Scheduled re-verification of approved offers (embed/region checks)
+      in CI once the API key exists.
+- [ ] Release calendar page (episodes by day — data already collected).
+- [ ] Catalogue storage + pagination before any search index; microservices
+      only when monolith pain is proven (playback path isolation first).
+- [ ] Never copy without licences/money/team: own transcoding/DRM/CDN
+      hosting, 1-hour simulcast, own dubbing studios, 12-language subtitles,
+      offline downloads.

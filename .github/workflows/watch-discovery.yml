@@ -19,7 +19,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: Discover latest uploads from official channels
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python pipeline/watch_discovery.py
+      - name: Verify discovered candidates (when API key configured)
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "$YOUTUBE_API_KEY" ]; then python pipeline/watch_verify.py; else echo "No YOUTUBE_API_KEY secret configured; skipping technical verification."; fi
       - name: Save updated discovery queue
         run: |
           if git diff --quiet -- data/watch/discovered_candidates.json; then
