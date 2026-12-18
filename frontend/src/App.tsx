@@ -20,6 +20,23 @@ interface Anime {
 const API_URL = 'http://127.0.0.1:8000/api/v1/catalog'
 const API_ROOT = 'http://127.0.0.1:8000/api/v1'
 
+interface MetadataAnime {
+  id: string
+  title: string
+  alternative_titles?: string[]
+  description?: string
+  genres?: string[]
+  categories?: string[]
+  release_year?: number | null
+  format?: string | null
+  episodes?: number | null
+  status?: string
+  cover_image?: string | null
+  metadata_source: string
+  source_id: string
+  source_url: string
+}
+
 interface Ranking {
   anime_id: string; title: string; rank: number; score: number
   positive: number; negative: number; neutral: number
@@ -34,6 +51,9 @@ const genres = [
 
 function App() {
   const [anime, setAnime] = useState<Anime[]>([])
+  const [metadataAnime, setMetadataAnime] = useState<MetadataAnime[]>([])
+  const [metadataStatus, setMetadataStatus] = useState('loading')
+  const [metadataError, setMetadataError] = useState('')
   const [rankings, setRankings] = useState<Ranking[]>([])
   const [taxonomy, setTaxonomy] = useState<TaxonomyTag[]>([])
   const [related, setRelated] = useState<{ anime_id: string; title: string; similarity: number; shared_tags: string[] }[]>([])
@@ -110,6 +130,29 @@ function App() {
 
     void fetchInitialCatalog()
 
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    async function loadMetadataCatalog() {
+      try {
+        const response = await fetch(`${API_ROOT}/metadata/catalog`, { signal: controller.signal })
+        if (!response.ok) throw new Error(`Metadata API returned HTTP ${response.status}`)
+        const data: { count: number; anime: MetadataAnime[]; source: string } = await response.json()
+        if (!controller.signal.aborted) {
+          setMetadataAnime(data.anime ?? [])
+          setMetadataStatus(data.source === 'approved_metadata' ? 'available' : 'empty')
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return
+        if (!controller.signal.aborted) {
+          setMetadataError(err instanceof Error ? err.message : 'Unable to load approved metadata.')
+          setMetadataStatus('unavailable')
+        }
+      }
+    }
+    void loadMetadataCatalog()
     return () => controller.abort()
   }, [])
 
@@ -312,6 +355,44 @@ function App() {
           {taxonomy.length ? (
             <div className="genre-list">{taxonomy.map(tag => <span className="genre-chip" key={tag.name}>{tag.name} · {tag.mentions}</span>)}</div>
           ) : <p className="muted-note">Topics will appear when a reviewed recommendation dataset is processed.</p>}
+        </section>
+
+        <section className="section" id="metadata-catalog">
+          <div className="section-heading">
+            <div>
+              <h2><Globe2 size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} /> Approved metadata catalogue</h2>
+              <p>Records from metadata sources explicitly approved for production use.</p>
+            </div>
+            <span className="pipeline-status">{metadataStatus === 'available' ? 'APPROVED SOURCE' : metadataStatus === 'loading' ? 'LOADING' : metadataStatus === 'empty' ? 'NO APPROVED DATA' : 'API UNAVAILABLE'}</span>
+          </div>
+          {metadataStatus === 'loading' && <div className="empty-state">Loading approved metadata...</div>}
+          {metadataStatus === 'unavailable' && <div className="empty-state">Could not load the metadata catalogue. {metadataError}</div>}
+          {metadataStatus === 'empty' && <div className="empty-state">No metadata source is currently approved for production. Demo titles are kept separate below.</div>}
+          {metadataStatus === 'available' && (
+            <div className="metadata-list">
+              {metadataAnime.filter(item => {
+                const text = [item.title, ...(item.alternative_titles ?? []), ...(item.genres ?? [])].join(' ').toLowerCase()
+                return text.includes(query.toLowerCase()) && (genre === 'All' || (item.genres ?? []).some(value => value.toLowerCase() === genre.toLowerCase()))
+              }).map(item => (
+                <article className="metadata-card" key={item.id}>
+                  <div className="metadata-copy">
+                    <h3>{item.title}</h3>
+                    <p>{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
+                    <div className="reason-tags">
+                      {(item.genres ?? []).slice(0, 5).map(value => <span key={value}>{value}</span>)}
+                    </div>
+                    {item.description && <p className="metadata-description">{item.description}</p>}
+                    <small>Source: {item.metadata_source}</small>
+                  </div>
+                  <a className="metadata-source-link" href={item.source_url} target="_blank" rel="noreferrer">Source record ↗</a>
+                </article>
+              ))}
+              {metadataAnime.filter(item => {
+                const text = [item.title, ...(item.alternative_titles ?? []), ...(item.genres ?? [])].join(' ').toLowerCase()
+                return text.includes(query.toLowerCase()) && (genre === 'All' || (item.genres ?? []).some(value => value.toLowerCase() === genre.toLowerCase()))
+              }).length === 0 && <div className="empty-state">No approved metadata records match these filters.</div>}
+            </div>
+          )}
         </section>
 
         <section className="section">
