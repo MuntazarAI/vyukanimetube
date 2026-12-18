@@ -339,7 +339,6 @@ function App() {
                     <div className="rank-number">#{item.rank}</div>
                     <div className="ranking-details">
                       <h3>{item.title}</h3>
-                    <button className="secondary-button" onClick={() => setDetailAnime(item)}>View anime details <ChevronRight size={14} /></button>
                       <p>{item.positive} positive · {item.negative} negative · {item.neutral} neutral · {item.total_mentions} total mentions</p>
                       <div className="reason-tags">
                         {Object.entries(item.reason_tags).slice(0, 4).map(([tag, count]) => <span key={tag}>{tag} · {count}</span>)}
@@ -408,6 +407,7 @@ function App() {
                   <div className="metadata-copy">
                     {item.banner_image && <img className="metadata-banner" src={item.banner_image} alt={item.title + ' official banner'} loading="lazy" />}
                     <h3>{item.title}</h3>
+                    <button className="secondary-button" onClick={() => setDetailAnime(item)}>View anime details <ChevronRight size={14} /></button>
                     <button className="secondary-button" onClick={() => toggleSaved(item.id)}>{saved.includes(item.id) ? "Remove from My List" : "Add to My List"}</button>
                     <p>{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
                     <div className="reason-tags">
