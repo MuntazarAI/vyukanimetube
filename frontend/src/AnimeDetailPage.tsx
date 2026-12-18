@@ -72,7 +72,7 @@ interface Props {
 }
 
 function normalizeTitle(value: string) {
-  return value.normalize('NFKC').toLocaleLowerCase().replace(/[\p{L}\p{N}]+/gu, ' ').trim()
+    return value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
 
 function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes }: Props) {
@@ -217,9 +217,9 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
                     {guide.episodes.map(episode => {
                       const offer = offerByEpisode.get(episode.id)
                       return <article className="verified-episode-row" key={episode.id}>
-                        <div className="verified-episode-number">{String(episode.episode_number).padStart(2, '0')}</div>
+                        {episode.thumbnail_url ? <img className="verified-episode-thumb" src={episode.thumbnail_url} alt="" loading="lazy" /> : <div className="verified-episode-number">{String(episode.episode_number).padStart(2, '0')}</div>}
                         <div className="verified-episode-copy"><strong>{episode.title}</strong><span>Episode {episode.episode_number}</span>{episode.synopsis && <p>{episode.synopsis}</p>}</div>
-                        {offer?.embed_url ? <button className="verified-play-button" onClick={() => playEpisode(episode.id)}><Play size={13} fill="currentColor" /> Play</button> : <span className="verified-unavailable">Not playable in India</span>}
+                        {offer?.embed_url ? <button className="verified-play-button" onClick={() => playEpisode(episode.id)}><Play size={13} fill="currentColor" /> Play</button> : offer?.official_url ? <a className="verified-provider-link" href={offer.official_url} target="_blank" rel="noreferrer">Open provider <ExternalLink size={11} /></a> : <span className="verified-unavailable">Not available in India</span>}
                       </article>
                     })}
                   </div>
