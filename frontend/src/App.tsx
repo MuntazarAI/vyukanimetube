@@ -57,7 +57,14 @@ function App() {
   const [anime, setAnime] = useState<Anime[]>([])
   const [metadataAnime, setMetadataAnime] = useState<MetadataAnime[]>([])
   const [discoveryAnime, setDiscoveryAnime] = useState<MetadataAnime[]>([])
-  const [discoveryArchive, setDiscoveryArchive] = useState<MetadataAnime[]>([])
+  const [discoveryArchive, setDiscoveryArchive] = useState<MetadataAnime[]>(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem('vyuk-discovered-anime') ?? '[]')
+      return Array.isArray(stored) ? stored.filter((item): item is MetadataAnime =>
+        !!item && typeof item === 'object' && typeof item.id === 'string' && typeof item.title === 'string'
+      ).slice(-500) : []
+    } catch { return [] }
+  })
   const [discoveryStatus, setDiscoveryStatus] = useState('loading')
   const [discoveryError, setDiscoveryError] = useState('')
   const [discoveryPage, setDiscoveryPage] = useState(1)
@@ -194,7 +201,7 @@ function App() {
           setDiscoveryArchive(current => {
             const byId = new Map(current.map(item => [item.id, item]))
             for (const item of data.anime ?? []) byId.set(item.id, item)
-            return Array.from(byId.values())
+            return Array.from(byId.values()).slice(-500)
           })
           setDiscoveryHasNextPage(data.has_next_page === true)
           setDiscoveryStatus('available')
@@ -270,6 +277,7 @@ function App() {
 
   useEffect(() => { try { localStorage.setItem('vyuk-watchlist', JSON.stringify(saved)) } catch { /* storage unavailable */ } }, [saved])
   useEffect(() => { try { localStorage.setItem('vyuk-library-status', JSON.stringify(statusByAnime)) } catch { /* storage unavailable */ } }, [statusByAnime])
+  useEffect(() => { try { localStorage.setItem('vyuk-discovered-anime', JSON.stringify(discoveryArchive)) } catch { /* storage unavailable */ } }, [discoveryArchive])
   const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0] ?? discoveryArchive[0] ?? discoveryAnime[0]
   const savedItems = [...metadataAnime, ...discoveryArchive].filter((item, index, items) => saved.includes(item.id) && items.findIndex(other => other.id === item.id) === index).concat(anime.filter(item => saved.includes(item.id)))
   const filteredSavedItems = libraryFilter === 'All' ? savedItems : savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === libraryFilter)
