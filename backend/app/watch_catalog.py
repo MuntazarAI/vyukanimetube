@@ -16,6 +16,28 @@ def _clean_text(value, *, limit=200):
     return value
 
 
+def _https_url(value):
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if len(value) > 2048 or not value.startswith("https://"):
+        return None
+    return value
+
+
+def _language_list(value):
+    if not isinstance(value, list):
+        return []
+    languages = []
+    for language in value:
+        if not isinstance(language, str):
+            continue
+        language = language.strip()
+        if re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", language) and language not in languages:
+            languages.append(language)
+    return languages[:20]
+
+
 def _valid_episode(item):
     if not isinstance(item, dict):
         return None
@@ -65,6 +87,10 @@ def _valid_episode(item):
         "channel_name": channel_name,
         "source_url": f"https://www.youtube.com/watch?v={video_id}",
         "embed_url": f"https://www.youtube-nocookie.com/embed/{video_id}",
+        "poster_url": _https_url(item.get("poster_url")),
+        "banner_url": _https_url(item.get("banner_url")),
+        "subtitle_languages": _language_list(item.get("subtitle_languages")),
+        "audio_languages": _language_list(item.get("audio_languages")),
     }
 
 
