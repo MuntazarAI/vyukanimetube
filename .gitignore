@@ -1,0 +1,36 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Local databases and private data
+/data/private/
+*.sqlite
+*.sqlite3
+*.db
+
+# Unreviewed source data
+/data/raw/
+/data/processed/
+
+# Generated test output
+/tests/output/
+*.tmp
+
+# OS/editor
+.DS_Store
+.vscode/

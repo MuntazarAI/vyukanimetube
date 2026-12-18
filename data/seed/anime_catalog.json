@@ -1,0 +1,52 @@
+[
+  {
+    "id": "demo-001",
+    "title": "The Silent Horizon",
+    "genre": "Sci-Fi",
+    "year": 2025,
+    "symbol": "✧",
+    "color": "linear-gradient(145deg,#123d54,#35204d,#10101c)",
+    "tag": "FEATURED",
+    "is_demo": true
+  },
+  {
+    "id": "demo-002",
+    "title": "Crimson Eclipse",
+    "genre": "Fantasy",
+    "year": 2024,
+    "symbol": "◈",
+    "color": "linear-gradient(145deg,#692c43,#27132f,#0d101c)",
+    "tag": "POPULAR",
+    "is_demo": true
+  },
+  {
+    "id": "demo-003",
+    "title": "Beyond the Stars",
+    "genre": "Adventure",
+    "year": 2025,
+    "symbol": "✦",
+    "color": "linear-gradient(145deg,#13546b,#24285b,#10101c)",
+    "tag": "NEW",
+    "is_demo": true
+  },
+  {
+    "id": "demo-004",
+    "title": "Midnight Paradox",
+    "genre": "Mystery",
+    "year": 2023,
+    "symbol": "◉",
+    "color": "linear-gradient(145deg,#34305e,#15162f,#090a14)",
+    "tag": "DISCOVER",
+    "is_demo": true
+  },
+  {
+    "id": "demo-005",
+    "title": "Eternal Bloom",
+    "genre": "Drama",
+    "year": 2024,
+    "symbol": "❋",
+    "color": "linear-gradient(145deg,#633e69,#35244b,#10101c)",
+    "tag": "COLLECTION",
+    "is_demo": true
+  }
+]

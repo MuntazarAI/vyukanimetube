@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "kitsu",
+      "type": "metadata",
+      "status": "pending_review",
+      "production_allowed": false
+    },
+    {
+      "id": "malcod",
+      "type": "community_reviews",
+      "status": "pending_review",
+      "production_allowed": false
+    },
+    {
+      "id": "shikimori_recsys",
+      "type": "community_ratings",
+      "status": "pending_review",
+      "production_allowed": false
+    },
+    {
+      "id": "direct_submissions",
+      "type": "community_recommendations",
+      "status": "pending_consent_workflow",
+      "production_allowed": false
+    },
+    {
+      "id": "anime_offline_database",
+      "type": "metadata",
+      "status": "pending_review",
+      "production_allowed": false,
+      "declared_license": "ODbL-1.0 / DbCL-1.0",
+      "reported_records": 41537,
+      "source_url": "https://github.com/manami-project/anime-offline-database",
+      "content_filter_required": true
+    }
+  ]
+}

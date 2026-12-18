@@ -1,0 +1,328 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { CSSProperties } from 'react'
+import {
+  Search, Play, Sparkles, Bookmark, Compass,
+  Globe2, ShieldCheck, ChevronRight, Flame,
+  Clapperboard, Check, Menu, RefreshCw
+} from 'lucide-react'
+
+interface Anime {
+  id: string
+  title: string
+  genre: string
+  year: number
+  symbol: string
+  color: string
+  tag: string
+  is_demo: boolean
+}
+
+const API_URL = 'http://127.0.0.1:8000/api/v1/catalog'
+
+const genres = [
+  'All', 'Action', 'Adventure', 'Fantasy', 'Mystery',
+  'Sci-Fi', 'Drama', 'Psychological', 'Romance'
+]
+
+function App() {
+  const [anime, setAnime] = useState<Anime[]>([])
+  const [query, setQuery] = useState('')
+  const [genre, setGenre] = useState('All')
+  const [saved, setSaved] = useState<string[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  async function loadCatalog(signal?: AbortSignal) {
+    setError('')
+
+    try {
+      const response = await fetch(API_URL, { signal })
+
+      if (!response.ok) {
+        throw new Error(`API returned HTTP ${response.status}`)
+      }
+
+      const data: { count: number; anime: Anime[] } =
+        await response.json()
+
+      setAnime(data.anime)
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load the anime catalogue.'
+      )
+    } finally {
+      if (!signal?.aborted) setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function fetchInitialCatalog() {
+      try {
+        const response = await fetch(API_URL, {
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error(`API returned HTTP ${response.status}`)
+        }
+
+        const data: { count: number; anime: Anime[] } =
+          await response.json()
+
+        if (!controller.signal.aborted) {
+          setAnime(data.anime)
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return
+
+        if (!controller.signal.aborted) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to load the anime catalogue.'
+          )
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    void fetchInitialCatalog()
+
+    return () => controller.abort()
+  }, [])
+
+  const filtered = useMemo(() => anime.filter(item => {
+    const matchesGenre = genre === 'All' || item.genre === genre
+    const matchesQuery = item.title
+      .toLowerCase()
+      .includes(query.toLowerCase())
+
+    return matchesGenre && matchesQuery
+  }), [anime, genre, query])
+
+  function toggleSaved(id: string) {
+    setSaved(current =>
+      current.includes(id)
+        ? current.filter(item => item !== id)
+        : [...current, id]
+    )
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark">
+            <Play size={19} fill="currentColor" />
+          </div>
+          <div>VYUK<span>ANIME</span>TUBE</div>
+        </div>
+
+        <nav className="nav-links">
+          <button className="active">Home</button>
+          <button onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>
+            Explore
+          </button>
+          <button onClick={() => document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' })}>
+            Genres
+          </button>
+          <button onClick={() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' })}>
+            My Library
+          </button>
+        </nav>
+
+        <div className="header-actions">
+          <button className="icon-button" aria-label="Menu">
+            <Menu size={17} />
+          </button>
+          <button className="primary-button" onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>
+            Explore anime
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero">
+          <div className="hero-art" />
+          <div className="hero-content">
+            <div className="eyebrow">
+              <Sparkles size={13} /> YOUR ANIME UNIVERSE
+            </div>
+            <h1>
+              Discover beyond<br />
+              the <span className="gradient-text">ordinary.</span>
+            </h1>
+            <p>
+              One universe. Endless stories. Explore anime from around
+              the world and discover officially authorised places to watch.
+            </p>
+            <div className="hero-buttons">
+              <button className="primary-button" onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>
+                <Compass size={15} style={{ verticalAlign: 'middle', marginRight: 7 }} />
+                Start exploring
+              </button>
+              <button className="secondary-button" onClick={() => document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' })}>
+                Discover genres <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="search-panel" id="explore">
+          <Search size={19} />
+          <input
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder="Search anime titles..."
+            aria-label="Search anime"
+          />
+          <span style={{ color: '#777689', fontSize: 11 }}>DISCOVER</span>
+        </section>
+
+        <section className="section" id="genres">
+          <div className="section-heading">
+            <div>
+              <h2>Explore by genre</h2>
+              <p>Find your next favourite story.</p>
+            </div>
+          </div>
+
+          <div className="genre-list">
+            {genres.map(item => (
+              <button
+                key={item}
+                className={`genre-chip ${genre === item ? 'selected' : ''}`}
+                onClick={() => setGenre(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="section-heading">
+            <div>
+              <h2>
+                <Flame size={18} style={{ color: '#a78bfa', verticalAlign: 'middle', marginRight: 8 }} />
+                Discover anime
+              </h2>
+              <p>Explore stories from across the anime universe.</p>
+            </div>
+            <button onClick={() => { setGenre('All'); setQuery('') }}>
+              Reset filters ↗
+            </button>
+          </div>
+
+          {loading && (
+            <div className="empty-state">
+              <RefreshCw size={18} /> Connecting to the anime universe...
+            </div>
+          )}
+
+          {!loading && error && (
+            <div className="empty-state">
+              <p>Unable to connect to VyukAnimeTube API.</p>
+              <p>{error}</p>
+              <button className="secondary-button" onClick={() => void loadCatalog()}>
+                <RefreshCw size={14} /> Try again
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && (
+            <>
+              <div className="anime-grid">
+                {filtered.length ? filtered.map(item => (
+                  <article className="anime-card" key={item.id}>
+                    <div
+                      className="poster"
+                      style={{ '--poster': item.color } as CSSProperties}
+                    >
+                      <span className="poster-tag">{item.tag}</span>
+                      <div className="poster-symbol">{item.symbol}</div>
+                      <div className="poster-label">{item.title.toUpperCase()}</div>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>
+                      {item.genre} · {item.year}
+                      {item.is_demo && ' · DEMO'}
+                    </p>
+                  </article>
+                )) : (
+                  <div className="empty-state">
+                    No matching titles. Try another search or genre.
+                  </div>
+                )}
+              </div>
+
+              <p style={{ color: '#777689', fontSize: 11, marginTop: 13 }}>
+                {filtered.length} of {anime.length} catalogue records
+                {anime.some(item => item.is_demo) && ' · Includes fictional demo records'}
+              </p>
+            </>
+          )}
+        </section>
+
+        <section className="section" id="library">
+          <div className="section-heading">
+            <div>
+              <h2>
+                <Bookmark size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} />
+                My collection
+              </h2>
+              <p>Your locally saved demonstration favourites.</p>
+            </div>
+          </div>
+
+          {anime.filter(item => saved.includes(item.id)).length > 0 ? (
+            <div className="genre-list">
+              {anime.filter(item => saved.includes(item.id)).map(item => (
+                <button
+                  className="genre-chip selected"
+                  key={item.id}
+                  onClick={() => toggleSaved(item.id)}
+                  title="Remove from your collection"
+                >
+                  <Check size={12} />
+                  {item.title}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p style={{ color: '#777689', fontSize: 12, marginTop: 18 }}>
+              Your collection is empty. Save anime from Discover to see them here.
+            </p>
+          )}
+
+          <p style={{ color: '#777689', fontSize: 11, marginTop: 13 }}>
+            {saved.length} titles saved in this session.
+          </p>
+        </section>
+
+        <div className="status-strip">
+          <span><Globe2 size={15} /> Worldwide discovery vision</span>
+          <span><ShieldCheck size={15} /> Authorised sources only</span>
+          <span><Clapperboard size={15} /> Independent anime project</span>
+        </div>
+      </main>
+
+      <footer>
+        <div className="brand">VYUK<span>ANIME</span>TUBE</div>
+        <div>Discover responsibly. Watch officially.</div>
+        <div>Independent project · 2026</div>
+      </footer>
+    </div>
+  )
+}
+
+export default App
