@@ -193,6 +193,9 @@ def test_watch_endpoint_exposes_only_valid_approved_episodes(tmp_path, monkeypat
         "approved": True,
         "rights_reviewed": True,
         "official_channel": True,
+        "embedding_reviewed": True,
+        "rights_evidence_url": "https://example.org/rights",
+        "available_regions": ["IN"],
     }]), encoding="utf-8")
     monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
 
