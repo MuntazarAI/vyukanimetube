@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, CSSProperties } from 'react'
 import WatchSection from './WatchSection'
+import AnimeDetailPage from './AnimeDetailPage'
 import { API_ROOT, API_URL } from './config'
 import {
   Search, Play, Sparkles, Bookmark, Compass,
@@ -572,12 +573,18 @@ function App() {
 
         <WatchSection />
         {detailAnime && (
-          <section className="section anime-detail-panel" aria-label={detailAnime.title + ' details'}>
-            <div className="section-heading"><div><span className="pipeline-status">ANIME DETAILS</span><h2>{detailAnime.title}</h2><p>{[detailAnime.release_year, detailAnime.format, detailAnime.episodes ? detailAnime.episodes + ' episodes' : null, detailAnime.status].filter(Boolean).join(' · ')}</p></div><button className="secondary-button" onClick={() => setDetailAnime(null)}>Close details</button></div>
-            {detailAnime.banner_image && <img className="detail-banner" src={detailAnime.banner_image} alt={detailAnime.title + ' banner'} />}
-            <div className="anime-detail-content">{detailAnime.cover_image && <img className="detail-poster" src={detailAnime.cover_image} alt={detailAnime.title + ' poster'} />}<div>{detailAnime.description && <p>{detailAnime.description}</p>}<div className="reason-tags">{(detailAnime.genres ?? []).map(value => <span className="genre-chip" key={value}>{value}</span>)}</div><p><a href={detailAnime.source_url} target="_blank" rel="noreferrer">Metadata source ↗</a></p><button className="primary-button" onClick={() => toggleSaved(detailAnime.id)}>{saved.includes(detailAnime.id) ? 'Remove from My List' : 'Add to My List'}</button></div></div>
-          </section>
+          <AnimeDetailPage
+            anime={detailAnime}
+            saved={saved.includes(detailAnime.id)}
+            onToggleSaved={() => toggleSaved(detailAnime.id)}
+            onClose={() => setDetailAnime(null)}
+            onFindEpisodes={() => {
+              setDetailAnime(null)
+              window.setTimeout(() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }), 80)
+            }}
+          />
         )}
+
         <section className="section">
           <div className="section-heading">
             <div>

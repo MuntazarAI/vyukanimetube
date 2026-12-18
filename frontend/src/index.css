@@ -545,3 +545,43 @@ body { background:#000; }
 .metadata-card-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .catalog-pagination { display:flex; align-items:center; justify-content:center; gap:18px; margin:24px 0 8px; color:#aaa8ba; font-size:12px; }
 .catalog-pagination button:disabled { opacity:.4; cursor:not-allowed; }
+
+
+/* Dedicated anime detail experience */
+.anime-detail-page{position:fixed;inset:0;z-index:80;overflow-y:auto;background:#000;color:#f4f4fa}
+.detail-page-topbar{height:62px;position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:#23252bf2;border-bottom:1px solid #ffffff16}
+.detail-back-button{display:inline-flex;align-items:center;gap:9px;border:0;background:transparent;color:#eee;font-size:12px}
+.detail-back-button:hover{color:#f47521}
+.detail-brand{font-size:14px;font-weight:850;letter-spacing:-.5px}
+.detail-brand span{color:#f47521}
+.detail-hero{position:relative;min-height:390px;display:flex;align-items:center;padding:55px 9%;overflow:hidden;background:linear-gradient(110deg,#17181d,#09090b)}
+.detail-hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48}
+.detail-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,#000d 45%,#0005 100%),linear-gradient(0deg,#000,transparent 65%)}
+.detail-hero-content{position:relative;z-index:2;max-width:720px;padding-right:210px}
+.detail-eyebrow,.detail-section-heading>span{color:#f47521;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.detail-hero-content h1{font-size:clamp(34px,5vw,62px);line-height:1.04;letter-spacing:-2px;margin:15px 0}
+.detail-alternative-titles{color:#b4b2bd;font-size:12px}
+.detail-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+.detail-hero-actions .primary-button,.detail-hero-actions .secondary-button{display:inline-flex;align-items:center;gap:8px}
+.detail-hero-poster{position:absolute;z-index:2;right:9%;bottom:-34px;width:165px;aspect-ratio:2/3;object-fit:cover;border:1px solid #ffffff44;box-shadow:0 15px 45px #000b}
+.detail-page-body{max-width:1100px;margin:0 auto;padding:54px 6% 70px}
+.detail-section-heading h2{margin:8px 0 16px;font-size:23px;letter-spacing:-.6px}
+.detail-synopsis{max-width:850px;color:#c2c0ca;font-size:13px;line-height:1.9}
+.detail-genres{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.detail-genres span{padding:7px 11px;border:1px solid #ffffff24;color:#ddd;border-radius:2px;font-size:10px}
+.detail-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.detail-fact{display:grid;grid-template-columns:20px 1fr;gap:5px 8px;align-items:center;padding:14px;background:#17181d;border:1px solid #ffffff14}
+.detail-fact svg{grid-row:span 2;color:#f47521}
+.detail-fact span{color:#92909c;font-size:9px}
+.detail-fact strong{font-size:11px;text-transform:capitalize}
+.detail-episodes{margin-top:48px}
+.episode-guide-card{display:flex;align-items:center;gap:15px;padding:18px;background:#17181d;border:1px solid #ffffff1b}
+.episode-guide-icon{width:45px;height:45px;display:grid;place-items:center;flex-shrink:0;background:#f4752118;color:#f47521}
+.episode-guide-copy strong{font-size:13px}
+.episode-guide-copy p,.episode-availability-note p{color:#a6a4af;font-size:11px;line-height:1.7;margin:7px 0 0}
+.episode-availability-note{margin-top:12px;padding:18px;border-left:2px solid #f47521;background:#f475210b}
+.episode-availability-note>strong{font-size:12px}
+.episode-availability-note .secondary-button{margin-top:14px}
+.detail-source-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:18px;border-top:1px solid #ffffff18;color:#888693;font-size:10px}
+.detail-source-row a{display:inline-flex;align-items:center;gap:6px;color:#f47521;text-decoration:none}
+@media(max-width:650px){.detail-hero{min-height:440px;padding:45px 6% 130px;align-items:flex-start}.detail-hero-content{padding-right:0}.detail-hero-content h1{font-size:38px}.detail-hero-poster{width:105px;right:6%;bottom:-28px}.detail-page-body{padding:48px 5%}.detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-fact{padding:11px}.detail-section-heading h2{font-size:20px}}
