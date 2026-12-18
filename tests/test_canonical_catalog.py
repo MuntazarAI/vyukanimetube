@@ -133,3 +133,68 @@ def test_canonical_detail_endpoint_respects_requested_region(tmp_path, monkeypat
 
     assert len(india["provider_offers"]) == 1
     assert usa["provider_offers"] == []
+
+def approved_watch_record(**overrides):
+    record = {
+        "approved": True,
+        "rights_reviewed": True,
+        "official_channel": True,
+        "embedding_reviewed": True,
+        "audience_suitable": True,
+        "provider": "youtube",
+        "youtube_video_id": "abcdefghijk",
+        "anime_title": "Example Anime",
+        "episode_number": 1,
+        "episode_title": "The Beginning",
+        "available_regions": ["IN"],
+        "rights_evidence_url": "https://rights.example.org/title",
+    }
+    record.update(overrides)
+    return record
+
+
+def test_canonical_watch_endpoint_exposes_only_reviewed_playable_offers(tmp_path, monkeypatch):
+    path = tmp_path / "approved_episodes.json"
+    path.write_text(json.dumps([approved_watch_record()]), encoding="utf-8")
+    monkeypatch.setattr(canonical_catalog, "APPROVED_WATCH_PATH", path)
+    from app.main import get_canonical_watch_catalog
+
+    india = get_canonical_watch_catalog()
+    usa = get_canonical_watch_catalog("US")
+
+    assert india["source"] == "approved_watch_records"
+    assert len(india["anime"]) == 1
+    assert len(india["episodes"]) == 1
+    assert len(india["provider_offers"]) == 1
+    assert india["playable_episode_ids"] == ["episode-youtube-abcdefghijk"]
+    assert usa["provider_offers"] == []
+    assert usa["playable_episode_ids"] == []
+
+
+def test_canonical_watch_endpoint_reports_rejected_unreviewed_records(tmp_path, monkeypatch):
+    path = tmp_path / "approved_episodes.json"
+    path.write_text(json.dumps([
+        approved_watch_record(audience_suitable=False),
+    ]), encoding="utf-8")
+    monkeypatch.setattr(canonical_catalog, "APPROVED_WATCH_PATH", path)
+    from app.main import get_canonical_watch_catalog
+
+    result = get_canonical_watch_catalog()
+
+    assert result["source"] == "no_approved_watch_records"
+    assert result["anime"] == []
+    assert result["provider_offers"] == []
+    assert result["rejected_records"] == 1
+
+
+def test_canonical_watch_endpoint_handles_missing_approval_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        canonical_catalog, "APPROVED_WATCH_PATH", tmp_path / "missing.json",
+    )
+    from app.main import get_canonical_watch_catalog
+
+    result = get_canonical_watch_catalog()
+
+    assert result["source"] == "no_approved_watch_records"
+    assert result["episodes"] == []
+    assert result["rejected_records"] == 0
