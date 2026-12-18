@@ -8,7 +8,11 @@ from pipeline.catalog.adapters import build_catalog_from_approved_episodes
 from pipeline.catalog.schema import CatalogStore
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-APPROVED_WATCH_PATH = Path(os.getenv(\n    "VYUK_APPROVED_WATCH_PATH",\n    PROJECT_ROOT / "data" / "watch" / "approved_episodes.json",\n))\nCATALOG_PATH = Path(os.getenv(
+APPROVED_WATCH_PATH = Path(os.getenv(
+    "VYUK_APPROVED_WATCH_PATH",
+    PROJECT_ROOT / "data" / "watch" / "approved_episodes.json",
+))
+CATALOG_PATH = Path(os.getenv(
     "VYUK_CANONICAL_CATALOG_PATH",
     PROJECT_ROOT / "data" / "catalog" / "catalog.json",
 ))
