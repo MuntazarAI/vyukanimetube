@@ -120,6 +120,11 @@ def get_recommendation_taxonomy():
     }
 
 
+@app.get("/api/v1/canonical/watch")
+def get_canonical_watch_catalog(region: str = "IN"):
+    return canonical_catalog.get_approved_watch_catalog(region)
+
+
 @app.get("/api/v1/canonical/anime")
 def get_canonical_anime():
     anime = canonical_catalog.list_anime()
