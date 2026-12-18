@@ -496,3 +496,21 @@ body { background:#000; }
 .anime-detail-content{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:24px;align-items:start}
 .detail-poster{width:100%;max-width:220px;aspect-ratio:2/3;object-fit:cover;border-radius:8px}
 @media(max-width:600px){.anime-detail-content{grid-template-columns:1fr}.detail-poster{max-width:150px}}
+
+/* Continue Watching and saved playback position */
+.youtube-player { display:block; width:100%; aspect-ratio:16/9; background:#000; }
+.continue-watching-shelf { margin:18px 0 22px; }
+.continue-watching-shelf h3 { margin:0 0 12px; font-size:15px; }
+.continue-watching-items { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+.continue-watching-card { display:flex; align-items:center; gap:12px; min-width:0; padding:10px; text-align:left; color:#f4f4fa; background:#17181d; border:1px solid #34353b; border-radius:8px; }
+.continue-watching-card:hover { border-color:#f47521; }
+.continue-watching-card > img { width:58px; height:78px; flex-shrink:0; object-fit:cover; }
+.continue-watching-copy { display:grid; gap:6px; min-width:0; flex:1; }
+.continue-watching-copy strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+.continue-watching-copy small { color:#aaa8ba; font-size:9px; }
+.progress-track,.episode-progress { display:block; height:4px; overflow:hidden; background:#ffffff20; border-radius:8px; }
+.progress-track > span,.episode-progress > span { display:block; height:100%; background:#f47521; }
+.episode-item { flex-wrap:wrap; }
+.episode-progress { flex-basis:100%; margin:0 4px 0 58px; }
+.resume-last-episode { margin-bottom:10px; }
+@media(max-width:600px) { .continue-watching-items { grid-template-columns:1fr; } }
