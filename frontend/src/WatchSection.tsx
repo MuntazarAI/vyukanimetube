@@ -72,6 +72,7 @@ function languageName(code: string) {
 
 export default function WatchSection() {
   const [episodes, setEpisodes] = useState<WatchEpisode[]>([])
+  const [pendingEpisodeId, setPendingEpisodeId] = useState('')
   const [lastEpisode, setLastEpisode] = useState(() => { try { return localStorage.getItem('vyuk-last-episode') ?? '' } catch { return '' } })
   const [progress, setProgress] = useState<Record<string, EpisodeProgress>>(readProgress)
   const [selected, setSelected] = useState<WatchEpisode | null>(null)
@@ -85,6 +86,24 @@ export default function WatchSection() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'title' | 'channel'>('newest')
   const [technicalFilter, setTechnicalFilter] = useState<'all' | 'passed' | 'pending' | 'failed'>('all')
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
+
+  useEffect(() => {
+    const handleRequestedEpisode = (event: Event) => {
+      const episodeId = (event as CustomEvent<{ episodeId?: string }>).detail?.episodeId
+      if (episodeId) setPendingEpisodeId(episodeId)
+    }
+    window.addEventListener('vyuk-play-episode', handleRequestedEpisode)
+    return () => window.removeEventListener('vyuk-play-episode', handleRequestedEpisode)
+  }, [])
+
+  useEffect(() => {
+    if (!pendingEpisodeId) return
+    const episode = episodes.find(item => item.id === pendingEpisodeId)
+    if (!episode) return
+    chooseEpisode(episode)
+    setPendingEpisodeId('')
+    window.setTimeout(() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }), 80)
+  }, [episodes, pendingEpisodeId])
 
   useEffect(() => {
     const refreshProgress = () => setProgress(readProgress())
