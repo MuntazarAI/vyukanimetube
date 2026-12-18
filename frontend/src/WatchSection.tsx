@@ -11,13 +11,25 @@ interface WatchEpisode {
   embed_url: string
 }
 
+interface DiscoveredCandidate {
+  video_id: string
+  title: string
+  channel_name?: string
+  channel_url?: string
+  source_url: string
+  published_at?: string
+  discovery_status: string
+}
+
 export default function WatchSection() {
   const [episodes, setEpisodes] = useState<WatchEpisode[]>([])
   const [selected, setSelected] = useState<WatchEpisode | null>(null)
+  const [candidates, setCandidates] = useState<DiscoveredCandidate[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
   useEffect(() => {
     const controller = new AbortController()
+
     fetch('http://127.0.0.1:8000/api/v1/watch/episodes', { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Watch catalogue unavailable')
@@ -33,6 +45,20 @@ export default function WatchSection() {
       .catch((error: unknown) => {
         if (!(error instanceof Error) || error.name !== 'AbortError') setStatus('error')
       })
+
+    fetch('http://127.0.0.1:8000/api/v1/watch/discovered', { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Discovery queue unavailable')
+        return response.json()
+      })
+      .then(data => {
+        if (controller.signal.aborted) return
+        setCandidates(Array.isArray(data.candidates) ? data.candidates : [])
+      })
+      .catch(() => {
+        // The approved player remains usable if the discovery queue is unavailable.
+      })
+
     return () => controller.abort()
   }, [])
 
@@ -50,8 +76,8 @@ export default function WatchSection() {
       {status === 'error' && <div className="empty-state">The video catalogue is unavailable. Start the backend and try again.</div>}
       {status === 'empty' && (
         <div className="empty-state">
-          <strong>No authorised episodes are connected yet.</strong>
-          <p>Our player is ready. Episodes will appear here after an official video source has been reviewed and added.</p>
+          <strong>No playable episodes have passed review yet.</strong>
+          <p>We are building the catalogue from official channel uploads. New discoveries appear below while each video is checked for India playback and embedding.</p>
         </div>
       )}
 
@@ -90,6 +116,35 @@ export default function WatchSection() {
           </div>
         </div>
       )}
+
+      <div className="discovery-queue">
+        <div className="section-heading">
+          <div>
+            <h3>Recently discovered uploads</h3>
+            <p>Videos found from official anime distributor channels. Open the source on YouTube; these are not yet approved for the embedded player.</p>
+          </div>
+          <span className="pipeline-status">{candidates.length} FOUND</span>
+        </div>
+        {candidates.length === 0 ? (
+          <div className="empty-state">No channel feed has been scanned yet. Run the discovery command to populate this list.</div>
+        ) : (
+          <div className="episode-panel">
+            {candidates.map(candidate => (
+              <a
+                className="episode-item discovery-item"
+                key={candidate.video_id}
+                href={candidate.source_url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>↗</span>
+                <span>{candidate.title}<small>{candidate.channel_name || 'Official channel'} · Pending review</small></span>
+                <span>YT</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   )
 }
