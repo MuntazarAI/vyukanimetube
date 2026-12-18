@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,8 @@ def _approved_metadata_sources() -> list[str]:
             raise ValueError("Every source registry entry needs a non-empty id.")
 
         normalized_id = source_id.casefold()
+        if not re.fullmatch(r"[a-z0-9_-]+", normalized_id):
+            raise ValueError(f"Invalid source id: {source_id}")
         if normalized_id in seen:
             raise ValueError(f"Duplicate source: {source_id}")
         seen.add(normalized_id)
