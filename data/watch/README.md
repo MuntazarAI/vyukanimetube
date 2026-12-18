@@ -60,3 +60,18 @@ The review booleans are workflow gates, not legal proof. If embedding is unavail
   }
 ]
 ```
+
+
+## Artwork, subtitles, and audio language metadata
+
+Approved episode records may include:
+
+- `poster_url` and `banner_url`: HTTPS artwork URLs supplied by an approved metadata/rightsholder source.
+- `subtitle_languages`: language codes for subtitle tracks that have been checked for that exact video.
+- `audio_languages`: language codes for alternate audio tracks verified on that exact video.
+
+The watch UI uses the poster/banner fields when present. Discovery cards use YouTube's own video thumbnail as an episode preview; this is not represented as official series key art.
+
+Subtitle preference is passed to the YouTube embed using its documented caption language parameters. A caption track must actually exist on the source video; the UI must not invent one.
+
+Important audio limitation: YouTube's public IFrame Player API does not expose methods to enumerate or programmatically select multi-language audio tracks. Viewers must use the embedded YouTube player's own Settings → Audio track menu when the source offers alternate audio. A true Crunchyroll-style in-app audio selector requires a separately licensed media source/player that exposes selectable audio tracks.
