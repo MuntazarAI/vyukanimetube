@@ -26,7 +26,13 @@ interface DiscoveredCandidate {
   discovery_status: string
   categories?: string[]
   category_source?: string
-  technical_review?: { checked_at?: string; technical_pass?: boolean; manual_review_required?: boolean }
+  technical_review?: {
+    checked_at?: string
+    technical_pass?: boolean
+    manual_review_required?: boolean
+    checks?: Record<string, boolean>
+    note?: string
+  }
 }
 
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -111,6 +117,9 @@ export default function WatchSection() {
   }, [])
 
   const availableCategories = Array.from(new Set(candidates.flatMap(candidate => candidate.categories ?? []))).sort()
+  const technicalPassed = candidates.filter(candidate => candidate.technical_review?.technical_pass === true).length
+  const technicalPending = candidates.filter(candidate => !candidate.technical_review?.checked_at).length
+  const technicalFailed = candidates.filter(candidate => Boolean(candidate.technical_review?.checked_at) && candidate.technical_review?.technical_pass !== true).length
   const visibleCandidates = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
     return candidates
@@ -252,6 +261,15 @@ export default function WatchSection() {
           </div>
           <span className="pipeline-status">{candidates.length} FOUND</span>
         </div>
+        {candidates.length > 0 && (
+          <div className="review-overview" aria-label="Discovery review progress">
+            <div><strong>{candidates.length}</strong><span>Total discovered</span></div>
+            <div><strong>{technicalPassed}</strong><span>Technical checks passed</span></div>
+            <div><strong>{technicalPending}</strong><span>Awaiting technical check</span></div>
+            <div><strong>{technicalFailed}</strong><span>Technical check failed</span></div>
+            <p>Technical checks do not grant playback. Every candidate still needs individual rights, episode-identity, India distribution, embedding-permission and audience-suitability review.</p>
+          </div>
+        )}
         {candidates.length === 0 ? (
           <div className="empty-state">No channel feed has been scanned yet. Run the discovery command to populate this list.</div>
         ) : (
@@ -305,7 +323,19 @@ export default function WatchSection() {
                 />
                 <span className="discovery-card-title">{candidate.title}</span>
                 {candidate.categories?.length ? <div className="reason-tags">{candidate.categories.map(category => <span key={category}>{category}</span>)}</div> : <div className="reason-tags"><span>Unclassified</span></div>}
-                <small>{candidate.channel_name || 'Official channel'} · {candidate.technical_review?.technical_pass ? 'Technical checks passed · manual review required' : candidate.technical_review?.checked_at ? 'Not cleared for embedding' : 'Technical checks pending'}</small>
+                <small>{candidate.channel_name || 'Official channel'} · {candidate.technical_review?.technical_pass ? 'Technical checks passed · manual review required' : candidate.technical_review?.checked_at ? 'Technical checks failed · not playable' : 'Technical checks pending'}</small>
+                {candidate.technical_review?.technical_pass && (
+                  <div className="candidate-review-note">
+                    <strong>Still requires human review</strong>
+                    <span>Confirm the exact episode and title, India rights, embedding permission, and audience suitability with reliable evidence.</span>
+                  </div>
+                )}
+                {candidate.technical_review?.checked_at && candidate.technical_review?.technical_pass !== true && (
+                  <div className="candidate-review-note failed">
+                    <strong>Checks to investigate</strong>
+                    <span>{Object.entries(candidate.technical_review.checks ?? {}).filter(([, passed]) => passed !== true).map(([name]) => name.replaceAll('_', ' ')).join(' · ') || 'YouTube did not return a complete technical result.'}</span>
+                  </div>
+                )}
               </a>
             ))}
             {visibleCandidates.length === 0 && <div className="empty-state">No uploads match your search and category filters. Try another title or clear the search.</div>}
