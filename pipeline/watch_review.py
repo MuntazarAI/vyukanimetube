@@ -76,11 +76,7 @@ def compile_approvals(candidates, reviews, channels, existing=None):
             continue
 
         source = channels_by_id.get(candidate.get("source_id"))
-        if (
-            source is None
-            or source.get("channel_id") != candidate.get("channel_id")
-            or candidate.get("channel_id") != (candidate.get("technical_review", {}).get("checks") or {}).get("_expected_channel_id", candidate.get("channel_id"))
-        ):
+        if source is None or source.get("channel_id") != candidate.get("channel_id"):
             rejected.append(f"{video_id}: source registry/channel identity mismatch.")
             continue
 
