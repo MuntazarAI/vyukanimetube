@@ -254,7 +254,7 @@ function App() {
             <Menu size={17} />
           </button>
           <button className="primary-button" onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>
-            Explore anime
+            Browse anime
           </button>
         </div>
       </header>
@@ -267,8 +267,8 @@ function App() {
               <Sparkles size={13} /> YOUR ANIME UNIVERSE
             </div>
             <h1>
-              Discover beyond<br />
-              the <span className="gradient-text">ordinary.</span>
+              Your next<br />
+              <span className="gradient-text">anime adventure.</span>
             </h1>
             <p>
               One universe. Endless stories. Explore anime from around
@@ -286,7 +286,6 @@ function App() {
           </div>
         </section>
 
-        <WatchSection />
 
         <section className="search-panel" id="explore">
           <Search size={19} />
@@ -320,6 +319,7 @@ function App() {
           </div>
         </section>
 
+        <details className="developer-tools"><summary>Discovery and recommendation diagnostics</summary>
         <section className="section" id="recommendations">
           <div className="section-heading">
             <div>
@@ -374,10 +374,12 @@ function App() {
           ) : <p className="muted-note">Topics will appear when a reviewed recommendation dataset is processed.</p>}
         </section>
 
+        </details>
+        <WatchSection />
         <section className="section" id="metadata-catalog">
           <div className="section-heading">
             <div>
-              <h2><Globe2 size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} /> Approved metadata catalogue</h2>
+              <h2><Globe2 size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} /> Browse anime</h2>
               <p>Records from metadata sources explicitly approved for production use.</p>
             </div>
             <span className="pipeline-status">{metadataStatus === 'available' ? 'APPROVED SOURCE' : metadataStatus === 'loading' ? 'LOADING' : metadataStatus === 'empty' ? 'NO APPROVED DATA' : 'API UNAVAILABLE'}</span>
