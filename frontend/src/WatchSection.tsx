@@ -53,14 +53,39 @@ export default function WatchSection() {
   useEffect(() => {
     const controller = new AbortController()
 
-    fetch('http://127.0.0.1:8000/api/v1/watch/episodes', { signal: controller.signal })
+    fetch('http://127.0.0.1:8000/api/v1/canonical/watch?region=IN', { signal: controller.signal })
       .then(response => {
-        if (!response.ok) throw new Error('Watch catalogue unavailable')
+        if (!response.ok) throw new Error('Canonical watch catalogue unavailable')
         return response.json()
       })
       .then(data => {
         if (controller.signal.aborted) return
-        const approved: WatchEpisode[] = Array.isArray(data.episodes) ? data.episodes : []
+        const animeById = new Map<string, string>(
+          (Array.isArray(data.anime) ? data.anime : []).map((item: { id: string; title: string }) => [item.id, item.title])
+        )
+        const episodesById = new Map<string, { id: string; anime_id: string; title: string; episode_number: number }>(
+          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; title: string; episode_number: number }) => [item.id, item])
+        )
+        const offers = Array.isArray(data.provider_offers) ? data.provider_offers : []
+        const playableIds = new Set<string>(Array.isArray(data.playable_episode_ids) ? data.playable_episode_ids : [])
+        const approved: WatchEpisode[] = offers
+          .filter((offer: { episode_id?: string; embed_url?: string }) => Boolean(offer.episode_id && offer.embed_url && playableIds.has(offer.episode_id)))
+          .flatMap((offer: { id: string; episode_id: string; provider: string; official_url: string; embed_url: string; subtitle_languages?: string[]; audio_languages?: string[] }) => {
+            const episode = episodesById.get(offer.episode_id)
+            if (!episode) return []
+            return [{
+              id: episode.id,
+              anime_title: animeById.get(episode.anime_id) ?? 'Unknown anime',
+              episode_number: episode.episode_number,
+              episode_title: episode.title,
+              provider: offer.provider,
+              channel_name: offer.provider,
+              source_url: offer.official_url,
+              embed_url: offer.embed_url,
+              subtitle_languages: offer.subtitle_languages ?? [],
+              audio_languages: offer.audio_languages ?? [],
+            }]
+          })
         setEpisodes(approved)
         setSelected(approved[0] ?? null)
         setStatus(approved.length ? 'ready' : 'empty')
