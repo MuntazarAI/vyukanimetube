@@ -12,6 +12,7 @@ from app.main import (
     get_recommendation_rankings,
     get_related_anime,
     get_recommendation_taxonomy,
+    get_cors_origins,
 )
 
 
@@ -222,3 +223,24 @@ def test_discovered_watch_endpoint_returns_review_queue(tmp_path, monkeypatch):
 
     assert response["count"] == 1
     assert response["candidates"][0]["discovery_status"] == "pending_review"
+
+
+def test_cors_origins_default_to_local_frontend(monkeypatch):
+    monkeypatch.delenv("VYUK_CORS_ORIGINS", raising=False)
+
+    assert get_cors_origins() == [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+
+
+def test_cors_origins_use_configured_values_and_remove_duplicates(monkeypatch):
+    monkeypatch.setenv(
+        "VYUK_CORS_ORIGINS",
+        "https://app.example.com/, https://preview.example.com,https://app.example.com/",
+    )
+
+    assert get_cors_origins() == [
+        "https://app.example.com",
+        "https://preview.example.com",
+    ]
