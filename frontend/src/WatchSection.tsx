@@ -23,6 +23,7 @@ interface DiscoveredCandidate {
   source_url: string
   published_at?: string
   discovery_status: string
+  technical_review?: { checked_at?: string; technical_pass?: boolean; manual_review_required?: boolean }
 }
 
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -194,7 +195,7 @@ export default function WatchSection() {
                   loading="lazy"
                 />
                 <span className="discovery-card-title">{candidate.title}</span>
-                <small>{candidate.channel_name || 'Official channel'} · Pending review</small>
+                <small>{candidate.channel_name || 'Official channel'} · {candidate.technical_review?.technical_pass ? 'Technical checks passed · manual review required' : candidate.technical_review?.checked_at ? 'Not cleared for embedding' : 'Technical checks pending'}</small>
               </a>
             ))}
           </div>
