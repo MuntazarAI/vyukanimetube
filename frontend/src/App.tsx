@@ -381,13 +381,16 @@ function App() {
           <div>VYUK<span>ANIME</span>TUBE</div>
         </div>
 
-        <nav className="nav-links">
-          <button className="active">Home</button>
-          <button onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>
-            Explore
+        <nav className="nav-links" aria-label="Primary">
+          <button className="active" onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>New</button>
+          <button onClick={() => { setDiscoverySort('POPULARITY_DESC'); setDiscoveryPage(1); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }}>
+            Popular
+          </button>
+          <button onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>
+            Simulcast
           </button>
           <button onClick={() => document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' })}>
-            Genres
+            Categories
           </button>
           <button onClick={() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' })}>
             My Library

@@ -180,7 +180,13 @@ export default function WatchSection() {
         try { lastId = localStorage.getItem('vyuk-last-episode') ?? '' } catch { lastId = '' }
         const resumed = approved.find(episode => episode.id === lastId)
         const newest = [...approved].sort((a, b) => (b.air_date ?? '').localeCompare(a.air_date ?? '') || audioPreferenceRank(a) - audioPreferenceRank(b))[0]
-        setSelected(resumed ?? newest ?? null)
+        const initialSelection = resumed ?? newest ?? null
+        setSelected(initialSelection)
+        if (initialSelection) {
+          const audio = initialSelection.audio_languages ?? []
+          const subs = initialSelection.subtitle_languages ?? []
+          setSubtitleLanguage(audio.includes('ja') && subs.includes('en') ? 'en' : subs.includes('hi') ? 'hi' : 'off')
+        }
         setStatus(approved.length ? 'ready' : 'empty')
       })
       .catch((error: unknown) => {
@@ -256,6 +262,38 @@ export default function WatchSection() {
         .filter(item => item.anime_id === selected.anime_id && item.season_id === selected.season_id && item.episode_number === selected.episode_number)
         .sort((a, b) => audioPreferenceRank(a) - audioPreferenceRank(b))
     : []
+  const nextEpisode = activeIndex >= 0 ? activeSeries[activeIndex + 1] : undefined
+  const prevEpisode = activeIndex > 0 ? activeSeries[activeIndex - 1] : undefined
+  const selectedSavedProgress = selected ? progress[selected.id] : undefined
+  const selectedPercent = selectedSavedProgress && selectedSavedProgress.duration > 0
+    ? Math.min(100, (selectedSavedProgress.seconds / selectedSavedProgress.duration) * 100)
+    : 0
+  const showUpNext = selectedPercent >= 95 && !!nextEpisode
+
+  function renderNextPrevCard(episode: WatchEpisode, label: string) {
+    const saved = progress[episode.id]
+    const percent = saved && saved.duration > 0 ? Math.min(100, (saved.seconds / saved.duration) * 100) : 0
+    return (
+      <button className="next-prev-card" onClick={() => chooseEpisode(episode)}>
+        <span className="next-prev-label">{label}</span>
+        <span className="next-prev-body">
+          <span className="next-prev-thumb">
+            {episode.poster_url ? <img src={episode.poster_url} alt="" loading="lazy" /> : <span className="library-thumb-number">{episode.episode_number}</span>}
+            <span className="next-prev-play">▶</span>
+            {percent >= 95 && <span className="episode-watched-badge">Watched</span>}
+            {percent > 0 && percent < 95 && <span className="episode-progress-bar"><span style={{ width: `${percent}%` }} /></span>}
+          </span>
+          <span className="next-prev-copy">
+            <strong>E{episode.episode_number} – {cleanVideoTitle(episode.episode_title)}</strong>
+            <span className="episode-card-badges">
+              {(episode.audio_languages ?? []).map(language => <span className="lang-badge" key={`a-${language}`}>{language.toUpperCase()} audio</span>)}
+              {(episode.subtitle_languages ?? []).map(language => <span className="lang-badge" key={`s-${language}`}>{language.toUpperCase()} CC</span>)}
+            </span>
+          </span>
+        </span>
+      </button>
+    )
+  }
   function chooseEpisode(episode: WatchEpisode) {
     setSelected(episode)
     setLastEpisode(episode.id)
@@ -373,30 +411,39 @@ export default function WatchSection() {
           {!selected && <div className="empty-state">Choose an episode from the series library to start watching.</div>}
           {selected && (
           <div className="watch-player-wrap">
-            {selected.banner_url && (
-              <img className="watch-banner" src={selected.banner_url} alt={selected.anime_title + ' official banner'} />
-            )}
-            <ProgressPlayer
-              key={selected.id}
-              embedUrl={embedUrl}
-              title={selected.anime_title + ' episode ' + selected.episode_number}
-              initialTime={progress[selected.id]?.seconds ?? 0}
-              onProgress={next => saveProgress(selected, next)}
-              posterUrl={selected.poster_url}
-            />
-            <div className="watch-now-details">
-              <div className="watch-title-row">
-                {selected.poster_url && <img className="watch-poster" src={selected.poster_url} alt={selected.anime_title + ' official poster'} />}
-                <div>
-                  <h3>{selected.anime_title}</h3>
-                  <p>{selected.season_title} · Episode {selected.episode_number}: {cleanVideoTitle(selected.episode_title)}</p>
-                </div>
-              </div>
-              <a href={selected.source_url} target="_blank" rel="noreferrer">Open official source ↗</a>
+            <div className="player-frame">
+              <ProgressPlayer
+                key={selected.id}
+                embedUrl={embedUrl}
+                title={selected.anime_title + ' episode ' + selected.episode_number}
+                initialTime={progress[selected.id]?.seconds ?? 0}
+                onProgress={next => saveProgress(selected, next)}
+                posterUrl={selected.poster_url}
+              />
+              {showUpNext && nextEpisode && (
+                <button className="up-next-card" onClick={() => chooseEpisode(nextEpisode)}>
+                  <span>UP NEXT</span>
+                  <strong>E{nextEpisode.episode_number} – {cleanVideoTitle(nextEpisode.episode_title)}</strong>
+                  <span className="up-next-play">Play next episode ›</span>
+                </button>
+              )}
             </div>
-            <div className="genre-list">
-              <button className="genre-chip" disabled={activeIndex <= 0} onClick={() => chooseEpisode(activeSeries[activeIndex - 1])}>Previous episode</button>
-              <button className="genre-chip" disabled={activeIndex < 0 || activeIndex >= activeSeries.length - 1} onClick={() => chooseEpisode(activeSeries[activeIndex + 1])}>Next episode</button>
+            <div className="watch-info-block">
+              <div className="watch-series-row">
+                <span className="watch-series-name">{selected.anime_title}</span>
+                {selected.air_date && <span className="watch-release-date">Originally released {new Date(selected.air_date + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>}
+              </div>
+              <h3>E{selected.episode_number} – {cleanVideoTitle(selected.episode_title)}</h3>
+              <p className="watch-meta-line2">
+                <span>{selected.season_title}</span>
+                {(selected.audio_languages ?? []).map(language => <span className="lang-badge" key={`a-${language}`}>{language.toUpperCase()} audio</span>)}
+                {(selected.subtitle_languages ?? []).map(language => <span className="lang-badge" key={`s-${language}`}>{language.toUpperCase()} CC</span>)}
+              </p>
+              <div className="watch-action-row">
+                <button className="genre-chip" disabled={activeIndex <= 0} onClick={() => chooseEpisode(activeSeries[activeIndex - 1])}>Previous episode</button>
+                <button className="genre-chip" disabled={activeIndex < 0 || activeIndex >= activeSeries.length - 1} onClick={() => chooseEpisode(activeSeries[activeIndex + 1])}>Next episode</button>
+                <a href={selected.source_url} target="_blank" rel="noreferrer">Open official source ↗</a>
+              </div>
             </div>
             <div className="player-preferences">
               {selectedVersions.length > 1 && (
@@ -441,8 +488,11 @@ export default function WatchSection() {
           </div>
           )}
           <div className="episode-panel">
+            {nextEpisode && renderNextPrevCard(nextEpisode, 'NEXT EPISODE')}
+            {prevEpisode && renderNextPrevCard(prevEpisode, 'PREVIOUS EPISODE')}
+            <button className="see-more-episodes-button" onClick={() => document.getElementById('watch-library-list')?.scrollIntoView({ behavior: 'smooth' })}>SEE MORE EPISODES</button>
             <h3>Series library · {groupedEpisodes.length}</h3>
-            <div className="watch-library-toolbar">
+            <div className="watch-library-toolbar" id="watch-library-list">
               <label className="watch-search"><Search size={17} /><input aria-label="Search playable episodes" placeholder="Search playable anime" value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} /></label>
               <label className="watch-sort"><span>Series</span><select value={seriesFilter} onChange={event => { setSeriesFilter(event.target.value); setSeasonFilter('') }}><option value="">All series</option>{groupedEpisodes.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}</select></label>
               {seriesFilter && <label className="watch-sort"><span>Season</span><select value={seasonFilter} onChange={event => setSeasonFilter(event.target.value)}><option value="">All seasons</option>{Array.from(new Map(episodes.filter(ep => ep.anime_id === seriesFilter).map(ep => [ep.season_id || '__none', ep.season_title])).entries()).map(([id, title]) => <option key={id} value={id}>{title}</option>)}</select></label>}
@@ -460,15 +510,23 @@ export default function WatchSection() {
                       className={selected?.id === episode.id ? 'episode-item selected' : 'episode-item'}
                       onClick={() => chooseEpisode(episode)}
                     >
-                      {episode.poster_url && <img className="episode-thumb" src={episode.poster_url} alt="" />}
-                      <span>{episode.season_title} · EP {episode.episode_number}</span>
-                      <span>{cleanVideoTitle(episode.episode_title)}</span>
-                      <span>▶</span>
-                      {progress[episode.id] && progress[episode.id].duration > 0 && (
-                        <span className="episode-progress" aria-label={`${Math.round(progress[episode.id].seconds / progress[episode.id].duration * 100)} percent watched`}>
-                          <span style={{ width: `${Math.min(100, progress[episode.id].seconds / progress[episode.id].duration * 100)}%` }} />
+                      <span className="library-thumb">
+                        {episode.poster_url ? <img src={episode.poster_url} alt="" loading="lazy" /> : <span className="library-thumb-number">{episode.episode_number}</span>}
+                        <span className="library-play">▶</span>
+                        {progress[episode.id] && progress[episode.id].duration > 0 && (
+                          <span className="episode-progress" aria-label={`${Math.round(progress[episode.id].seconds / progress[episode.id].duration * 100)} percent watched`}>
+                            <span style={{ width: `${Math.min(100, progress[episode.id].seconds / progress[episode.id].duration * 100)}%` }} />
+                          </span>
+                        )}
+                      </span>
+                      <span className="library-copy">
+                        <small>{episode.season_title} · EP {episode.episode_number}</small>
+                        <strong>{cleanVideoTitle(episode.episode_title)}</strong>
+                        <span className="episode-card-badges">
+                          {(episode.audio_languages ?? []).map(language => <span className="lang-badge" key={`a-${language}`}>{language.toUpperCase()} audio</span>)}
+                          {(episode.subtitle_languages ?? []).map(language => <span className="lang-badge" key={`s-${language}`}>{language.toUpperCase()} CC</span>)}
                         </span>
-                      )}
+                      </span>
                     </button>
                   ))}
                 </div>

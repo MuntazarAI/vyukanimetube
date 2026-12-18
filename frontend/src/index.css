@@ -698,3 +698,35 @@ body { background:#000; }
 *::-webkit-scrollbar-track { background:#0a0a0d; }
 *::-webkit-scrollbar-thumb { background:#3a3a44; border-radius:999px; }
 .poster-shelf-row::-webkit-scrollbar { height:6px; }
+.player-frame { position:relative; }
+.up-next-card { position:absolute; right:14px; bottom:14px; z-index:3; background:#14151bd9; border:1px solid #ffffff2a; border-radius:12px; color:#fff; padding:12px 14px; display:grid; gap:3px; text-align:left; cursor:pointer; max-width:300px; font:inherit; }
+.up-next-card > span { color:#f47521; font-size:10px; font-weight:900; letter-spacing:.08em; }
+.up-next-card strong { font-size:13px; line-height:1.4; }
+.up-next-card .up-next-play { color:#ffb37a; font-size:11px; font-weight:700; letter-spacing:0; }
+.watch-info-block { padding:16px 18px 4px; }
+.watch-series-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.watch-series-name { color:#f47521; font-weight:800; font-size:14px; }
+.watch-release-date { color:#777689; font-size:12px; }
+.watch-info-block h3 { margin:8px 0 6px; font-size:20px; line-height:1.3; }
+.watch-meta-line2 { display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:#b9b6c7; font-size:12px; margin:0; }
+.watch-action-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+.watch-action-row a { color:#f47521; font-size:12px; font-weight:700; }
+.next-prev-card { display:block; width:100%; background:none; border:0; color:inherit; text-align:left; cursor:pointer; padding:0; margin-bottom:14px; font:inherit; }
+.next-prev-label { display:block; color:#fff; font-size:11px; font-weight:900; letter-spacing:.08em; margin-bottom:8px; }
+.next-prev-body { display:flex; gap:12px; align-items:flex-start; }
+.next-prev-thumb { position:relative; flex:0 0 150px; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#1a1a22; }
+.next-prev-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.next-prev-play { position:absolute; inset:0; margin:auto; width:38px; height:38px; border-radius:50%; background:#000000aa; color:#fff; display:grid; place-items:center; font-size:13px; }
+.next-prev-copy { display:grid; gap:5px; min-width:0; }
+.next-prev-copy strong { font-size:13px; line-height:1.4; }
+.see-more-episodes-button { width:100%; background:none; border:1px solid #ffffff3d; color:#fff; border-radius:999px; padding:11px; cursor:pointer; font-weight:800; font-size:12px; letter-spacing:.06em; margin-bottom:16px; font:inherit; }
+.episode-item { align-items:flex-start; }
+.library-thumb { position:relative; flex:0 0 118px; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#1a1a22; }
+.library-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.library-thumb-number { position:absolute; inset:0; display:grid; place-items:center; font-weight:900; color:#ffffff59; }
+.library-play { position:absolute; inset:0; margin:auto; width:30px; height:30px; border-radius:50%; background:#000000aa; color:#fff; display:grid; place-items:center; font-size:11px; }
+.library-thumb .episode-progress { position:absolute; left:0; right:0; bottom:0; height:4px; background:#ffffff2e; }
+.library-thumb .episode-progress > span { display:block; height:100%; background:#f47521; }
+.library-copy { display:grid; gap:3px; min-width:0; text-align:left; }
+.library-copy small { color:#f47521; font-size:10px; font-weight:800; letter-spacing:.04em; }
+.library-copy strong { font-size:12px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
