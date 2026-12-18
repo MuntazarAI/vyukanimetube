@@ -56,8 +56,19 @@ const baseGenres = [
 function App() {
   const [anime, setAnime] = useState<Anime[]>([])
   const [metadataAnime, setMetadataAnime] = useState<MetadataAnime[]>([])
-  const [metadataStatus, setMetadataStatus] = useState('loading')
-  const [metadataError, setMetadataError] = useState('')
+  const [discoveryAnime, setDiscoveryAnime] = useState<MetadataAnime[]>([])
+  const [discoveryArchive, setDiscoveryArchive] = useState<MetadataAnime[]>(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem('vyuk-discovered-anime') ?? '[]')
+      return Array.isArray(stored) ? stored.filter((item): item is MetadataAnime =>
+        !!item && typeof item === 'object' && typeof item.id === 'string' && typeof item.title === 'string'
+      ).slice(-500) : []
+    } catch { return [] }
+  })
+  const [discoveryStatus, setDiscoveryStatus] = useState('loading')
+  const [discoveryError, setDiscoveryError] = useState('')
+  const [discoveryPage, setDiscoveryPage] = useState(1)
+  const [discoveryHasNextPage, setDiscoveryHasNextPage] = useState(false)
   const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
   const [rankings, setRankings] = useState<Ranking[]>([])
   const [taxonomy, setTaxonomy] = useState<TaxonomyTag[]>([])
@@ -162,19 +173,49 @@ function App() {
         const data: { count: number; anime: MetadataAnime[]; source: string } = await response.json()
         if (!controller.signal.aborted) {
           setMetadataAnime(data.anime ?? [])
-          setMetadataStatus(data.source === 'approved_metadata' ? 'available' : 'empty')
         }
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return
-        if (!controller.signal.aborted) {
-          setMetadataError(err instanceof Error ? err.message : 'Unable to load approved metadata.')
-          setMetadataStatus('unavailable')
-        }
+        // Live discovery remains usable when the curated metadata feed is unavailable.
       }
     }
     void loadMetadataCatalog()
     return () => controller.abort()
   }, [])
+
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      setDiscoveryStatus('loading')
+      setDiscoveryError('')
+      const params = new URLSearchParams({ page: String(discoveryPage), per_page: '24' })
+      if (query.trim()) params.set('search', query.trim())
+      if (genre !== 'All') params.set('genre', genre)
+      try {
+        const response = await fetch(`${API_ROOT}/discovery/anime?${params.toString()}`, { signal: controller.signal })
+        if (!response.ok) throw new Error(`Anime discovery returned HTTP ${response.status}`)
+        const data: { anime: MetadataAnime[]; has_next_page: boolean } = await response.json()
+        if (!controller.signal.aborted) {
+          setDiscoveryAnime(data.anime ?? [])
+          setDiscoveryArchive(current => {
+            const byId = new Map(current.map(item => [item.id, item]))
+            for (const item of data.anime ?? []) byId.set(item.id, item)
+            return Array.from(byId.values()).slice(-500)
+          })
+          setDiscoveryHasNextPage(data.has_next_page === true)
+          setDiscoveryStatus('available')
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return
+        if (!controller.signal.aborted) {
+          setDiscoveryError(err instanceof Error ? err.message : 'Anime discovery is unavailable.')
+          setDiscoveryStatus('unavailable')
+        }
+      }
+    }, 300)
+    return () => { window.clearTimeout(timer); controller.abort() }
+  }, [query, genre, discoveryPage])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -215,7 +256,7 @@ function App() {
   }
 
   const availableGenres = useMemo(() => {
-    const discovered = metadataAnime.flatMap(item => item.genres ?? [])
+    const discovered = [...metadataAnime, ...discoveryAnime].flatMap(item => item.genres ?? [])
     const seeded = anime.map(item => item.genre)
     const unique = new Map<string, string>()
     for (const value of [...baseGenres, ...seeded, ...discovered]) {
@@ -223,7 +264,7 @@ function App() {
       if (label) unique.set(label.toLocaleLowerCase(), label)
     }
     return ['All', ...Array.from(unique.values()).sort((a, b) => a.localeCompare(b))]
-  }, [anime, metadataAnime])
+  }, [anime, metadataAnime, discoveryAnime])
 
   const filtered = useMemo(() => anime.filter(item => {
     const matchesGenre = genre === 'All' || item.genre === genre
@@ -236,8 +277,9 @@ function App() {
 
   useEffect(() => { try { localStorage.setItem('vyuk-watchlist', JSON.stringify(saved)) } catch { /* storage unavailable */ } }, [saved])
   useEffect(() => { try { localStorage.setItem('vyuk-library-status', JSON.stringify(statusByAnime)) } catch { /* storage unavailable */ } }, [statusByAnime])
-  const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0]
-  const savedItems = [...metadataAnime.filter(item => saved.includes(item.id)), ...anime.filter(item => saved.includes(item.id))]
+  useEffect(() => { try { localStorage.setItem('vyuk-discovered-anime', JSON.stringify(discoveryArchive)) } catch { /* storage unavailable */ } }, [discoveryArchive])
+  const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0] ?? discoveryArchive[0] ?? discoveryAnime[0]
+  const savedItems = Array.from(new Map([...metadataAnime, ...discoveryArchive, ...anime].filter(item => saved.includes(item.id)).map(item => [item.id, item])).values())
   const filteredSavedItems = libraryFilter === 'All' ? savedItems : savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === libraryFilter)
   const libraryStatusCounts = Object.fromEntries(libraryStatuses.map(status => [status, savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === status).length])) as Record<LibraryStatus, number>
 
@@ -399,7 +441,7 @@ function App() {
           <Search size={19} />
           <input
             value={query}
-            onChange={event => setQuery(event.target.value)}
+            onChange={event => { setQuery(event.target.value); setDiscoveryPage(1) }}
             placeholder="Search anime titles..."
             aria-label="Search anime"
           />
@@ -419,7 +461,7 @@ function App() {
               <button
                 key={item}
                 className={`genre-chip ${genre === item ? 'selected' : ''}`}
-                onClick={() => setGenre(item)}
+                onClick={() => { setGenre(item); setDiscoveryPage(1) }}
               >
                 {item}
               </button>
@@ -494,44 +536,45 @@ function App() {
         <section className="section" id="metadata-catalog">
           <div className="section-heading">
             <div>
-              <h2><Globe2 size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} /> Browse anime</h2>
-              <p>Records from metadata sources explicitly approved for production use.</p>
+              <h2><Globe2 size={18} style={{ color: '#f47521', verticalAlign: 'middle', marginRight: 8 }} /> Anime catalogue</h2>
+              <p>Live anime metadata discovery. Select a title to view details or save it to your collection.</p>
             </div>
-            <span className="pipeline-status">{metadataStatus === 'available' ? 'APPROVED SOURCE' : metadataStatus === 'loading' ? 'LOADING' : metadataStatus === 'empty' ? 'NO APPROVED DATA' : 'API UNAVAILABLE'}</span>
+            <span className="pipeline-status">{discoveryStatus === 'available' ? 'ANILIST LIVE' : discoveryStatus === 'loading' ? 'LOADING' : 'SOURCE OFFLINE'}</span>
           </div>
-          {metadataStatus === 'loading' && <div className="empty-state">Loading approved metadata...</div>}
-          {metadataStatus === 'unavailable' && <div className="empty-state">Could not load the metadata catalogue. {metadataError}</div>}
-          {metadataStatus === 'empty' && <div className="empty-state">No metadata source is currently approved for production. Demo titles are kept separate below.</div>}
-          {metadataStatus === 'available' && (
-            <div className="metadata-list">
-              {metadataAnime.filter(item => {
-                const text = [item.title, ...(item.alternative_titles ?? []), ...(item.genres ?? [])].join(' ').toLowerCase()
-                return text.includes(query.toLowerCase()) && (genre === 'All' || (item.genres ?? []).some(value => value.toLowerCase() === genre.toLowerCase()))
-              }).map(item => (
-                <article className="metadata-card" key={item.id}>
-                  {item.cover_image && <img className="metadata-poster" src={item.cover_image} alt={item.title + ' official poster'} loading="lazy" />}
-                  <div className="metadata-copy">
-                    {item.banner_image && <img className="metadata-banner" src={item.banner_image} alt={item.title + ' official banner'} loading="lazy" />}
-                    <h3>{item.title}</h3>
-                    <button className="secondary-button" onClick={() => setDetailAnime(item)}>View anime details <ChevronRight size={14} /></button>
-                    <button className="secondary-button" onClick={() => toggleSaved(item.id)}>{saved.includes(item.id) ? "Remove from My List" : "Add to My List"}</button>
-                    <p>{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
-                    <div className="reason-tags">
-                      {(item.genres ?? []).map(value => (
-                        <button className="genre-chip metadata-genre-chip" key={value} onClick={() => setGenre(value)}>{value}</button>
-                      ))}
+          <p className="muted-note">Catalogue information is supplied by AniList. It does not imply that an episode is licensed, available in India, or approved for playback.</p>
+          {discoveryStatus === 'loading' && <div className="empty-state">Discovering anime titles...</div>}
+          {discoveryStatus === 'unavailable' && <div className="empty-state">Live anime discovery is unavailable. {discoveryError} Approved metadata records: {metadataAnime.length}.</div>}
+          {discoveryStatus === 'available' && (
+            <>
+              <div className="metadata-list">
+                {discoveryAnime.map(item => (
+                  <article className="metadata-card" key={item.id}>
+                    {item.cover_image && <img className="metadata-poster" src={item.cover_image} alt={item.title + ' cover artwork'} loading="lazy" />}
+                    <div className="metadata-copy">
+                      {item.banner_image && <img className="metadata-banner" src={item.banner_image} alt="" loading="lazy" />}
+                      <h3>{item.title}</h3>
+                      <p>{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
+                      <div className="reason-tags">
+                        {(item.genres ?? []).map(value => <button className="genre-chip metadata-genre-chip" key={value} onClick={() => { setGenre(value); setDiscoveryPage(1) }}>{value}</button>)}
+                      </div>
+                      {item.description && <p className="metadata-description">{item.description}</p>}
+                      <div className="metadata-card-actions">
+                        <button className="primary-button" onClick={() => setDetailAnime(item)}>View details</button>
+                        <button className="secondary-button" onClick={() => toggleSaved(item.id)}>{saved.includes(item.id) ? 'Remove from My List' : 'Add to My List'}</button>
+                      </div>
+                      <small>Metadata: AniList · Rights status: not assessed</small>
                     </div>
-                    {item.description && <p className="metadata-description">{item.description}</p>}
-                    <small>Source: {item.metadata_source}</small>
-                  </div>
-                  <a className="metadata-source-link" href={item.source_url} target="_blank" rel="noreferrer">Source record ↗</a>
-                </article>
-              ))}
-              {metadataAnime.filter(item => {
-                const text = [item.title, ...(item.alternative_titles ?? []), ...(item.genres ?? [])].join(' ').toLowerCase()
-                return text.includes(query.toLowerCase()) && (genre === 'All' || (item.genres ?? []).some(value => value.toLowerCase() === genre.toLowerCase()))
-              }).length === 0 && <div className="empty-state">No approved metadata records match these filters.</div>}
-            </div>
+                    <a className="metadata-source-link" href={item.source_url} target="_blank" rel="noreferrer">AniList record ↗</a>
+                  </article>
+                ))}
+                {discoveryAnime.length === 0 && <div className="empty-state">No anime titles match these filters. Try another search or genre.</div>}
+              </div>
+              <div className="catalog-pagination">
+                <button className="secondary-button" disabled={discoveryPage <= 1} onClick={() => setDiscoveryPage(page => Math.max(1, page - 1))}>Previous</button>
+                <span>Page {discoveryPage}</span>
+                <button className="secondary-button" disabled={!discoveryHasNextPage} onClick={() => setDiscoveryPage(page => page + 1)}>Next</button>
+              </div>
+            </>
           )}
         </section>
 
@@ -544,7 +587,7 @@ function App() {
               </h2>
               <p>Explore stories from across the anime universe.</p>
             </div>
-            <button onClick={() => { setGenre('All'); setQuery('') }}>
+            <button onClick={() => { setGenre('All'); setQuery(''); setDiscoveryPage(1) }}>
               Reset filters ↗
             </button>
           </div>
@@ -625,26 +668,32 @@ function App() {
           {savedItems.length > 0 ? (
             filteredSavedItems.length > 0 ? <div className="anime-grid library-anime-grid">
               {filteredSavedItems.map(item => {
-                const isMetadata = 'metadata_source' in item
-                const cover = isMetadata ? item.cover_image : undefined
-                const year = isMetadata ? item.release_year : item.year
+                const metadata = 'metadata_source' in item ? item : undefined
+                const demo = 'metadata_source' in item ? undefined : item
+                const cover = metadata?.cover_image
+                const year = metadata?.release_year ?? demo?.year
+                const background = metadata ? '#23252b' : (demo?.color ?? '#23252b')
+                const symbol = metadata ? 'アニメ' : (demo?.symbol ?? 'アニメ')
+                const summary = metadata
+                  ? [metadata.release_year, metadata.format, (metadata.genres ?? []).slice(0, 2).join(' · ')].filter(Boolean).join(' · ')
+                  : `${demo?.genre ?? 'Anime'} · ${year ?? ''} · DEMO`
                 return (
                   <article className="anime-card library-anime-card" key={item.id}>
-                    <div className="poster library-poster" style={{ '--poster': isMetadata ? '#23252b' : item.color } as CSSProperties}>
+                    <div className="poster library-poster" style={{ '--poster': background } as CSSProperties}>
                       {cover
                         ? <img className="library-cover" src={cover} alt={item.title + ' poster'} loading="lazy" />
-                        : <div className="poster-symbol">{isMetadata ? 'アニメ' : item.symbol}</div>}
+                        : <div className="poster-symbol">{symbol}</div>}
                       <div className="poster-label">{item.title.toUpperCase()}</div>
                     </div>
                     <h3>{item.title}</h3>
-                    <p>{isMetadata ? [year, item.format, (item.genres ?? []).slice(0, 2).join(' · ')].filter(Boolean).join(' · ') : `${item.genre} · ${year} · DEMO`}</p>
+                    <p>{summary}</p>
                     <label className="library-status-control">Watch status
                       <select value={statusByAnime[item.id] ?? 'Plan to Watch'} onChange={event => setAnimeStatus(item.id, event.target.value as LibraryStatus)} aria-label={`Watch status for ${item.title}`}>
                         {libraryStatuses.map(status => <option key={status} value={status}>{status}</option>)}
                       </select>
                     </label>
                     <div className="library-card-actions">
-                      {isMetadata && <button className="secondary-button" onClick={() => { setDetailAnime(item); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Details</button>}
+                      {metadata && <button className="secondary-button" onClick={() => { setDetailAnime(metadata); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Details</button>}
                       <button className="secondary-button" onClick={() => toggleSaved(item.id)}><Check size={12} /> Remove</button>
                     </div>
                   </article>

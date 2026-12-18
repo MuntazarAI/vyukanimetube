@@ -3,6 +3,7 @@ import json
 import os
 
 from fastapi import FastAPI, HTTPException
+from app import anilist_catalog
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.catalog import load_rankings, load_related, load_taxonomy
@@ -78,6 +79,15 @@ def get_catalog():
             item.get("is_demo") for item in anime
         ) else "catalog",
     }
+
+
+@app.get("/api/v1/discovery/anime")
+def get_anime_discovery(search: str = "", genre: str = "", page: int = 1, per_page: int = 24):
+    """Search AniList metadata for discovery; results are not streaming approvals."""
+    try:
+        return anilist_catalog.discover_anime(search, genre, page, per_page)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @app.get("/api/v1/metadata/catalog")
