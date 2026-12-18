@@ -63,20 +63,37 @@ interface EpisodeGuide {
   matchedTitle: string
 }
 
+interface FranchiseRelation {
+  id: string
+  source_id: string
+  title: string
+  alternative_titles?: string[]
+  relation_type: string
+  format?: string | null
+  release_year?: number | null
+  cover_image?: string | null
+  metadata_source: string
+  source_url: string
+  rights_status: string
+}
+
 interface Props {
   anime: Anime
   saved: boolean
   onToggleSaved: () => void
   onClose: () => void
   onFindEpisodes: () => void
+  onOpenRelated: (anime: Anime) => void
 }
 
 function normalizeTitle(value: string) {
     return value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
 
-function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes }: Props) {
+function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes, onOpenRelated }: Props) {
   const [guide, setGuide] = useState<EpisodeGuide | null>(null)
+  const [franchise, setFranchise] = useState<FranchiseRelation[]>([])
+  const [franchiseStatus, setFranchiseStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
   const [guideStatus, setGuideStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
   const genres = anime.genres ?? anime.categories ?? []
   const facts = [
@@ -85,6 +102,34 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
     { label: 'Episodes', value: anime.episodes == null ? 'Not listed' : String(anime.episodes), icon: Tv },
     { label: 'Status', value: anime.status?.replaceAll('_', ' ') ?? 'Not listed', icon: Play },
   ]
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setFranchise([])
+    setFranchiseStatus('loading')
+    if (!/^\\d+$/.test(anime.source_id)) {
+      setFranchiseStatus('empty')
+      return () => controller.abort()
+    }
+    fetch(`${API_ROOT}/discovery/anime/${encodeURIComponent(anime.source_id)}/relations`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Franchise metadata unavailable')
+        return response.json()
+      })
+      .then(data => {
+        if (controller.signal.aborted) return
+        const items = Array.isArray(data.related) ? data.related.filter((item: FranchiseRelation) =>
+          item && typeof item.id === 'string' && typeof item.source_id === 'string' &&
+          typeof item.title === 'string' && typeof item.relation_type === 'string'
+        ) : []
+        setFranchise(items)
+        setFranchiseStatus(items.length ? 'ready' : 'empty')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFranchiseStatus('error')
+      })
+    return () => controller.abort()
+  }, [anime.source_id])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -232,6 +277,29 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
             <p>Play buttons appear only for episodes with approved rights, India availability, audience suitability and embedding permission. Episode descriptions and artwork are shown only when supplied by reviewed records.</p>
             <button className="secondary-button" onClick={onFindEpisodes}>Open full watch library <ExternalLink size={13} /></button>
           </div>
+        </section>
+
+        <section className="detail-franchise">
+          <div className="detail-section-heading"><span>ANILIST RELATION GRAPH</span><h2>Explore this universe</h2></div>
+          {franchiseStatus === 'loading' && <p className="franchise-note">Finding officially recorded prequels, sequels and spin-offs…</p>}
+          {franchiseStatus === 'error' && <p className="franchise-note">Franchise connections are temporarily unavailable.</p>}
+          {franchiseStatus === 'empty' && <p className="franchise-note">No related anime connections are recorded for this title yet.</p>}
+          {franchiseStatus === 'ready' && (
+            <div className="franchise-grid">
+              {franchise.map(item => (
+                <button className="franchise-card" key={item.id} onClick={() => onOpenRelated({
+                  id: item.id, title: item.title, alternative_titles: item.alternative_titles,
+                  format: item.format, release_year: item.release_year, cover_image: item.cover_image,
+                  metadata_source: item.metadata_source, source_id: item.source_id, source_url: item.source_url,
+                })}>
+                  {item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" /> : <span className="franchise-card-placeholder"><Clapperboard size={22} /></span>}
+                  <span className="franchise-card-copy"><small>{item.relation_type.replaceAll('_', ' ')}</small><strong>{item.title}</strong><em>{[item.format, item.release_year].filter(Boolean).join(' · ') || 'Anime'}</em></span>
+                  <span className="franchise-card-arrow">›</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="franchise-disclaimer">Connections come from AniList relationship records. They describe metadata relationships, not streaming availability or viewing order.</p>
         </section>
 
         <div className="detail-source-row">
