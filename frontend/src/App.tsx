@@ -33,6 +33,7 @@ interface MetadataAnime {
   episodes?: number | null
   status?: string
   cover_image?: string | null
+  banner_image?: string | null
   metadata_source: string
   source_id: string
   source_url: string
@@ -378,7 +379,9 @@ function App() {
                 return text.includes(query.toLowerCase()) && (genre === 'All' || (item.genres ?? []).some(value => value.toLowerCase() === genre.toLowerCase()))
               }).map(item => (
                 <article className="metadata-card" key={item.id}>
+                  {item.cover_image && <img className="metadata-poster" src={item.cover_image} alt={item.title + ' official poster'} loading="lazy" />}
                   <div className="metadata-copy">
+                    {item.banner_image && <img className="metadata-banner" src={item.banner_image} alt={item.title + ' official banner'} loading="lazy" />}
                     <h3>{item.title}</h3>
                     <p>{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
                     <div className="reason-tags">
