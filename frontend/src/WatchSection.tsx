@@ -58,6 +58,9 @@ export default function WatchSection() {
   const [subtitleLanguage, setSubtitleLanguage] = useState('off')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const [libraryQuery, setLibraryQuery] = useState('')
+  const [seriesFilter, setSeriesFilter] = useState('')
+  const [seasonFilter, setSeasonFilter] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'title' | 'channel'>('newest')
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
@@ -157,12 +160,12 @@ export default function WatchSection() {
   }, [episodes])
 
   const visibleEpisodes = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
+    const normalizedQuery = libraryQuery.trim().toLocaleLowerCase()
     if (!normalizedQuery) return episodes
     return episodes.filter(episode =>
       [episode.anime_title, episode.episode_title, episode.channel_name].join(' ').toLocaleLowerCase().includes(normalizedQuery)
     )
-  }, [episodes, searchQuery])
+  }, [episodes, libraryQuery])
 
   const activeSeries = selected ? groupedEpisodes.find(group => group.id === selected.anime_id)?.episodes ?? [] : []
   const activeIndex = activeSeries.findIndex(episode => episode.id === selected?.id)
@@ -255,8 +258,14 @@ export default function WatchSection() {
           )}
           <div className="episode-panel">
             <h3>Series library · {groupedEpisodes.length}</h3>
+            <div className="watch-library-toolbar">
+              <label className="watch-search"><Search size={17} /><input aria-label="Search playable episodes" placeholder="Search playable anime" value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} /></label>
+              <label className="watch-sort"><span>Series</span><select value={seriesFilter} onChange={event => { setSeriesFilter(event.target.value); setSeasonFilter('') }}><option value="">All series</option>{groupedEpisodes.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}</select></label>
+              {seriesFilter && <label className="watch-sort"><span>Season</span><select value={seasonFilter} onChange={event => setSeasonFilter(event.target.value)}><option value="">All seasons</option>{Array.from(new Map(episodes.filter(ep => ep.anime_id === seriesFilter).map(ep => [ep.season_id || '__none', ep.season_title])).entries()).map(([id, title]) => <option key={id} value={id}>{title}</option>)}</select></label>}
+            </div>
             {groupedEpisodes.map(group => {
-              const matching = group.episodes.filter(episode => visibleEpisodes.some(visible => visible.id === episode.id))
+              if (seriesFilter && group.id !== seriesFilter) return null
+              const matching = group.episodes.filter(episode => (!seasonFilter || (episode.season_id || '__none') === seasonFilter) && visibleEpisodes.some(visible => visible.id === episode.id))
               if (!matching.length) return null
               return (
                 <div className="episode-series" key={group.id}>
