@@ -18,6 +18,14 @@ interface Anime {
 }
 
 const API_URL = 'http://127.0.0.1:8000/api/v1/catalog'
+const API_ROOT = 'http://127.0.0.1:8000/api/v1'
+
+interface Ranking {
+  anime_id: string; title: string; rank: number; score: number
+  positive: number; negative: number; neutral: number
+  total_mentions: number; reason_tags: Record<string, number>
+}
+interface TaxonomyTag { name: string; mentions: number }
 
 const genres = [
   'All', 'Action', 'Adventure', 'Fantasy', 'Mystery',
@@ -26,6 +34,11 @@ const genres = [
 
 function App() {
   const [anime, setAnime] = useState<Anime[]>([])
+  const [rankings, setRankings] = useState<Ranking[]>([])
+  const [taxonomy, setTaxonomy] = useState<TaxonomyTag[]>([])
+  const [related, setRelated] = useState<{ anime_id: string; title: string; similarity: number; shared_tags: string[] }[]>([])
+  const [relatedTitle, setRelatedTitle] = useState('')
+  const [pipelineStatus, setPipelineStatus] = useState('loading')
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('All')
   const [saved, setSaved] = useState<string[]>([])
@@ -99,6 +112,44 @@ function App() {
 
     return () => controller.abort()
   }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    async function loadDiscoveryData() {
+      try {
+        const [rankingResponse, taxonomyResponse] = await Promise.all([
+          fetch(`${API_ROOT}/recommendations/rankings`, { signal: controller.signal }),
+          fetch(`${API_ROOT}/taxonomy`, { signal: controller.signal }),
+        ])
+        if (!rankingResponse.ok || !taxonomyResponse.ok) throw new Error('Discovery API error')
+        const rankingData = await rankingResponse.json()
+        const taxonomyData = await taxonomyResponse.json()
+        if (!controller.signal.aborted) {
+          setRankings(rankingData.rankings ?? [])
+          setTaxonomy(taxonomyData.tags ?? [])
+          setPipelineStatus(rankingData.source === 'pipeline_export' ? 'available' : 'not_built')
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return
+        if (!controller.signal.aborted) setPipelineStatus('unavailable')
+      }
+    }
+    void loadDiscoveryData()
+    return () => controller.abort()
+  }, [])
+
+  async function showRelated(item: Ranking) {
+    setRelatedTitle(item.title)
+    setRelated([])
+    try {
+      const response = await fetch(`${API_ROOT}/anime/${encodeURIComponent(item.anime_id)}/related`)
+      if (!response.ok) throw new Error('Related anime request failed')
+      const data = await response.json()
+      setRelated(data.related ?? [])
+    } catch {
+      setRelated([])
+    }
+  }
 
   const filtered = useMemo(() => anime.filter(item => {
     const matchesGenre = genre === 'All' || item.genre === genre
@@ -207,6 +258,60 @@ function App() {
               </button>
             ))}
           </div>
+        </section>
+
+        <section className="section" id="recommendations">
+          <div className="section-heading">
+            <div>
+              <h2><Sparkles size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} /> Recommendation engine</h2>
+              <p>Rankings generated from validated recommendation evidence.</p>
+            </div>
+            <span className="pipeline-status">{pipelineStatus === 'available' ? 'PIPELINE CONNECTED' : pipelineStatus === 'loading' ? 'CONNECTING' : 'AWAITING DATA'}</span>
+          </div>
+          {pipelineStatus === 'available' && rankings.length > 0 ? (
+            <>
+              <p className="pipeline-notice">Experimental pipeline output. Source evidence must be independently approved before these rankings are treated as real community recommendations.</p>
+              <div className="ranking-list">
+                {rankings.slice(0, 8).map(item => (
+                  <article className="ranking-card" key={item.anime_id}>
+                    <div className="rank-number">#{item.rank}</div>
+                    <div className="ranking-details">
+                      <h3>{item.title}</h3>
+                      <p>{item.positive} positive · {item.negative} negative · {item.neutral} neutral · {item.total_mentions} total mentions</p>
+                      <div className="reason-tags">
+                        {Object.entries(item.reason_tags).slice(0, 4).map(([tag, count]) => <span key={tag}>{tag} · {count}</span>)}
+                      </div>
+                    </div>
+                    <div className="ranking-actions">
+                      <strong>Score {item.score}</strong>
+                      <button className="secondary-button" onClick={() => void showRelated(item)}>Related anime</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {relatedTitle && (
+                <div className="related-panel">
+                  <h3>Related to {relatedTitle}</h3>
+                  {related.length ? related.map(item => <span className="genre-chip" key={item.anime_id}>{item.title} · {Math.round(item.similarity * 100)}% match</span>) : <p>No related matches in the current export.</p>}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="empty-state">
+              {pipelineStatus === 'loading' ? 'Loading recommendation data...' :
+                pipelineStatus === 'unavailable' ? 'Recommendation API is unavailable. Start the backend to connect.' :
+                'The recommendation pipeline is connected, but no export has been built yet. Approved data is required before rankings appear.'}
+            </div>
+          )}
+        </section>
+
+        <section className="section" id="taxonomy">
+          <div className="section-heading">
+            <div><h2>Recommendation topics</h2><p>Reason tags extracted by the data pipeline.</p></div>
+          </div>
+          {taxonomy.length ? (
+            <div className="genre-list">{taxonomy.map(tag => <span className="genre-chip" key={tag.name}>{tag.name} · {tag.mentions}</span>)}</div>
+          ) : <p className="muted-note">Topics will appear when a reviewed recommendation dataset is processed.</p>}
         </section>
 
         <section className="section">
