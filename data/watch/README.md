@@ -1,30 +1,38 @@
-# Adding an approved watch episode
+# VyukAnimeTube YouTube watch catalogue
 
-The watch catalogue is intentionally empty until an individual video has passed review.
+## Official channel discovery
 
-## Candidate official sources for India
-
-These are discovery starting points, not automatic approval for every upload:
+The project tracks public upload feeds from these India-focused official distributor channels:
 
 - Muse India: https://www.youtube.com/@MuseIndiaChannel
+- Muse India - Best Anime Collection: https://www.youtube.com/@MuseINCollection
 - Ani-One India: https://www.youtube.com/@AniOneIN
-- Ani-One Asia: https://www.youtube.com/@AniOneAsia
 
-Check the exact title, episode, language, and India availability on the provider's current channel or official distribution announcement. Rights for one title or episode do not imply rights for another.
+Channel identity is only a discovery starting point. A channel's verified status does not automatically approve every video for embedding or guarantee that every upload is an anime episode.
 
-## Required review for every video
+Run a discovery refresh locally:
 
-Only add a record after an operator has verified all of the following:
+```bash
+python pipeline/watch_discovery.py
+```
 
-1. The upload is from the rights-holder or its authorised distributor.
-2. There is a specific HTTPS evidence URL supporting the distribution permission for that title/episode.
-3. The provider permits embedding for that exact video; verify the embed setting/player, not just that the video page opens.
-4. The video is available in India.
-5. The content is appropriate for the intended audience and has been reviewed.
+The script reads the channels in `official_channels.json` and collects their public YouTube Atom feeds into `discovered_candidates.json`. It keeps earlier discoveries and deduplicates by video ID. YouTube's public feed is a recent-upload feed, not a complete historical export of every channel video.
 
-The boolean review fields are workflow gates, not legal proof. Keep the evidence URL and review record so a human can audit the decision. Re-check availability periodically because rights and regional windows can change.
+GitHub Actions also refreshes the candidate queue daily and can be run manually from the Actions tab. The workflow only records public upload metadata; it does not download or copy videos.
 
-## Record shape
+## Candidate review and playback approval
+
+Every discovered upload starts as `pending_review`. It is not automatically playable. Before adding an episode to `approved_episodes.json`, verify:
+
+1. The exact upload is from the rights-holder or its authorised distributor.
+2. A specific HTTPS source supports the title/episode distribution permission.
+3. The exact video allows embedding.
+4. Playback is available in India.
+5. The episode is appropriate for the intended audience.
+
+The review booleans are workflow gates, not legal proof. If embedding is unavailable, keep the official YouTube link as an external source rather than trying to bypass the restriction.
+
+## Approved episode record
 
 ```json
 [
@@ -45,5 +53,3 @@ The boolean review fields are workflow gates, not legal proof. Keep the evidence
   }
 ]
 ```
-
-Do not copy video files into this repository. The player embeds the provider's own video and links back to the source. If embedding is unavailable, do not try to work around the restriction; provide the provider's official watch page instead.
