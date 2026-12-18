@@ -3,8 +3,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app import watch_discovery
+from pipeline import watch_discovery as pipeline_watch_discovery
 
 
 def test_discovery_catalog_returns_empty_when_missing(tmp_path, monkeypatch):
@@ -53,8 +55,8 @@ def test_full_archive_fetch_paginates_all_uploads(monkeypatch):
             "nextPageToken": "page2",
         }
 
-    monkeypatch.setattr(watch_discovery, "_youtube_api_get", fake_api)
-    result = watch_discovery.fetch_channel_archive("channel123", "test-key")
+    monkeypatch.setattr(pipeline_watch_discovery, "_youtube_api_get", fake_api)
+    result = pipeline_watch_discovery.fetch_channel_archive("channel123", "test-key")
 
     assert [item["video_id"] for item in result] == ["abcdefghijk", "bcdefghijkl"]
     assert calls[1][1]["maxResults"] == 50
@@ -64,8 +66,8 @@ def test_full_archive_fetch_paginates_all_uploads(monkeypatch):
 def test_feed_discovery_uses_archive_when_api_key_is_set(monkeypatch):
     monkeypatch.setenv("YOUTUBE_API_KEY", "test-key")
     monkeypatch.setattr(
-        watch_discovery, "fetch_channel_archive",
+        pipeline_watch_discovery, "fetch_channel_archive",
         lambda channel_id, api_key, timeout=20: [{"video_id": "abcdefghijk", "title": "Archive video"}],
     )
-    result = watch_discovery.fetch_channel_feed("channel123")
+    result = pipeline_watch_discovery.fetch_channel_feed("channel123")
     assert result[0]["title"] == "Archive video"
