@@ -1,0 +1,112 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from pipeline.watch_review import compile_approvals
+
+
+VIDEO_ID = "abcdefghijk"
+
+
+def candidate(**overrides):
+    item = {
+        "video_id": VIDEO_ID,
+        "channel_id": "channel-1",
+        "source_id": "source-1",
+        "channel_name": "Official Channel",
+        "technical_review": {
+            "technical_pass": True,
+            "checks": {
+                "official_channel_match": True,
+                "public": True,
+                "embeddable": True,
+                "available_in_india": True,
+                "not_age_restricted": True,
+            },
+        },
+    }
+    item.update(overrides)
+    return item
+
+
+def review(**overrides):
+    item = {
+        "video_id": VIDEO_ID,
+        "anime_title": "Example Anime",
+        "episode_number": 1,
+        "episode_title": "The Beginning",
+        "rights_reviewed": True,
+        "embedding_reviewed": True,
+        "audience_suitable": True,
+        "rights_evidence_url": "https://rights.example.org/title",
+        "available_regions": ["IN"],
+        "reviewed_by": "Human reviewer",
+    }
+    item.update(overrides)
+    return item
+
+
+CHANNELS = [{"id": "source-1", "channel_id": "channel-1", "name": "Official Channel"}]
+
+
+def test_compiles_only_explicitly_reviewed_candidate():
+    approved, rejected = compile_approvals([candidate()], [review()], CHANNELS)
+    assert rejected == []
+    assert len(approved) == 1
+    assert approved[0]["youtube_video_id"] == VIDEO_ID
+    assert approved[0]["approved"] is True
+    assert approved[0]["rights_reviewed"] is True
+    assert approved[0]["available_regions"] == ["IN"]
+
+
+def test_no_review_means_no_approval():
+    approved, rejected = compile_approvals([candidate()], [], CHANNELS)
+    assert approved == []
+    assert rejected == []
+
+
+def test_rejects_technical_failure():
+    item = candidate()
+    item["technical_review"]["checks"]["available_in_india"] = False
+    approved, rejected = compile_approvals([item], [review()], CHANNELS)
+    assert approved == []
+    assert "technical" in rejected[0]
+
+
+def test_requires_each_human_review_gate():
+    for field in ("rights_reviewed", "embedding_reviewed", "audience_suitable"):
+        approved, rejected = compile_approvals([candidate()], [review(**{field: False})], CHANNELS)
+        assert approved == []
+        assert rejected
+
+
+def test_requires_specific_https_rights_evidence_and_india_region():
+    for changes in (
+        {"rights_evidence_url": "http://rights.example.org"},
+        {"rights_evidence_url": ""},
+        {"available_regions": ["US"]},
+    ):
+        approved, rejected = compile_approvals([candidate()], [review(**changes)], CHANNELS)
+        assert approved == []
+        assert rejected
+
+
+def test_rejects_unregistered_or_mismatched_channel():
+    item = candidate(channel_id="different-channel")
+    approved, rejected = compile_approvals([item], [review()], CHANNELS)
+    assert approved == []
+    assert "registry" in rejected[0]
+
+
+def test_rejects_duplicate_video_and_preserves_existing():
+    existing = [{"id": "old", "youtube_video_id": VIDEO_ID}]
+    approved, rejected = compile_approvals([candidate()], [review()], CHANNELS, existing)
+    assert approved == existing
+    assert "already present" in rejected[0]
+
+
+def test_rejects_invalid_episode_metadata():
+    approved, rejected = compile_approvals([candidate()], [review(episode_number=True)], CHANNELS)
+    assert approved == []
+    assert rejected
