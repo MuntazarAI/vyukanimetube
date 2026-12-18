@@ -137,6 +137,7 @@ def build_catalog_from_approved_episodes(
             episode_type=episode_type,
             synopsis=synopsis,
             duration_seconds=duration,
+            thumbnail_url=record.get('thumbnail_url') if _valid_https_url(record.get('thumbnail_url')) else None,
             air_date=air_date,
         ))
 
