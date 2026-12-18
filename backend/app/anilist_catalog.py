@@ -72,7 +72,7 @@ def _fetch_page(search: str, genre: str, page: int, per_page: int) -> dict[str, 
 def _clean_description(value: Any) -> str:
     if not isinstance(value, str):
         return ""
-    return unescape(re.sub(r"<[^>]*>", " ", value)).strip()
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]*>", " ", value))).strip()
 
 
 def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: int = 24) -> dict[str, Any]:
