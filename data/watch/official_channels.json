@@ -70,5 +70,21 @@
     "channel_url": "https://www.youtube.com/@AnimiforAsia",
     "region_hint": "Asia distributor; India is listed for selected titles only; per-video territory check required",
     "source_evidence_url": "https://www.medialink.com.hk/en/Anione.aspx"
+  },
+  {
+    "id": "tms-anime-official",
+    "name": "Anime! on TMS Official Channel",
+    "channel_id": "UCzGf0DdUJVrsbcWL3e_tK1Q",
+    "channel_url": "https://www.youtube.com/@AnimeonTMSOfficialChannel",
+    "region_hint": "International official studio channel; per-video India territory, availability, and audience review required",
+    "source_evidence_url": "https://tmsanime.com/anime-on-tms-official-channel"
+  },
+  {
+    "id": "gundam-channel-intl",
+    "name": "GUNDAM CHANNEL INTL",
+    "channel_id": "UCejtUitnpnf8Be-v5NuDSLw",
+    "channel_url": "https://www.youtube.com/@GundamInfo",
+    "region_hint": "International official franchise channel; per-video India territory, availability, and audience review required",
+    "source_evidence_url": "https://en.gundam-official.com/news/mgo4blh4hp53v7z6jfcg8w1v"
   }
 ]
