@@ -62,8 +62,6 @@ function App() {
   const [discoveryError, setDiscoveryError] = useState('')
   const [discoveryPage, setDiscoveryPage] = useState(1)
   const [discoveryHasNextPage, setDiscoveryHasNextPage] = useState(false)
-  const [metadataStatus, setMetadataStatus] = useState('loading')
-  const [metadataError, setMetadataError] = useState('')
   const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
   const [rankings, setRankings] = useState<Ranking[]>([])
   const [taxonomy, setTaxonomy] = useState<TaxonomyTag[]>([])
@@ -168,14 +166,10 @@ function App() {
         const data: { count: number; anime: MetadataAnime[]; source: string } = await response.json()
         if (!controller.signal.aborted) {
           setMetadataAnime(data.anime ?? [])
-          setMetadataStatus(data.source === 'approved_metadata' ? 'available' : 'empty')
         }
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return
-        if (!controller.signal.aborted) {
-          setMetadataError(err instanceof Error ? err.message : 'Unable to load approved metadata.')
-          setMetadataStatus('unavailable')
-        }
+        // Live discovery remains usable when the curated metadata feed is unavailable.
       }
     }
     void loadMetadataCatalog()
