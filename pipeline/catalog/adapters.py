@@ -3,7 +3,7 @@
 Only records that already passed the explicit human review gates are imported.
 This adapter never discovers, approves, or grants rights to a video.
 """
-from datetime import datetime
+from datetime import date, datetime
 from hashlib import sha256
 import re
 from typing import Any
@@ -14,6 +14,7 @@ from pipeline.catalog.schema import (
     CatalogStore,
     EpisodeRecord,
     ProviderOffer,
+    SeasonRecord,
 )
 
 YOUTUBE_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
@@ -37,6 +38,7 @@ def build_catalog_from_approved_episodes(
     """Convert already-approved YouTube episode records into a validated catalog."""
     anime_by_id: dict[str, CatalogAnime] = {}
     episodes: list[EpisodeRecord] = []
+    seasons_by_id: dict[str, SeasonRecord] = {}
     offers: list[ProviderOffer] = []
     rejected: list[str] = []
     seen_video_ids: set[str] = set()
@@ -96,12 +98,46 @@ def build_catalog_from_approved_episodes(
             anime_id,
             CatalogAnime(id=anime_id, title=anime_title),
         )
+        season_title_value = record.get("season_title")
+        season_title = season_title_value.strip() if isinstance(season_title_value, str) and season_title_value.strip() else "Episodes"
+        season_digest = sha256(f"{anime_id}:{season_title.casefold()}".encode("utf-8")).hexdigest()[:10]
+        season_id = f"season-{season_digest}"
+        season_number_value = record.get("season_number")
+        season_number = season_number_value if isinstance(season_number_value, int) and not isinstance(season_number_value, bool) and season_number_value > 0 else None
+        season_order_value = record.get("season_order")
+        season_order = season_order_value if isinstance(season_order_value, int) and not isinstance(season_order_value, bool) and season_order_value > 0 else (season_number or 1)
+        seasons_by_id.setdefault(season_id, SeasonRecord(
+            id=season_id,
+            anime_id=anime_id,
+            title=season_title[:200],
+            season_number=season_number,
+            order_index=season_order,
+            kind="season" if season_number else "collection",
+        ))
         episode_id = f"episode-youtube-{video_id}"
+        synopsis = record.get("episode_synopsis")
+        synopsis = synopsis.strip()[:2000] if isinstance(synopsis, str) else ""
+        duration = record.get("duration_seconds")
+        if isinstance(duration, bool) or not isinstance(duration, int) or duration <= 0:
+            duration = None
+        air_date_value = record.get("air_date")
+        try:
+            air_date = date.fromisoformat(air_date_value) if isinstance(air_date_value, str) else None
+        except ValueError:
+            air_date = None
+        episode_type = record.get("episode_type")
+        if episode_type not in {"regular", "special", "recap", "trailer"}:
+            episode_type = "regular"
         episodes.append(EpisodeRecord(
             id=episode_id,
             anime_id=anime_id,
+            season_id=season_id,
             title=clean_episode_title,
             episode_number=number,
+            episode_type=episode_type,
+            synopsis=synopsis,
+            duration_seconds=duration,
+            air_date=air_date,
         ))
 
         reviewed_at = record.get("reviewed_at")
@@ -133,6 +169,7 @@ def build_catalog_from_approved_episodes(
 
     catalog = CatalogStore(
         anime=list(anime_by_id.values()),
+        seasons=list(seasons_by_id.values()),
         episodes=episodes,
         provider_offers=offers,
     )
