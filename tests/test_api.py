@@ -4,10 +4,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from app import catalog, metadata_catalog, watch_catalog
+from app import catalog, metadata_catalog, watch_catalog, watch_discovery
 from app.main import (
     get_metadata_catalog,
     get_watch_episodes,
+    get_discovered_watch_candidates,
     get_recommendation_rankings,
     get_related_anime,
     get_recommendation_taxonomy,
@@ -63,7 +64,6 @@ def test_missing_exports_return_empty_payloads(tmp_path, monkeypatch):
     assert get_recommendation_rankings()["count"] == 0
     assert get_related_anime("unknown")["related"] == []
     assert get_recommendation_taxonomy()["tags"] == []
-
 
 
 def test_metadata_catalog_excludes_pending_sources(tmp_path, monkeypatch):
@@ -167,7 +167,6 @@ def test_metadata_catalog_returns_empty_when_registry_is_missing(tmp_path, monke
     assert get_metadata_catalog()["anime"] == []
 
 
-
 def test_watch_endpoint_returns_empty_until_episodes_are_approved(tmp_path, monkeypatch):
     monkeypatch.setattr(watch_catalog, "WATCH_PATH", tmp_path / "episodes.json")
 
@@ -204,3 +203,22 @@ def test_watch_endpoint_exposes_only_valid_approved_episodes(tmp_path, monkeypat
     assert response["count"] == 1
     assert response["source"] == "approved_video_sources"
     assert response["episodes"][0]["id"] == "episode-1"
+
+
+def test_discovered_watch_endpoint_returns_review_queue(tmp_path, monkeypatch):
+    source = tmp_path / "candidates.json"
+    source.write_text(json.dumps({
+        "updated_at": "2026-12-18T00:00:00+00:00",
+        "candidates": [{
+            "video_id": "abcdefghijk",
+            "title": "Official channel upload",
+            "source_url": "https://www.youtube.com/watch?v=abcdefghijk",
+            "discovery_status": "pending_review",
+        }],
+    }), encoding="utf-8")
+    monkeypatch.setattr(watch_discovery, "CANDIDATES_PATH", source)
+
+    response = get_discovered_watch_candidates()
+
+    assert response["count"] == 1
+    assert response["candidates"][0]["discovery_status"] == "pending_review"
