@@ -40,6 +40,7 @@ Permitted metadata + recommendation evidence
 - React + TypeScript frontend
 - FastAPI backend
 - Demo anime catalogue, search, and genre filtering
+- Embedded player and episode selector for reviewed official video sources
 - Metadata ingestion and validation pipeline
 - Duplicate detection and recommendation ranking
 - Related-anime similarity export
@@ -87,6 +88,7 @@ To serve exports from another directory, set `VYUK_DATA_DIR` before starting the
 
 - `GET /api/v1/catalog` — current catalogue (demo seed fallback)
 - `GET /api/v1/metadata/catalog` — metadata records from production-approved sources only
+- `GET /api/v1/watch/episodes` — reviewed official video episodes only
 - `GET /api/v1/recommendations/rankings` — processed recommendation rankings
 - `GET /api/v1/anime/{anime_id}/related` — related-anime results
 - `GET /api/v1/taxonomy` — recommendation reason tags
@@ -109,6 +111,8 @@ backend/.venv/bin/python -m pytest tests -v
 - Do not treat synthetic fixtures or demo records as real community evidence.
 - Streaming availability must point to legitimate, authorised providers.
 - This project does not host or distribute anime video files.
+- Video entries must be reviewed for rights, official-channel status, and embedding availability before being added. The review flags are an internal workflow safeguard, not legal proof.
+- YouTube age-restricted videos may not play on third-party websites; use the provider's own playback page when embedding is unavailable.
 
 ## Current limitations
 
