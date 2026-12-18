@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-18T10:35:37.384797+00:00",
-  "count": 165,
+  "updated_at": "2026-12-18T17:05:10.889944+00:00",
+  "count": 183,
   "candidates": [
     {
       "video_id": "DDrioanYVIA",
@@ -4126,7 +4126,457 @@
         "manual_review_required": true,
         "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
       }
+    },
+    {
+      "video_id": "4sNOzoDx0YI",
+      "title": "Welcome To Demon School! Iruma-kun Season 3 - Episode 05 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=4sNOzoDx0YI",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "yYsqBY8SJ8Y",
+      "title": "Welcome To Demon School! Iruma-kun Season 3 - Episode 06 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=yYsqBY8SJ8Y",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "jIj7cgqRfZ8",
+      "title": "Welcome To Demon School! Iruma-kun Season 3 - Episode 07 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=jIj7cgqRfZ8",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "EpXMlN4pck0",
+      "title": "Welcome To Demon School! Iruma-kun Season 3 - Episode 08 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=EpXMlN4pck0",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "i31ijVBRsoo",
+      "title": "Welcome To Demon School! Iruma-kun Season 3 - Episode 09 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=i31ijVBRsoo",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "gBw6pnmXMwA",
+      "title": "Welcome To Demon School! Iruma-kun Season 3 - Episode 10 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=gBw6pnmXMwA",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "fR-w5U8mTNU",
+      "title": "Welcome To Demon School! Iruma-kun Season 3 - Episode 11 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=fR-w5U8mTNU",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "S6ibqIBTKT0",
+      "title": "Welcome To Demon School! Iruma-kun Season 3 - Episode 12 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=S6ibqIBTKT0",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "3gzcuJ4i6MI",
+      "title": "HUNTER×HUNTER - Episode 102 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=3gzcuJ4i6MI",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "B80BZRAi4-w",
+      "title": "HUNTER×HUNTER - Episode 103 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=B80BZRAi4-w",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "nJIIfo11Tic",
+      "title": "HUNTER×HUNTER - Episode 104 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=nJIIfo11Tic",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "KUX8txFfcEc",
+      "title": "HUNTER×HUNTER - Episode 105 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=KUX8txFfcEc",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "gs5ItpNvavQ",
+      "title": "HUNTER×HUNTER - Episode 106 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=gs5ItpNvavQ",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "FvaglX4V2w4",
+      "title": "HUNTER×HUNTER - Episode 107 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=FvaglX4V2w4",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "I993pyK0t9g",
+      "title": "HUNTER×HUNTER - Episode 108 [English Sub]",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=I993pyK0t9g",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse Asia). Embed disabled by channel — browser-verified.",
+      "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+      "channel_name": "Muse Asia",
+      "channel_url": "https://www.youtube.com/@MuseAsia",
+      "source_id": "muse-asia",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page not watch-tested in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "X86VZu95--o",
+      "title": "Mushoku Tensei: Jobless Reincarnation Season 3 - Episode 01 [EN Sub] | Muse IN",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=X86VZu95--o",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse India). Embed disabled by channel — browser-verified; watch page plays in India.",
+      "channel_id": "UCYYhAzgWuxPauRXdPpLAX3Q",
+      "channel_name": "Muse India",
+      "channel_url": "https://www.youtube.com/@MuseIndiaChannel",
+      "source_id": "muse-india",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": true,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page plays in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "mu7a9w83tfY",
+      "title": "Mushoku Tensei: Jobless Reincarnation Season 3 - Episode 02 [EN Sub] | Muse IN",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=mu7a9w83tfY",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse India). Embed disabled by channel — browser-verified; watch page plays in India.",
+      "channel_id": "UCYYhAzgWuxPauRXdPpLAX3Q",
+      "channel_name": "Muse India",
+      "channel_url": "https://www.youtube.com/@MuseIndiaChannel",
+      "source_id": "muse-india",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:04:40.906735+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": true,
+          "not_age_restricted": true
+        },
+        "note": "Browser-tested 2026-12-18: embed unavailable (channel embedding disabled / region embed block); watch page plays in India. Japanese audio + English subtitle version — link-only until embedding is enabled."
+      }
+    },
+    {
+      "video_id": "rkRfCEsgTPo",
+      "title": "Mushoku Tensei: Jobless Reincarnation Season 3 - Episode 03 [EN Sub] | Muse IN",
+      "published_at": "",
+      "source_url": "https://www.youtube.com/watch?v=rkRfCEsgTPo",
+      "discovery_status": "pending_review",
+      "review_note": "Japanese audio + English subtitles (Muse India). E1/E2 same format embed-disabled in browser test; E3 not individually embed-tested.",
+      "channel_id": "UCYYhAzgWuxPauRXdPpLAX3Q",
+      "channel_name": "Muse India",
+      "channel_url": "https://www.youtube.com/@MuseIndiaChannel",
+      "source_id": "muse-india",
+      "technical_review": {
+        "checked_at": "2026-12-18T17:05:10.889944+00:00",
+        "technical_pass": false,
+        "manual_review_required": true,
+        "checks": {
+          "official_channel_match": true,
+          "public": true,
+          "embeddable": false,
+          "available_in_india": false,
+          "not_age_restricted": true
+        },
+        "note": "Embed not individually tested for E3; same channel/format E1/E2 were embed-disabled in browser test_all. Watch page not tested for E3."
+      }
     }
   ],
-  "technical_review_updated_at": "2026-12-18T11:03:58.763554+00:00"
+  "technical_review_updated_at": "2026-12-18T17:04:40.906735+00:00"
 }

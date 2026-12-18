@@ -101,6 +101,8 @@ function App() {
   const [libraryFilter, setLibraryFilter] = useState<'All' | LibraryStatus>('All')
   const libraryFileInput = useRef<HTMLInputElement>(null)
   const [libraryMessage, setLibraryMessage] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -383,7 +385,7 @@ function App() {
 
         <nav className="nav-links" aria-label="Primary">
           <button className="active" onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>New</button>
-          <button onClick={() => { setDiscoverySort('POPULARITY_DESC'); setDiscoveryPage(1); document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' }) }}>
+          <button onClick={() => { setDiscoverySort('POPULARITY_DESC'); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>
             Popular
           </button>
           <button onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>
@@ -398,13 +400,55 @@ function App() {
         </nav>
 
         <div className="header-actions">
-          <button className="icon-button" aria-label="Menu">
+          <form
+            className="topbar-search"
+            role="search"
+            onSubmit={event => { event.preventDefault(); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}
+          >
+            <Search size={16} />
+            <input
+              value={query}
+              onChange={event => { setQuery(event.target.value); setDiscoveryPage(1) }}
+              placeholder="Search anime..."
+              aria-label="Search anime"
+            />
+          </form>
+          <button className="icon-button topbar-search-toggle" aria-label="Search" aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen(value => !value)}>
+            <Search size={17} />
+          </button>
+          <button className="icon-button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>
             <Menu size={17} />
           </button>
-          <button className="primary-button" onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>
+          <button className="primary-button" onClick={() => document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' })}>
             Browse anime
           </button>
         </div>
+        {menuOpen && (
+          <div className="header-menu-panel" role="menu" aria-label="Site menu">
+            <button role="menuitem" onClick={() => { setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Home</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>New Episodes</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); setDiscoverySort('TRENDING_DESC'); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Trending Now</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); setDiscoverySort('POPULARITY_DESC'); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Popular</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' }) }}>Categories</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' }) }}>My Library ({saved.length})</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); setMobileSearchOpen(true) }}>Search anime</button>
+          </div>
+        )}
+        {mobileSearchOpen && (
+          <form
+            className="topbar-search mobile"
+            role="search"
+            onSubmit={event => { event.preventDefault(); setMobileSearchOpen(false); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}
+          >
+            <Search size={16} />
+            <input
+              value={query}
+              onChange={event => { setQuery(event.target.value); setDiscoveryPage(1) }}
+              placeholder="Search anime titles..."
+              aria-label="Search anime"
+            />
+          </form>
+        )}
       </header>
 
       <main>
@@ -476,17 +520,6 @@ function App() {
           </section>
         ))}
 
-
-        <section className="search-panel" id="explore">
-          <Search size={19} />
-          <input
-            value={query}
-            onChange={event => { setQuery(event.target.value); setDiscoveryPage(1) }}
-            placeholder="Search anime titles..."
-            aria-label="Search anime"
-          />
-          <span style={{ color: '#777689', fontSize: 11 }}>DISCOVER</span>
-        </section>
 
         <section className="section" id="genres">
           <div className="section-heading">
@@ -584,20 +617,16 @@ function App() {
                   <article className="metadata-card" key={item.id}>
                     {item.cover_image && <img className="metadata-poster" src={item.cover_image} alt={item.title + ' cover artwork'} loading="lazy" />}
                     <div className="metadata-copy">
-                      {item.banner_image && <img className="metadata-banner" src={item.banner_image} alt="" loading="lazy" />}
                       <h3>{item.title}</h3>
-                      <p>{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
-                      <div className="reason-tags">
-                        {(item.genres ?? []).map(value => <button className="genre-chip metadata-genre-chip" key={value} onClick={() => { setGenre(value); setDiscoveryPage(1) }}>{value}</button>)}
-                      </div>
+                      <p className="metadata-meta">{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status?.replaceAll('_', ' ')].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
+                      {(item.genres?.length ?? 0) > 0 && <p className="metadata-genres-text">{(item.genres ?? []).join(' · ')}</p>}
                       {item.description && <p className="metadata-description">{item.description}</p>}
                       <div className="metadata-card-actions">
                         <button className="primary-button" onClick={() => setDetailAnime(item)}>View details</button>
-                        <button className="secondary-button" onClick={() => toggleSaved(item.id)}>{saved.includes(item.id) ? 'Remove from My List' : 'Add to My List'}</button>
+                        <button className="secondary-button" onClick={() => toggleSaved(item.id)} aria-pressed={saved.includes(item.id)}>{saved.includes(item.id) ? 'Remove from My List' : 'Add to My List'}</button>
                       </div>
-                      <small>Metadata: AniList · Rights status: not assessed</small>
+                      <a className="metadata-source-link" href={item.source_url} target="_blank" rel="noreferrer">AniList record ↗</a>
                     </div>
-                    <a className="metadata-source-link" href={item.source_url} target="_blank" rel="noreferrer">AniList record ↗</a>
                   </article>
                 ))}
                 {discoveryAnime.length === 0 && <div className="empty-state">No anime titles match these filters. Try another search or genre.</div>}

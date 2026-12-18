@@ -262,6 +262,19 @@ export default function WatchSection() {
         .filter(item => item.anime_id === selected.anime_id && item.season_id === selected.season_id && item.episode_number === selected.episode_number)
         .sort((a, b) => audioPreferenceRank(a) - audioPreferenceRank(b))
     : []
+  const jpCandidate = (() => {
+    if (!selected || (selected.audio_languages ?? []).includes('ja')) return undefined
+    const selectedVideoId = selected.id.replace('episode-youtube-', '')
+    const animeLower = selected.anime_title.toLowerCase()
+    const keyword = animeLower.includes('iruma') ? 'iruma' : animeLower.includes('hunter') ? 'hunter' : animeLower.includes('mushoku') ? 'mushoku' : null
+    if (!keyword) return undefined
+    return candidates.find(candidate => {
+      if (candidate.video_id === selectedVideoId || !/english sub/i.test(candidate.title)) return false
+      if (!candidate.title.toLowerCase().includes(keyword)) return false
+      const match = candidate.title.match(/episode[-\s]?0*(\d+)/i)
+      return match !== null && Number(match[1]) === selected.episode_number
+    })
+  })()
   const effectiveSeriesId = seriesFilter || selected?.anime_id || ''
   const activeSeasonFilter = seriesFilter ? seasonFilter : ''
   const nextEpisode = activeIndex >= 0 ? activeSeries[activeIndex + 1] : undefined
@@ -470,6 +483,11 @@ export default function WatchSection() {
                     </button>
                   ))}
                 </div>
+              )}
+              {jpCandidate && (
+                <a className="jp-watch-link" href={jpCandidate.source_url} target="_blank" rel="noreferrer">
+                  Japanese voice + English subs — watch on official YouTube ↗
+                </a>
               )}
               <label>
                 <span>Subtitles</span>
