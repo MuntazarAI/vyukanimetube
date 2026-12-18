@@ -1,0 +1,136 @@
+"""Read-only anime metadata discovery through AniList's public GraphQL API.
+
+This module never treats metadata discovery as permission to stream a video.
+"""
+from html import unescape
+import re
+import time
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+import json
+
+API_URL = "https://graphql.anilist.co"
+CACHE_TTL_SECONDS = 300
+_CACHE: dict[tuple[str, str, int, int], tuple[float, dict[str, Any]]] = {}
+_QUERY = """
+query ($page: Int, $perPage: Int, $search: String, $genre: String) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo { currentPage hasNextPage }
+    media(type: ANIME, sort: POPULARITY_DESC, search: $search, genre: $genre) {
+      id
+      title { romaji english native }
+      description(asHtml: false)
+      genres
+      format
+      episodes
+      status
+      seasonYear
+      coverImage { large extraLarge }
+      bannerImage
+      siteUrl
+    }
+  }
+}
+"""
+
+
+def _fetch_page(search: str, genre: str, page: int, per_page: int) -> dict[str, Any]:
+    body = json.dumps({
+        "query": _QUERY,
+        "variables": {
+            "page": page,
+            "perPage": per_page,
+            "search": search or None,
+            "genre": genre or None,
+        },
+    }).encode("utf-8")
+    request = Request(
+        API_URL,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "VyukAnimeTube/0.1 (read-only anime discovery)",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=12) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+        raise RuntimeError("AniList metadata service is temporarily unavailable.") from exc
+
+    if payload.get("errors"):
+        raise RuntimeError("AniList could not complete the metadata query.")
+    page_data = (payload.get("data") or {}).get("Page")
+    if not isinstance(page_data, dict):
+        raise RuntimeError("AniList returned an unexpected metadata response.")
+    return page_data
+
+
+def _clean_description(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    return unescape(re.sub(r"<[^>]*>", " ", value)).strip()
+
+
+def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: int = 24) -> dict[str, Any]:
+    """Return paginated, unreviewed anime metadata; never video playback offers."""
+    normalized_search = search.strip()[:100]
+    normalized_genre = genre.strip()[:40]
+    page = max(1, min(int(page), 1000))
+    per_page = max(1, min(int(per_page), 50))
+    key = (normalized_search.casefold(), normalized_genre.casefold(), page, per_page)
+    now = time.monotonic()
+    cached = _CACHE.get(key)
+    if cached and now - cached[0] < CACHE_TTL_SECONDS:
+        return cached[1]
+
+    page_data = _fetch_page(normalized_search, normalized_genre, page, per_page)
+    records = []
+    media_items = page_data.get("media", [])
+    if not isinstance(media_items, list):
+        media_items = []
+    for item in media_items:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), int):
+            continue
+        titles = item.get("title") or {}
+        title = titles.get("english") or titles.get("romaji") or titles.get("native")
+        if not isinstance(title, str) or not title.strip():
+            continue
+        cover = item.get("coverImage") or {}
+        source_id = str(item["id"])
+        records.append({
+            "id": f"anilist-{source_id}",
+            "title": title.strip(),
+            "alternative_titles": [
+                value for value in (titles.get("romaji"), titles.get("native"))
+                if isinstance(value, str) and value.strip() and value.strip() != title.strip()
+            ],
+            "description": _clean_description(item.get("description")),
+            "genres": [value for value in item.get("genres", []) if isinstance(value, str)],
+            "release_year": item.get("seasonYear"),
+            "format": item.get("format"),
+            "episodes": item.get("episodes"),
+            "status": item.get("status"),
+            "cover_image": cover.get("extraLarge") or cover.get("large"),
+            "banner_image": item.get("bannerImage"),
+            "metadata_source": "AniList",
+            "source_id": source_id,
+            "source_url": item.get("siteUrl") or f"https://anilist.co/anime/{source_id}",
+            "rights_status": "metadata_only",
+        })
+
+    page_info = page_data.get("pageInfo") or {}
+    result = {
+        "count": len(records),
+        "anime": records,
+        "page": page,
+        "per_page": per_page,
+        "has_next_page": page_info.get("hasNextPage") is True,
+        "source": "anilist_live_discovery",
+        "notice": "Metadata discovery only. Video rights, regional availability, and embedding permission are reviewed separately.",
+    }
+    _CACHE[key] = (now, result)
+    return result
