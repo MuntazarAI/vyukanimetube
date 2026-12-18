@@ -100,3 +100,36 @@ def test_detail_returns_ordered_entities_and_only_playable_offers(tmp_path, monk
 def test_unknown_anime_has_no_detail(tmp_path, monkeypatch):
     monkeypatch.setattr(canonical_catalog, "CATALOG_PATH", tmp_path / "empty.json")
     assert canonical_catalog.get_anime_detail("unknown") is None
+
+
+def test_canonical_list_endpoint_returns_empty_source_without_records(tmp_path, monkeypatch):
+    monkeypatch.setattr(canonical_catalog, "CATALOG_PATH", tmp_path / "missing.json")
+    from app.main import get_canonical_anime
+
+    assert get_canonical_anime() == {
+        "count": 0, "anime": [], "source": "empty_canonical_catalog",
+    }
+
+
+def test_canonical_detail_endpoint_returns_404_for_unknown_id(tmp_path, monkeypatch):
+    from fastapi import HTTPException
+    from app.main import get_canonical_anime_detail
+
+    monkeypatch.setattr(canonical_catalog, "CATALOG_PATH", tmp_path / "missing.json")
+    with pytest.raises(HTTPException) as error:
+        get_canonical_anime_detail("not-found")
+    assert error.value.status_code == 404
+
+
+def test_canonical_detail_endpoint_respects_requested_region(tmp_path, monkeypatch):
+    from app.main import get_canonical_anime_detail
+
+    path = tmp_path / "catalog.json"
+    path.write_text(json.dumps(sample_store()), encoding="utf-8")
+    monkeypatch.setattr(canonical_catalog, "CATALOG_PATH", path)
+
+    india = get_canonical_anime_detail("anime-1", "IN")
+    usa = get_canonical_anime_detail("anime-1", "US")
+
+    assert len(india["provider_offers"]) == 1
+    assert usa["provider_offers"] == []
