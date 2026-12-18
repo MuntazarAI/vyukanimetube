@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
+import WatchSection from './WatchSection'
 import {
   Search, Play, Sparkles, Bookmark, Compass,
   Globe2, ShieldCheck, ChevronRight, Flame,
@@ -270,6 +271,8 @@ function App() {
             </div>
           </div>
         </section>
+
+        <WatchSection />
 
         <section className="search-panel" id="explore">
           <Search size={19} />
