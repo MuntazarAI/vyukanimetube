@@ -514,3 +514,8 @@ body { background:#000; }
 .episode-progress { flex-basis:100%; margin:0 4px 0 58px; }
 .resume-last-episode { margin-bottom:10px; }
 @media(max-width:600px) { .continue-watching-items { grid-template-columns:1fr; } }
+
+/* Local library backup controls */
+.library-backup-actions { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 8px; }
+.library-import-input { display:none; }
+.library-backup-message { color:#aaa8ba; font-size:11px; line-height:1.6; }
