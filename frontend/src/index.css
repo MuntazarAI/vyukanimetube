@@ -604,3 +604,6 @@ body { background:#000; }
 .verified-play-button { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border:0; background:#f47521; color:#000; font-size:10px; font-weight:800; cursor:pointer; }
 .verified-unavailable { color:#777689; font-size:9px; text-align:right; max-width:105px; }
 @media(max-width:600px) { .verified-episode-row { gap:8px; padding:11px 9px; } .verified-episode-copy strong { font-size:11px; } .verified-play-button { padding:8px; } .verified-unavailable { max-width:80px; font-size:8px; } }
+
+.verified-episode-thumb { width:62px; height:42px; flex-shrink:0; object-fit:cover; background:#23252b; }
+.verified-provider-link { display:inline-flex; align-items:center; gap:5px; color:#f47521; font-size:10px; text-decoration:none; white-space:nowrap; }
