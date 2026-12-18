@@ -37,3 +37,22 @@ should use `pipeline.catalog.schema` for canonical catalog entities. A future
 migration should map source records into canonical entities with explicit
 identity matching, conflict handling, and regression tests; it must not infer
 season or episode relationships from ambiguous upload titles.
+
+
+## Canonical catalog read API
+
+The validated aggregate is stored at `data/catalog/catalog.json` (or the
+path supplied through `VYUK_CANONICAL_CATALOG_PATH`). The store validates
+unique IDs and every franchise, season, episode, and provider-offer reference
+before serving data.
+
+- `GET /api/v1/canonical/anime` lists canonical anime identities.
+- `GET /api/v1/canonical/anime/{anime_id}` returns one anime with ordered
+  seasons, episodes, and only provider offers that pass the requested region's
+  availability, rights, evidence, and audience gates. The `region` query
+  parameter defaults to `IN`.
+
+The initial data file is intentionally empty. Existing demo titles, external
+metadata records, and discovered YouTube uploads are not silently promoted
+into canonical anime or playable episodes. They require explicit identity
+matching and rights review before migration.

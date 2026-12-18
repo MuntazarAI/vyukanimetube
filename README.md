@@ -89,6 +89,8 @@ To serve exports from another directory, set `VYUK_DATA_DIR` before starting the
 ## Data-engine API
 
 - `GET /api/v1/catalog` — current catalogue (demo seed fallback)
+- `GET /api/v1/canonical/anime` — canonical anime identities
+- `GET /api/v1/canonical/anime/{anime_id}` — canonical detail, seasons, episodes, and region-cleared provider offers
 - `GET /api/v1/metadata/catalog` — metadata records from production-approved sources only
 - `GET /api/v1/watch/episodes` — reviewed official video episodes only
 - `GET /api/v1/recommendations/rankings` — processed recommendation rankings
