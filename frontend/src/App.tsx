@@ -57,6 +57,7 @@ function App() {
   const [anime, setAnime] = useState<Anime[]>([])
   const [metadataAnime, setMetadataAnime] = useState<MetadataAnime[]>([])
   const [discoveryAnime, setDiscoveryAnime] = useState<MetadataAnime[]>([])
+  const [discoveryArchive, setDiscoveryArchive] = useState<MetadataAnime[]>([])
   const [discoveryStatus, setDiscoveryStatus] = useState('loading')
   const [discoveryError, setDiscoveryError] = useState('')
   const [discoveryPage, setDiscoveryPage] = useState(1)
@@ -196,6 +197,11 @@ function App() {
         const data: { anime: MetadataAnime[]; has_next_page: boolean } = await response.json()
         if (!controller.signal.aborted) {
           setDiscoveryAnime(data.anime ?? [])
+          setDiscoveryArchive(current => {
+            const byId = new Map(current.map(item => [item.id, item]))
+            for (const item of data.anime ?? []) byId.set(item.id, item)
+            return Array.from(byId.values())
+          })
           setDiscoveryHasNextPage(data.has_next_page === true)
           setDiscoveryStatus('available')
         }
@@ -249,7 +255,7 @@ function App() {
   }
 
   const availableGenres = useMemo(() => {
-    const discovered = metadataAnime.flatMap(item => item.genres ?? [])
+    const discovered = [...metadataAnime, ...discoveryAnime].flatMap(item => item.genres ?? [])
     const seeded = anime.map(item => item.genre)
     const unique = new Map<string, string>()
     for (const value of [...baseGenres, ...seeded, ...discovered]) {
@@ -257,7 +263,7 @@ function App() {
       if (label) unique.set(label.toLocaleLowerCase(), label)
     }
     return ['All', ...Array.from(unique.values()).sort((a, b) => a.localeCompare(b))]
-  }, [anime, metadataAnime])
+  }, [anime, metadataAnime, discoveryAnime])
 
   const filtered = useMemo(() => anime.filter(item => {
     const matchesGenre = genre === 'All' || item.genre === genre
@@ -270,8 +276,8 @@ function App() {
 
   useEffect(() => { try { localStorage.setItem('vyuk-watchlist', JSON.stringify(saved)) } catch { /* storage unavailable */ } }, [saved])
   useEffect(() => { try { localStorage.setItem('vyuk-library-status', JSON.stringify(statusByAnime)) } catch { /* storage unavailable */ } }, [statusByAnime])
-  const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0] ?? discoveryAnime[0]
-  const savedItems = [...metadataAnime, ...discoveryAnime].filter((item, index, items) => saved.includes(item.id) && items.findIndex(other => other.id === item.id) === index).concat(anime.filter(item => saved.includes(item.id)))
+  const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0] ?? discoveryArchive[0] ?? discoveryAnime[0]
+  const savedItems = [...metadataAnime, ...discoveryArchive].filter((item, index, items) => saved.includes(item.id) && items.findIndex(other => other.id === item.id) === index).concat(anime.filter(item => saved.includes(item.id)))
   const filteredSavedItems = libraryFilter === 'All' ? savedItems : savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === libraryFilter)
   const libraryStatusCounts = Object.fromEntries(libraryStatuses.map(status => [status, savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === status).length])) as Record<LibraryStatus, number>
 
