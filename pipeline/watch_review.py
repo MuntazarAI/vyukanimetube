@@ -145,6 +145,19 @@ def compile_approvals(candidates, reviews, channels, existing=None):
                 invalid_optional = True
             else:
                 optional_record["thumbnail_url"] = review["thumbnail_url"].strip()
+        for field in ("subtitle_languages", "audio_languages"):
+            if field in review:
+                value = review[field]
+                if not isinstance(value, list) or any(
+                    not isinstance(item, str)
+                    or not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", item.strip())
+                    for item in value
+                ):
+                    invalid_optional = True
+                    break
+                cleaned = list(dict.fromkeys(item.strip() for item in value if item.strip()))
+                if cleaned:
+                    optional_record[field] = cleaned[:20]
         if invalid_optional:
             rejected.append(f"{video_id}: optional season or episode metadata is invalid.")
             continue

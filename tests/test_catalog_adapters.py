@@ -38,6 +38,15 @@ def test_converts_only_reviewed_episodes_to_canonical_entities():
     assert not catalog.provider_offers[0].is_playable_in("US")
 
 
+def test_preserves_verified_audio_and_subtitle_languages():
+    catalog, rejected = build_catalog_from_approved_episodes([
+        approved_record(audio_languages=["hi"], subtitle_languages=["en"])
+    ])
+    assert rejected == []
+    assert catalog.provider_offers[0].audio_languages == ["hi"]
+    assert catalog.provider_offers[0].subtitle_languages == ["en"]
+
+
 def test_groups_episodes_under_one_anime():
     second = approved_record(
         youtube_video_id="lmnopqrstuv",

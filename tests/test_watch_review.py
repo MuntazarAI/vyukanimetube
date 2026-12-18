@@ -151,3 +151,27 @@ def test_rejects_invalid_optional_episode_metadata():
         )
         assert approved == []
         assert "optional season or episode metadata is invalid" in rejected[0]
+
+
+def test_preserves_verified_audio_and_subtitle_languages():
+    approved, rejected = compile_approvals(
+        [candidate()],
+        [review(audio_languages=["ja"], subtitle_languages=["en", "hi"])],
+        CHANNELS,
+    )
+    assert rejected == []
+    assert approved[0]["audio_languages"] == ["ja"]
+    assert approved[0]["subtitle_languages"] == ["en", "hi"]
+
+
+def test_rejects_invalid_language_metadata():
+    for changes in (
+        {"audio_languages": "hi"},
+        {"subtitle_languages": ["english language"]},
+        {"audio_languages": [42]},
+    ):
+        approved, rejected = compile_approvals(
+            [candidate()], [review(**changes)], CHANNELS,
+        )
+        assert approved == []
+        assert "optional season or episode metadata is invalid" in rejected[0]

@@ -60,8 +60,10 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
   const onProgressRef = useRef(onProgress)
   const initialTimeRef = useRef(initialTime)
   const [apiFailed, setApiFailed] = useState(false)
-  onProgressRef.current = onProgress
-  initialTimeRef.current = initialTime
+  useEffect(() => {
+    onProgressRef.current = onProgress
+    initialTimeRef.current = initialTime
+  })
   useEffect(() => {
     let parsed: URL
     try { parsed = new URL(embedUrl) } catch { return }

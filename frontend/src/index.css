@@ -627,3 +627,17 @@ body { background:#000; }
 .franchise-card-arrow { margin-left:auto; color:#f47521; font-size:24px; }
 .franchise-disclaimer { color:#777581; font-size:9px; line-height:1.6; margin-top:12px; }
 @media(max-width:650px) { .franchise-grid { grid-template-columns:1fr; } .franchise-card>img,.franchise-card-placeholder { width:50px; height:68px; } }
+.hero-dots { display:flex; gap:8px; margin-top:20px; }
+.hero-dot { width:26px; height:4px; border-radius:999px; border:0; background:#ffffff2e; padding:0; cursor:pointer; }
+.hero-dot.active { background:#f47521; }
+.hero-meta-line { color:#ffb37a !important; font-size:12px !important; font-weight:700; margin-top:-4px !important; }
+.poster-shelf-row { display:flex; gap:14px; overflow-x:auto; padding:4px 2px 12px; scroll-snap-type:x mandatory; scrollbar-width:thin; }
+.poster-shelf-card { flex:0 0 168px; scroll-snap-align:start; background:none; border:0; color:inherit; text-align:left; padding:0; cursor:pointer; }
+.poster-shelf-card img { width:168px; height:252px; object-fit:cover; border-radius:10px; display:block; background:#1a1a22; }
+.poster-shelf-card strong { display:block; font-size:13px; margin-top:8px; line-height:1.35; }
+.poster-shelf-card small { color:#777689; font-size:11px; }
+.promo-banner { position:relative; border-radius:14px; overflow:hidden; margin-top:6px; }
+.promo-banner img { width:100%; height:280px; object-fit:cover; display:block; }
+.promo-banner-content { position:absolute; left:0; right:0; bottom:0; padding:20px; background:linear-gradient(transparent,#000d); display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+.promo-banner-content h3 { margin:0; font-size:20px; }
+.new-episodes-day { font-size:15px; margin:16px 0 8px; }

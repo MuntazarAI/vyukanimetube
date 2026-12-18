@@ -93,7 +93,9 @@ function normalizeTitle(value: string) {
 function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes, onOpenRelated }: Props) {
   const [guide, setGuide] = useState<EpisodeGuide | null>(null)
   const [franchise, setFranchise] = useState<FranchiseRelation[]>([])
-  const [franchiseStatus, setFranchiseStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
+  const [franchiseStatus, setFranchiseStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>(
+    () => (/^\d+$/.test(anime.source_id) ? 'loading' : 'empty')
+  )
   const [guideStatus, setGuideStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
   const genres = anime.genres ?? anime.categories ?? []
   const facts = [
@@ -105,10 +107,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
 
   useEffect(() => {
     const controller = new AbortController()
-    setFranchise([])
-    setFranchiseStatus('loading')
-    if (!/^\\d+$/.test(anime.source_id)) {
-      setFranchiseStatus('empty')
+    if (!/^\d+$/.test(anime.source_id)) {
       return () => controller.abort()
     }
     fetch(`${API_ROOT}/discovery/anime/${encodeURIComponent(anime.source_id)}/relations`, { signal: controller.signal })
@@ -133,7 +132,6 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
 
   useEffect(() => {
     const controller = new AbortController()
-    setGuideStatus('loading')
     fetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Verified episode catalogue unavailable')

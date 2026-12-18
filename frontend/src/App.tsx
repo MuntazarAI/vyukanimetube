@@ -4,8 +4,8 @@ import WatchSection from './WatchSection'
 import AnimeDetailPage from './AnimeDetailPage'
 import { API_ROOT, API_URL } from './config'
 import {
-  Search, Play, Sparkles, Bookmark, Compass,
-  Globe2, ShieldCheck, ChevronRight, Flame,
+  Search, Play, Sparkles, Bookmark,
+  Globe2, ShieldCheck, Flame,
   Clapperboard, Check, Menu, RefreshCw
 } from 'lucide-react'
 
@@ -70,6 +70,9 @@ function App() {
   const [discoveryError, setDiscoveryError] = useState('')
   const [discoveryPage, setDiscoveryPage] = useState(1)
   const [discoverySort, setDiscoverySort] = useState<'TRENDING_DESC' | 'POPULARITY_DESC' | 'SCORE_DESC' | 'START_DATE_DESC'>('TRENDING_DESC')
+  const [shelves, setShelves] = useState<Record<string, MetadataAnime[]>>({})
+  const [heroIndex, setHeroIndex] = useState(0)
+  const [continueByTitle, setContinueByTitle] = useState<Record<string, { episodeId: string; episodeNumber: number }>>({})
   const [discoveryHasNextPage, setDiscoveryHasNextPage] = useState(false)
   const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
   const [rankings, setRankings] = useState<Ranking[]>([])
@@ -244,6 +247,57 @@ function App() {
     return () => controller.abort()
   }, [])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    const shelfSorts = [
+      ['trending', 'TRENDING_DESC'],
+      ['popular', 'POPULARITY_DESC'],
+      ['top', 'SCORE_DESC'],
+    ] as const
+    void Promise.allSettled(shelfSorts.map(async ([key, sort]) => {
+      const params = new URLSearchParams({ page: '1', per_page: '14', sort })
+      const response = await fetch(`${API_ROOT}/discovery/anime?${params.toString()}`, { signal: controller.signal })
+      if (!response.ok) throw new Error('Shelf unavailable')
+      const data: { anime?: MetadataAnime[] } = await response.json()
+      return [key, data.anime ?? []] as const
+    })).then(results => {
+      if (controller.signal.aborted) return
+      const next: Record<string, MetadataAnime[]> = {}
+      for (const result of results) if (result.status === 'fulfilled') next[result.value[0]] = result.value[1]
+      setShelves(next)
+    })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const response = await fetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
+        if (!response.ok || controller.signal.aborted) return
+        const data = await response.json()
+        let progress: Record<string, { seconds: number; duration: number; updatedAt?: number }> = {}
+        try {
+          const parsed: unknown = JSON.parse(localStorage.getItem('vyuk-watch-progress') ?? '{}')
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) progress = parsed as typeof progress
+        } catch { progress = {} }
+        const playable = new Set<string>(Array.isArray(data.playable_episode_ids) ? data.playable_episode_ids : [])
+        const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+        const byTitle: Record<string, { episodeId: string; episodeNumber: number }> = {}
+        for (const episode of (Array.isArray(data.episodes) ? data.episodes : [])) {
+          if (!playable.has(episode.id as string)) continue
+          const savedProgress = progress[episode.id as string]
+          if (!savedProgress || !(savedProgress.seconds > 10) || !(savedProgress.duration > 0) || savedProgress.seconds / savedProgress.duration >= 0.95) continue
+          const anime = (Array.isArray(data.anime) ? data.anime : []).find((item: { id: string }) => item.id === episode.anime_id)
+          if (!anime) continue
+          byTitle[normalize(anime.title as string)] = { episodeId: episode.id as string, episodeNumber: episode.episode_number as number }
+        }
+        if (!controller.signal.aborted) setContinueByTitle(byTitle)
+      } catch { /* hero falls back to View Details */ }
+    })()
+    return () => controller.abort()
+  }, [])
+
   async function showRelated(item: Ranking) {
     setRelatedTitle(item.title)
     setRelated([])
@@ -281,6 +335,18 @@ function App() {
   useEffect(() => { try { localStorage.setItem('vyuk-library-status', JSON.stringify(statusByAnime)) } catch { /* storage unavailable */ } }, [statusByAnime])
   useEffect(() => { try { localStorage.setItem('vyuk-discovered-anime', JSON.stringify(discoveryArchive)) } catch { /* storage unavailable */ } }, [discoveryArchive])
   const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0] ?? discoveryArchive[0] ?? discoveryAnime[0]
+  const heroSlides = (shelves.trending ?? []).filter(item => item.banner_image).slice(0, 6)
+  const heroItem = heroSlides.length ? heroSlides[heroIndex % heroSlides.length] : featured
+  const promoItem = (shelves.trending ?? []).find(item => item.banner_image)
+  const normalizeHeroTitle = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  const heroContinue = heroItem
+    ? Object.entries(continueByTitle).find(([title]) => [heroItem.title, ...(heroItem.alternative_titles ?? [])].some(value => normalizeHeroTitle(value) === title))?.[1]
+    : undefined
+  useEffect(() => {
+    if (heroSlides.length < 2) return
+    const timer = window.setInterval(() => setHeroIndex(index => index + 1), 6000)
+    return () => window.clearInterval(timer)
+  }, [heroSlides.length])
   const savedItems = Array.from(new Map([...metadataAnime, ...discoveryArchive, ...anime].filter(item => saved.includes(item.id)).map(item => [item.id, item])).values())
   const filteredSavedItems = libraryFilter === 'All' ? savedItems : savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === libraryFilter)
   const libraryStatusCounts = Object.fromEntries(libraryStatuses.map(status => [status, savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === status).length])) as Record<LibraryStatus, number>
@@ -414,29 +480,73 @@ function App() {
       </header>
 
       <main>
-        <section className="hero">
-          {featured?.banner_image && <img className="featured-art" src={featured.banner_image} alt="" /> }
+        <section className="hero" aria-label="Featured anime">
+          {heroItem?.banner_image && <img className="featured-art" key={heroItem.id} src={heroItem.banner_image} alt="" /> }
           <div className="hero-content">
             <div className="eyebrow">
-              <Sparkles size={13} /> YOUR ANIME UNIVERSE
+              <Sparkles size={13} /> {heroSlides.length > 1 ? 'TRENDING ON VYUKANIMETUBE' : 'YOUR ANIME UNIVERSE'}
             </div>
             <h1>
-              {featured?.title ?? "Your next anime adventure."}
+              {heroItem?.title ?? "Your next anime adventure."}
             </h1>
+            {heroItem && <p className="hero-meta-line">{[heroItem.release_year, heroItem.format, heroItem.episodes ? `${heroItem.episodes} episodes` : null, ...(heroItem.genres ?? []).slice(0, 3)].filter(Boolean).join(' · ')}</p>}
             <p>
-              {featured?.description?.slice(0, 280) ?? "Explore anime and discover officially authorised places to watch."}
+              {heroItem?.description?.slice(0, 260) ?? "Explore anime and discover officially authorised places to watch."}
             </p>
             <div className="hero-buttons">
-              <button className="primary-button" onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>
-                <Compass size={15} style={{ verticalAlign: 'middle', marginRight: 7 }} />
-                Start exploring
-              </button>
-              <button className="secondary-button" onClick={() => document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' })}>
-                Discover genres <ChevronRight size={14} />
+              {heroContinue ? (
+                <button className="primary-button" onClick={() => { window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: heroContinue.episodeId } })); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                  <Play size={15} style={{ verticalAlign: 'middle', marginRight: 7 }} />
+                  Continue Watching E{heroContinue.episodeNumber}
+                </button>
+              ) : (
+                <button className="primary-button" disabled={!heroItem} onClick={() => heroItem && setDetailAnime(heroItem)}>
+                  <Play size={15} style={{ verticalAlign: 'middle', marginRight: 7 }} />
+                  View Details
+                </button>
+              )}
+              <button className="secondary-button" disabled={!heroItem} onClick={() => heroItem && toggleSaved(heroItem.id)} aria-label={heroItem && saved.includes(heroItem.id) ? 'Remove from My List' : 'Add to My List'}>
+                <Bookmark size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                {heroItem && saved.includes(heroItem.id) ? 'Saved' : 'My List'}
               </button>
             </div>
+            {heroSlides.length > 1 && (
+              <div className="hero-dots" role="group" aria-label="Featured slides">
+                {heroSlides.map((slide, index) => (
+                  <button key={slide.id} className={index === heroIndex % heroSlides.length ? 'hero-dot active' : 'hero-dot'} onClick={() => setHeroIndex(index)} aria-label={`Show ${slide.title}`} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
+
+        {[
+          { key: 'trending', label: 'Trending Now', sub: 'What fans are watching right now.' },
+          { key: 'popular', label: 'Most Popular', sub: 'All-time favourites.' },
+          { key: 'top', label: 'Top Rated', sub: 'Highest rated by fans.' },
+        ].filter(shelf => (shelves[shelf.key]?.length ?? 0) > 0).map((shelf, shelfIndex) => (
+          <section className="section" key={shelf.key} aria-label={shelf.label}>
+            <div className="section-heading"><div><h2>{shelf.label}</h2><p>{shelf.sub}</p></div></div>
+            <div className="poster-shelf-row">
+              {(shelves[shelf.key] ?? []).map(item => (
+                <button className="poster-shelf-card" key={item.id} onClick={() => setDetailAnime(item)}>
+                  {item.cover_image && <img src={item.cover_image} alt={item.title + ' poster'} loading="lazy" />}
+                  <strong>{item.title}</strong>
+                  <small>{[item.release_year, item.format, item.episodes ? `${item.episodes} episodes` : null].filter(Boolean).join(' · ')}</small>
+                </button>
+              ))}
+            </div>
+            {shelfIndex === 0 && promoItem && (
+              <div className="promo-banner">
+                <img src={promoItem.banner_image ?? undefined} alt="" loading="lazy" />
+                <div className="promo-banner-content">
+                  <h3>{promoItem.title}</h3>
+                  <button className="primary-button" onClick={() => setDetailAnime(promoItem)}>Watch Now</button>
+                </div>
+              </div>
+            )}
+          </section>
+        ))}
 
 
         <section className="search-panel" id="explore">
@@ -576,6 +686,7 @@ function App() {
         <WatchSection />
         {detailAnime && (
           <AnimeDetailPage
+            key={detailAnime.id}
             anime={detailAnime}
             saved={saved.includes(detailAnime.id)}
             onToggleSaved={() => toggleSaved(detailAnime.id)}

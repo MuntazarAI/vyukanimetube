@@ -12,6 +12,7 @@ interface WatchEpisode {
   anime_title: string
   episode_number: number
   episode_title: string
+  air_date?: string
   provider: string
   channel_name: string
   source_url: string
@@ -100,9 +101,12 @@ export default function WatchSection() {
     if (!pendingEpisodeId) return
     const episode = episodes.find(item => item.id === pendingEpisodeId)
     if (!episode) return
-    chooseEpisode(episode)
-    setPendingEpisodeId('')
-    window.setTimeout(() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }), 80)
+    const timer = window.setTimeout(() => {
+      chooseEpisode(episode)
+      setPendingEpisodeId('')
+      document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })
+    }, 80)
+    return () => window.clearTimeout(timer)
   }, [episodes, pendingEpisodeId])
 
   useEffect(() => {
@@ -124,8 +128,8 @@ export default function WatchSection() {
         const animeById = new Map<string, string>(
           (Array.isArray(data.anime) ? data.anime : []).map((item: { id: string; title: string }) => [item.id, item.title])
         )
-        const episodesById = new Map<string, { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null }>(
-          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null }) => [item.id, item])
+        const episodesById = new Map<string, { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null; air_date?: string | null }>(
+          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null; air_date?: string | null }) => [item.id, item])
         )
         const seasons = new Map<string, { id: string; title: string; order_index: number }>((Array.isArray(data.seasons) ? data.seasons : []).map((season: { id: string; title: string; order_index: number }) => [season.id, season]))
         const offers = Array.isArray(data.provider_offers) ? data.provider_offers : []
@@ -144,7 +148,9 @@ export default function WatchSection() {
               anime_title: animeById.get(episode.anime_id) ?? 'Unknown anime',
               episode_number: episode.episode_number,
               episode_title: episode.title,
+              air_date: episode.air_date ?? undefined,
               poster_url: episode.thumbnail_url ?? undefined,
+              banner_url: episode.thumbnail_url ?? undefined,
               provider: offer.provider,
               channel_name: offer.provider,
               source_url: offer.official_url,
@@ -154,7 +160,11 @@ export default function WatchSection() {
             }]
           })
         setEpisodes(Array.from(new Map(approved.map(episode => [episode.id, episode])).values()))
-        setSelected(null)
+        let lastId = ''
+        try { lastId = localStorage.getItem('vyuk-last-episode') ?? '' } catch { lastId = '' }
+        const resumed = approved.find(episode => episode.id === lastId)
+        const newest = [...approved].sort((a, b) => (b.air_date ?? '').localeCompare(a.air_date ?? ''))[0]
+        setSelected(resumed ?? newest ?? null)
         setStatus(approved.length ? 'ready' : 'empty')
       })
       .catch((error: unknown) => {
@@ -241,6 +251,26 @@ export default function WatchSection() {
     })
     .sort((a, b) => (progress[b.id]?.updatedAt ?? 0) - (progress[a.id]?.updatedAt ?? 0))
     .slice(0, 8)
+  const newEpisodeGroups = (() => {
+    const byDay = new Map<string, WatchEpisode[]>()
+    const sorted = episodes
+      .filter(episode => episode.air_date)
+      .sort((a, b) => (b.air_date ?? '').localeCompare(a.air_date ?? '') || b.episode_number - a.episode_number)
+    for (const episode of sorted) {
+      const day = episode.air_date ?? ''
+      byDay.set(day, [...(byDay.get(day) ?? []), episode])
+    }
+    const localDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    const today = localDay(new Date())
+    const yesterdayDate = new Date()
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1)
+    const yesterday = localDay(yesterdayDate)
+    return [...byDay.entries()].slice(0, 3).map(([day, items]) => ({
+      day,
+      label: day === today ? 'Today' : day === yesterday ? 'Yesterday' : new Date(day + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }),
+      items: items.slice(0, 6),
+    }))
+  })()
   const embedUrl = selected
     ? `${selected.embed_url}${selected.embed_url.includes('?') ? '&' : '?'}cc_load_policy=${subtitleLanguage === 'off' ? '0' : '1'}${subtitleLanguage === 'off' ? '' : `&cc_lang_pref=${encodeURIComponent(subtitleLanguage)}`}`
     : ''
@@ -279,12 +309,33 @@ export default function WatchSection() {
                     <strong>{episode.anime_title}</strong>
                     <small>{episode.season_title} · EP {episode.episode_number}</small>
                     <span className="progress-track"><span style={{ width: `${percent}%` }} /></span>
-                    <small>{formatPlaybackTime(saved.seconds)} / {formatPlaybackTime(saved.duration)} · {percent}%</small>
+                    <small>{formatPlaybackTime(saved.seconds)} / {formatPlaybackTime(saved.duration)} · {percent}% · {Math.max(0, Math.ceil((saved.duration - saved.seconds) / 60))}m left</small>
                   </span>
                 </button>
               )
             })}
           </div>
+        </div>
+      )}
+      {newEpisodeGroups.length > 0 && (
+        <div className="continue-watching-shelf" aria-label="New episodes">
+          <h3>New episodes</h3>
+          {newEpisodeGroups.map(group => (
+            <div key={group.day}>
+              <h4 className="new-episodes-day">{group.label}</h4>
+              <div className="continue-watching-items">
+                {group.items.map(episode => (
+                  <button className="continue-watching-card" key={episode.id} onClick={() => chooseEpisode(episode)}>
+                    {episode.poster_url && <img src={episode.poster_url} alt="" />}
+                    <span className="continue-watching-copy">
+                      <strong>{episode.anime_title}</strong>
+                      <small>{episode.season_title} · EP {episode.episode_number} · {episode.air_date}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       )}
       {status === 'ready' && (

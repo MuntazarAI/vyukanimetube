@@ -149,6 +149,15 @@ def build_catalog_from_approved_episodes(
             except ValueError:
                 verified_at = None
 
+        def _languages(source: Any) -> list[str]:
+            if not isinstance(source, list):
+                return []
+            cleaned = []
+            for item in source:
+                if isinstance(item, str) and item.strip() and item.strip() not in cleaned:
+                    cleaned.append(item.strip())
+            return cleaned[:20]
+
         offers.append(ProviderOffer(
             id=f"offer-youtube-{video_id}",
             anime_id=anime_id,
@@ -159,6 +168,8 @@ def build_catalog_from_approved_episodes(
             playback_mode="embed",
             official_url=f"https://www.youtube.com/watch?v={video_id}",
             embed_url=f"https://www.youtube-nocookie.com/embed/{video_id}",
+            audio_languages=_languages(record.get("audio_languages")),
+            subtitle_languages=_languages(record.get("subtitle_languages")),
             availability_status="available",
             verified_at=verified_at,
             rights_reviewed=True,
