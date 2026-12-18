@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import type { CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ChangeEvent, CSSProperties } from 'react'
 import WatchSection from './WatchSection'
 import {
   Search, Play, Sparkles, Bookmark, Compass,
@@ -67,6 +67,8 @@ function App() {
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('All')
   const [saved, setSaved] = useState<string[]>(() => { try { const value: unknown = JSON.parse(localStorage.getItem('vyuk-watchlist') ?? '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [] } catch { return [] } })
+  const libraryFileInput = useRef<HTMLInputElement>(null)
+  const [libraryMessage, setLibraryMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -228,6 +230,78 @@ function App() {
         ? current.filter(item => item !== id)
         : [...current, id]
     )
+  }
+
+  function exportLibrary() {
+    let watchProgress: Record<string, unknown> = {}
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem('vyuk-watch-progress') ?? '{}')
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) watchProgress = parsed as Record<string, unknown>
+    } catch { /* Export the watchlist even if progress storage is unavailable. */ }
+    const backup = {
+      app: 'VyukAnimeTube',
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      watchlist: saved,
+      watchProgress,
+    }
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `vyukanimetube-library-${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setLibraryMessage('Your library backup has been created.')
+  }
+
+  async function importLibrary(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    if (!file) return
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Backup file is larger than 5 MB.')
+      const parsed: unknown = JSON.parse(await file.text())
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('This is not a valid library backup.')
+      const backup = parsed as { app?: unknown; schemaVersion?: unknown; watchlist?: unknown; watchProgress?: unknown }
+      if (backup.app !== 'VyukAnimeTube' || backup.schemaVersion !== 1) throw new Error('This backup version is not supported.')
+      const importedTitles = Array.isArray(backup.watchlist)
+        ? backup.watchlist.filter((id): id is string => typeof id === 'string' && id.length > 0)
+        : []
+      const importedProgress = backup.watchProgress && typeof backup.watchProgress === 'object' && !Array.isArray(backup.watchProgress)
+        ? backup.watchProgress as Record<string, unknown>
+        : {}
+      let existingProgress: Record<string, { seconds?: number; duration?: number; updatedAt?: number }> = {}
+      try {
+        const current: unknown = JSON.parse(localStorage.getItem('vyuk-watch-progress') ?? '{}')
+        if (current && typeof current === 'object' && !Array.isArray(current)) existingProgress = current as typeof existingProgress
+      } catch { /* Start with an empty progress map. */ }
+      let restoredProgress = 0
+      for (const [episodeId, value] of Object.entries(importedProgress)) {
+        if (!value || typeof value !== 'object') continue
+        const item = value as { seconds?: unknown; duration?: unknown; updatedAt?: unknown }
+        if (typeof item.seconds !== 'number' || !Number.isFinite(item.seconds) || item.seconds < 0 ||
+            typeof item.duration !== 'number' || !Number.isFinite(item.duration) || item.duration <= 0 ||
+            typeof item.updatedAt !== 'number' || !Number.isFinite(item.updatedAt)) continue
+        const previous = existingProgress[episodeId]
+        if ((previous?.updatedAt ?? 0) <= item.updatedAt) {
+          existingProgress[episodeId] = { seconds: Math.min(item.seconds, item.duration), duration: item.duration, updatedAt: item.updatedAt }
+          restoredProgress += 1
+        }
+      }
+      const mergedTitles = Array.from(new Set([...saved, ...importedTitles]))
+      localStorage.setItem('vyuk-watchlist', JSON.stringify(mergedTitles))
+      localStorage.setItem('vyuk-watch-progress', JSON.stringify(existingProgress))
+      setSaved(mergedTitles)
+      window.dispatchEvent(new Event('vyuk-library-imported'))
+      setLibraryMessage(`Restored ${importedTitles.length} saved-title entries and ${restoredProgress} episode-progress entries. Existing library items were kept.`)
+    } catch (error) {
+      setLibraryMessage(error instanceof Error ? error.message : 'Could not restore this backup.')
+    } finally {
+      input.value = ''
+    }
   }
 
   return (
@@ -501,9 +575,15 @@ function App() {
                 <Bookmark size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} />
                 My collection
               </h2>
-              <p>Your saved anime.</p>
+              <p>Your saved anime and browser-local watch history.</p>
             </div>
           </div>
+          <div className="library-backup-actions">
+            <button className="secondary-button" onClick={exportLibrary}>Export library backup</button>
+            <button className="secondary-button" onClick={() => libraryFileInput.current?.click()}>Import backup</button>
+            <input ref={libraryFileInput} className="library-import-input" type="file" accept="application/json,.json" onChange={event => void importLibrary(event)} aria-label="Choose VyukAnimeTube library backup" />
+          </div>
+          {libraryMessage && <p className="library-backup-message" role="status">{libraryMessage}</p>}
 
           {[...anime, ...metadataAnime].filter(item => saved.includes(item.id)).length > 0 ? (
             <div className="genre-list">

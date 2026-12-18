@@ -85,6 +85,12 @@ export default function WatchSection() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
   useEffect(() => {
+    const refreshProgress = () => setProgress(readProgress())
+    window.addEventListener('vyuk-library-imported', refreshProgress)
+    return () => window.removeEventListener('vyuk-library-imported', refreshProgress)
+  }, [])
+
+  useEffect(() => {
     const controller = new AbortController()
 
     fetch('http://127.0.0.1:8000/api/v1/canonical/watch?region=IN', { signal: controller.signal })

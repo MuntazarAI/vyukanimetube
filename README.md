@@ -42,7 +42,7 @@ Permitted metadata + recommendation evidence
 - React + TypeScript frontend
 - FastAPI backend
 - Demo anime catalogue, search, and genre filtering
-- Embedded player and episode selector for reviewed official video sources
+- Embedded player and episode selector for reviewed official video sources\n- Browser-local Continue Watching progress and resume for supported YouTube embeds\n- JSON export/import backups for My List and watch progress
 - Metadata ingestion and validation pipeline
 - Duplicate detection and recommendation ranking
 - Related-anime similarity export
