@@ -125,7 +125,7 @@ export default function WatchSection() {
           (Array.isArray(data.anime) ? data.anime : []).map((item: { id: string; title: string }) => [item.id, item.title])
         )
         const episodesById = new Map<string, { id: string; anime_id: string; season_id?: string; title: string; episode_number: number }>(
-          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; season_id?: string; title: string; episode_number: number }) => [item.id, item])
+          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null }) => [item.id, item])
         )
         const seasons = new Map<string, { id: string; title: string; order_index: number }>((Array.isArray(data.seasons) ? data.seasons : []).map((season: { id: string; title: string; order_index: number }) => [season.id, season]))
         const offers = Array.isArray(data.provider_offers) ? data.provider_offers : []
@@ -144,6 +144,7 @@ export default function WatchSection() {
               anime_title: animeById.get(episode.anime_id) ?? 'Unknown anime',
               episode_number: episode.episode_number,
               episode_title: episode.title,
+              poster_url: episode.thumbnail_url ?? undefined,
               provider: offer.provider,
               channel_name: offer.provider,
               source_url: offer.official_url,
