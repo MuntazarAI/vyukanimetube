@@ -1,0 +1,26 @@
+[
+  {
+    "id": "muse-india",
+    "name": "Muse India",
+    "channel_id": "UCYYhAzgWuxPauRXdPpLAX3Q",
+    "channel_url": "https://www.youtube.com/@MuseIndiaChannel",
+    "region_hint": "IN",
+    "source_evidence_url": "https://www.youtube.com/@MuseIndiaChannel"
+  },
+  {
+    "id": "muse-india-collection",
+    "name": "Muse India - Best Anime Collection",
+    "channel_id": "UC2R8r6G52fnBe6dSS1Gy4yQ",
+    "channel_url": "https://www.youtube.com/@MuseINCollection",
+    "region_hint": "IN",
+    "source_evidence_url": "https://www.youtube.com/@MuseINCollection"
+  },
+  {
+    "id": "ani-one-india",
+    "name": "Ani-One India",
+    "channel_id": "UC67pLBZ_z4Gd46t6mW7uHjA",
+    "channel_url": "https://www.youtube.com/@AniOneIN",
+    "region_hint": "IN",
+    "source_evidence_url": "https://www.youtube.com/@AniOneIN"
+  }
+]
