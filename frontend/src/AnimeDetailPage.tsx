@@ -123,7 +123,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
         setGuide({ seasons, episodes, offers, matchedTitle: matches[0].title })
         setGuideStatus(episodes.length ? 'ready' : 'empty')
       })
-      .catch(error => {
+      .catch(() => {
         if (!controller.signal.aborted) setGuideStatus('error')
       })
     return () => controller.abort()
