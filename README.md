@@ -1,123 +1,147 @@
 # VyukAnimeTube
 
-A data-driven anime discovery platform focused on anime metadata, recommendation analysis, and finding legitimate streaming sources.
+**An anime-first discovery and viewing experience.** Explore series, browse seasons and episodes, keep a personal watchlist, and find legitimate places to watch — with a cinematic orange-and-black interface.
 
-## Project status
+VyukAnimeTube takes inspiration from the anime-focused browsing experience of Crunchyroll and the evidence-led discovery approach of HackerTube. It has its own identity and implementation; it does not use their proprietary code, branding, or private systems.
 
-**Development prototype — not production-ready.** The current catalogue contains fictional demo entries. They are not real anime recommendations.
+> **Project status:** active development prototype. The core browsing, local library, discovery pipeline, and reviewed-provider playback foundations are implemented. This is not yet a public production streaming service.
 
-## Architecture
+## What works today
 
-The platform is being developed as an anime-first modular monolith, with clear domain boundaries for catalog, discovery, availability, playback, and personal library. See [Platform Architecture](docs/PLATFORM_ARCHITECTURE.md) for the target design inspired by public Crunchyroll engineering practices and HackerTube's curated-discovery approach.
+- **Anime-first interface:** featured artwork, search, genre browsing, series details, season-aware episode navigation, and a poster-led library.
+- **My List:** save and remove titles locally in the browser.
+- **Continue Watching:** save supported YouTube playback progress locally and resume where the provider permits.
+- **Library backup:** export and restore My List and watch progress using versioned JSON backups.
+- **Provider-aware watch catalogue:** only explicitly approved episode offers can appear as playable embeds; unapproved discoveries remain external review candidates.
+- **Discovery review queue:** inspect discovered uploads, suggested categories, technical-check results, and manual-review requirements.
+- **Data pipeline:** metadata validation, canonical anime/season/episode models, duplicate detection, explainable recommendation ranking, and related-anime exports.
+- **FastAPI + React:** a modular-monolith backend and TypeScript frontend with automated tests.
 
-```text
-Permitted metadata + recommendation evidence
-                  |
-                  v
-        Ingestion and validation
-                  |
-                  v
-       Deduplication and provenance
-                  |
-                  v
-      Recommendation ranking engine
-                  |
-          +-------+--------+
-          |       |        |
-       Rankings Related  Taxonomy
-          |       |        |
-          +-------+--------+
-                  |
-            JSONL / JSON
-                  |
-                  v
-             FastAPI
-                  |
-                  v
-        React + TypeScript UI
-```
+## Important catalogue status
 
-## Current features
+The app deliberately separates **discovery**, **technical availability**, and **permission to play**. A public YouTube upload, an official-looking channel, or a successful technical check does not prove that an episode is authorised for embedding or distribution in India.
 
-- React + TypeScript frontend
-- FastAPI backend
-- Demo anime catalogue, search, and genre filtering
-- Embedded player and episode selector for reviewed official video sources\n- Browser-local Continue Watching progress and resume for supported YouTube embeds\n- JSON export/import backups for My List and watch progress
-- Metadata ingestion and validation pipeline
-- Duplicate detection and recommendation ranking
-- Related-anime similarity export
-- Recommendation reason-tag taxonomy
-- Source approval and consent safeguards
-- Automated tests
+The approved playback list is populated only after the required human review evidence is recorded. The repository's current approved episode data is empty, so a fresh checkout may show no playable episodes. This is intentional: the project must not invent approvals or expose unreviewed videos as playable.
+
+## Screens and experience
+
+- Home and curated anime discovery
+- Search and genre browsing
+- Anime details and My List
+- Series / season / episode browser
+- Continue Watching and playback progress
+- Official-source playback handoff and discovery review
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite |
+| Backend | Python, FastAPI, Pydantic |
+| Data | JSON / JSONL catalog and pipeline artifacts |
+| Testing | pytest, TypeScript compiler, Vite production build |
 
 ## Run locally
 
-### Backend
+### 1. Backend
 
 From the repository root:
 
 ```bash
+python3 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements.txt
 backend/.venv/bin/python -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
 ```
 
-API docs: http://127.0.0.1:8000/docs
+API health: http://127.0.0.1:8000/api/health  
+Interactive API docs: http://127.0.0.1:8000/docs
 
-### Frontend
+### 2. Frontend
 
-In another terminal:
+In a second terminal:
 
 ```bash
 cd frontend
+cp .env.example .env.local
 npm install
 npm run dev
 ```
 
-Frontend: http://localhost:5173
+Open http://localhost:5173.
 
-## Build recommendation exports
+The frontend reads `VITE_API_BASE_URL` from its environment. The default is `http://127.0.0.1:8000`. Set it to the backend origin when the frontend and API are hosted separately. Restart Vite after changing the value.
 
-The pipeline writes rankings, related-anime results, and taxonomy files to the output directory:
+## Tests and production build
 
-```bash
-backend/.venv/bin/python -m pipeline.export.build tests/fixtures/recommendations.jsonl data/exports
-```
-
-The fixture is synthetic test data. Do not present its output as real community recommendations.
-
-To serve exports from another directory, set `VYUK_DATA_DIR` before starting the API.
-
-## Data-engine API
-
-- `GET /api/v1/catalog` — current catalogue (demo seed fallback)
-- `GET /api/v1/canonical/anime` — canonical anime identities
-- `GET /api/v1/canonical/anime/{anime_id}` — canonical detail, seasons, episodes, and region-cleared provider offers
-- `GET /api/v1/metadata/catalog` — metadata records from production-approved sources only
-- `GET /api/v1/watch/episodes` — reviewed official video episodes only
-- `GET /api/v1/recommendations/rankings` — processed recommendation rankings
-- `GET /api/v1/anime/{anime_id}/related` — related-anime results
-- `GET /api/v1/taxonomy` — recommendation reason tags
-- `GET /api/health` — API health
-
-Pipeline endpoints return empty results with a `not_built` source status until exports exist. The metadata catalogue returns `no_approved_metadata` until at least one metadata source is explicitly approved in the source registry. Pending sources are never exposed by this endpoint.
-
-## Run tests
+From the repository root:
 
 ```bash
-backend/.venv/bin/python -m pytest tests -v
+backend/.venv/bin/python -m pytest tests -q
+cd frontend
+npm run build
+npm run lint
 ```
 
-## Data permissions and safety
+## API overview
 
-- Use metadata and recommendation material only when its use is permitted.
-- Independently review source terms, licences, and applicable requirements.
-- The internal source registry is a safeguard, not proof of legal permission.
-- User submissions require consent, moderation, privacy protections, and withdrawal controls.
-- Do not treat synthetic fixtures or demo records as real community evidence.
-- Streaming availability must point to legitimate, authorised providers.
-- This project does not host or distribute anime video files.
-- Video entries must be reviewed for rights, official-channel status, and embedding availability before being added. The review flags are an internal workflow safeguard, not legal proof.
-- YouTube age-restricted videos may not play on third-party websites; use the provider's own playback page when embedding is unavailable.
+The backend exposes these read endpoints:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/health` | API health |
+| `GET /api/v1/catalog` | Seed catalogue (demo fallback) |
+| `GET /api/v1/metadata/catalog` | Explicitly approved metadata |
+| `GET /api/v1/canonical/anime` | Canonical anime identities |
+| `GET /api/v1/canonical/anime/{anime_id}` | Anime, seasons, episodes, and region-filtered offers |
+| `GET /api/v1/canonical/watch?region=IN` | Region-filtered canonical playback catalogue |
+| `GET /api/v1/watch/episodes` | Reviewed official video episodes |
+| `GET /api/v1/watch/discovered` | Unapproved discovery candidates |
+| `GET /api/v1/recommendations/rankings` | Built recommendation rankings |
+| `GET /api/v1/anime/{anime_id}/related` | Related-anime results |
+| `GET /api/v1/taxonomy` | Recommendation reason tags |
+
+Pipeline-backed endpoints return an explicit empty / not-built status until their approved inputs and exports exist. Pending metadata sources are not exposed as approved catalogue entries.
+
+## Repository map
+
+```text
+backend/app/       FastAPI routes and catalog read models
+data/              Seed, canonical, watch-review, and export data
+docs/              Architecture and project decisions
+frontend/src/      React application and playback experience
+pipeline/          Ingestion, validation, deduplication, ranking, discovery
+tests/             Backend and pipeline regression tests
+```
+
+See [docs/PLATFORM_ARCHITECTURE.md](docs/PLATFORM_ARCHITECTURE.md) for domain boundaries, review gates, and the phased architecture.
+
+## Safety, permissions, and privacy
+
+- Use metadata, artwork, and recommendation inputs only where their terms and licences permit.
+- Do not download, proxy, host, or redistribute third-party anime video.
+- Verify individual episode identity, rights evidence, India availability, embedding permission, and audience suitability before approving playback.
+- Technical checks are not legal clearance; internal review flags are not legal proof.
+- Use official provider pages when embedding is unavailable or not permitted.
+- Watchlist and playback progress are browser-local. The current prototype has no user accounts or server-side library sync.
+- Never commit API keys, credentials, private user data, or unreviewed source dumps.
 
 ## Current limitations
 
-Persistent user accounts, PostgreSQL storage, production-approved data sources, public submission workflows, deployment, and production security reviews are not implemented.
+- No production deployment or production security review.
+- No persistent user accounts, subscriptions, payments, or cloud library sync.
+- No production-approved metadata feed configured by default.
+- No approved playable episode records are currently bundled.
+- Discovery suggestions and synthetic fixtures are not endorsements or verified community recommendations.
+- Availability and embed support can change at the provider.
+
+## Roadmap
+
+1. Improve catalog metadata quality and anime identity matching.
+2. Make the human rights / region / age-suitability review workflow clearer and auditable.
+3. Expand legitimate provider integrations without bypassing provider restrictions.
+4. Improve accessibility, responsive behavior, and frontend/API deployment configuration.
+5. Add persistent storage and accounts only after a separate privacy and security design.
+
+## License
+
+No open-source licence is currently declared. All rights remain with their respective owners unless a licence is added to this repository.
