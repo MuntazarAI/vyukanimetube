@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import ProgressPlayer from './ProgressPlayer'
+import { API_ROOT } from './config'
 
 interface WatchEpisode {
   id: string
@@ -93,7 +94,7 @@ export default function WatchSection() {
   useEffect(() => {
     const controller = new AbortController()
 
-    fetch('http://127.0.0.1:8000/api/v1/canonical/watch?region=IN', { signal: controller.signal })
+    fetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Canonical watch catalogue unavailable')
         return response.json()
@@ -139,7 +140,7 @@ export default function WatchSection() {
         if (!(error instanceof Error) || error.name !== 'AbortError') setStatus('error')
       })
 
-    fetch('http://127.0.0.1:8000/api/v1/watch/discovered', { signal: controller.signal })
+    fetch(`${API_ROOT}/watch/discovered`, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Discovery queue unavailable')
         return response.json()
