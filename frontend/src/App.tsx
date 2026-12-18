@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, CSSProperties } from 'react'
 import WatchSection from './WatchSection'
+import { API_ROOT, API_URL } from './config'
 import {
   Search, Play, Sparkles, Bookmark, Compass,
   Globe2, ShieldCheck, ChevronRight, Flame,
@@ -17,9 +18,6 @@ interface Anime {
   tag: string
   is_demo: boolean
 }
-
-const API_URL = 'http://127.0.0.1:8000/api/v1/catalog'
-const API_ROOT = 'http://127.0.0.1:8000/api/v1'
 
 interface MetadataAnime {
   id: string
