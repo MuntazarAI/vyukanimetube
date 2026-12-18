@@ -38,5 +38,29 @@
     "channel_url": "https://www.youtube.com/channel/UCP8E_gJhRMApuQYOQ21MkLA",
     "region_hint": "IN; per-video territory check required",
     "source_evidence_url": "https://www.sunrise-world.net/news/news_ttl.php?offset=1640&title_id=0"
+  },
+  {
+    "id": "ani-one-asia",
+    "name": "Ani-One Asia",
+    "channel_id": "UC0wNSTMWIL3qaorLx0jie6A",
+    "channel_url": "https://www.youtube.com/@AniOneAsia",
+    "region_hint": "Per-video territory check required",
+    "source_evidence_url": "https://www.medialink.com.hk/en/Anione.aspx"
+  },
+  {
+    "id": "muse-india-hindi-dub",
+    "name": "Muse Hindi Dub",
+    "channel_id": "UCA9nLwuoOjfMJMNt6fG5Rlw",
+    "channel_url": "https://www.youtube.com/@Muse_HindiDub",
+    "region_hint": "India-focused; per-video check required",
+    "source_evidence_url": "https://www.youtube.com/channel/UCA9nLwuoOjfMJMNt6fG5Rlw"
+  },
+  {
+    "id": "muse-asia-sim",
+    "name": "Muse Asia Simulcast",
+    "channel_id": "UCZjhrVS3D4zYiNlTbNqPTWQ",
+    "channel_url": "https://www.youtube.com/channel/UCZjhrVS3D4zYiNlTbNqPTWQ",
+    "region_hint": "India and selected Asian territories; per-video check required",
+    "source_evidence_url": "https://www.sunrise-world.net/news/news_ttl.php?offset=1640&title_id=0"
   }
 ]
