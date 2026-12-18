@@ -8,12 +8,13 @@ VyukAnimeTube takes inspiration from the anime-focused browsing experience of Cr
 
 ## What works today
 
-- **Anime-first interface:** featured artwork, search, genre browsing, series details, season-aware episode navigation, and a poster-led library.
+- **Anime-first interface:** featured artwork, search, genre browsing, live paginated anime metadata discovery, series details, season-aware episode navigation, and a poster-led library.
 - **My List:** save and remove titles locally in the browser.
 - **Continue Watching:** save supported YouTube playback progress locally and resume where the provider permits.
 - **Library backup:** export and restore My List and watch progress using versioned JSON backups.
 - **Provider-aware watch catalogue:** only explicitly approved episode offers can appear as playable embeds; unapproved discoveries remain external review candidates.
 - **Discovery review queue:** inspect discovered uploads, suggested categories, technical-check results, and manual-review requirements.
+- **Live metadata discovery:** read-only AniList GraphQL search with title/genre filters, pagination, bounded response sizes, and short in-memory caching. Results are clearly marked metadata-only and never grant playback rights.
 - **Data pipeline:** metadata validation, canonical anime/season/episode models, duplicate detection, explainable recommendation ranking, and related-anime exports.
 - **FastAPI + React:** a modular-monolith backend and TypeScript frontend with automated tests.
 
@@ -94,7 +95,7 @@ The backend exposes these read endpoints:
 | --- | --- |
 | `GET /api/health` | API health |
 | `GET /api/v1/catalog` | Seed catalogue (demo fallback) |
-| `GET /api/v1/metadata/catalog` | Explicitly approved metadata |
+| `GET /api/v1/metadata/catalog` | Explicitly approved metadata |\n| `GET /api/v1/discovery/anime?search=&genre=&page=1&per_page=24` | Live, read-only AniList metadata discovery (not playback approval) |
 | `GET /api/v1/canonical/anime` | Canonical anime identities |
 | `GET /api/v1/canonical/anime/{anime_id}` | Anime, seasons, episodes, and region-filtered offers |
 | `GET /api/v1/canonical/watch?region=IN` | Region-filtered canonical playback catalogue |
@@ -133,7 +134,7 @@ See [docs/PLATFORM_ARCHITECTURE.md](docs/PLATFORM_ARCHITECTURE.md) for domain bo
 
 - No production deployment or production security review.
 - No persistent user accounts, subscriptions, payments, or cloud library sync. Collection statuses remain local to the browser until exported.
-- No production-approved metadata feed configured by default.
+- Live AniList metadata discovery is available; locally approved metadata feeds remain separate and require source review.
 - No approved playable episode records are currently bundled.
 - Discovery suggestions and synthetic fixtures are not endorsements or verified community recommendations.
 - Availability and embed support can change at the provider.
