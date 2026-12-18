@@ -279,7 +279,7 @@ function App() {
   useEffect(() => { try { localStorage.setItem('vyuk-library-status', JSON.stringify(statusByAnime)) } catch { /* storage unavailable */ } }, [statusByAnime])
   useEffect(() => { try { localStorage.setItem('vyuk-discovered-anime', JSON.stringify(discoveryArchive)) } catch { /* storage unavailable */ } }, [discoveryArchive])
   const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0] ?? discoveryArchive[0] ?? discoveryAnime[0]
-  const savedItems = [...metadataAnime, ...discoveryArchive].filter((item, index, items) => saved.includes(item.id) && items.findIndex(other => other.id === item.id) === index).concat(anime.filter(item => saved.includes(item.id)))
+  const savedItems = Array.from(new Map([...metadataAnime, ...discoveryArchive, ...anime].filter(item => saved.includes(item.id)).map(item => [item.id, item])).values())
   const filteredSavedItems = libraryFilter === 'All' ? savedItems : savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === libraryFilter)
   const libraryStatusCounts = Object.fromEntries(libraryStatuses.map(status => [status, savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === status).length])) as Record<LibraryStatus, number>
 
@@ -570,9 +570,9 @@ function App() {
                 {discoveryAnime.length === 0 && <div className="empty-state">No anime titles match these filters. Try another search or genre.</div>}
               </div>
               <div className="catalog-pagination">
-                <button className="secondary-button" disabled={discoveryPage <= 1 || discoveryStatus === 'loading'} onClick={() => setDiscoveryPage(page => Math.max(1, page - 1))}>Previous</button>
+                <button className="secondary-button" disabled={discoveryPage <= 1} onClick={() => setDiscoveryPage(page => Math.max(1, page - 1))}>Previous</button>
                 <span>Page {discoveryPage}</span>
-                <button className="secondary-button" disabled={!discoveryHasNextPage || discoveryStatus === 'loading'} onClick={() => setDiscoveryPage(page => page + 1)}>Next</button>
+                <button className="secondary-button" disabled={!discoveryHasNextPage} onClick={() => setDiscoveryPage(page => page + 1)}>Next</button>
               </div>
             </>
           )}
@@ -668,26 +668,32 @@ function App() {
           {savedItems.length > 0 ? (
             filteredSavedItems.length > 0 ? <div className="anime-grid library-anime-grid">
               {filteredSavedItems.map(item => {
-                const isMetadata = 'metadata_source' in item
-                const cover = isMetadata ? item.cover_image : undefined
-                const year = isMetadata ? item.release_year : item.year
+                const metadata = 'metadata_source' in item ? item : undefined
+                const demo = 'metadata_source' in item ? undefined : item
+                const cover = metadata?.cover_image
+                const year = metadata?.release_year ?? demo?.year
+                const background = metadata ? '#23252b' : (demo?.color ?? '#23252b')
+                const symbol = metadata ? 'アニメ' : (demo?.symbol ?? 'アニメ')
+                const summary = metadata
+                  ? [metadata.release_year, metadata.format, (metadata.genres ?? []).slice(0, 2).join(' · ')].filter(Boolean).join(' · ')
+                  : `${demo?.genre ?? 'Anime'} · ${year ?? ''} · DEMO`
                 return (
                   <article className="anime-card library-anime-card" key={item.id}>
-                    <div className="poster library-poster" style={{ '--poster': isMetadata ? '#23252b' : item.color } as CSSProperties}>
+                    <div className="poster library-poster" style={{ '--poster': background } as CSSProperties}>
                       {cover
                         ? <img className="library-cover" src={cover} alt={item.title + ' poster'} loading="lazy" />
-                        : <div className="poster-symbol">{isMetadata ? 'アニメ' : item.symbol}</div>}
+                        : <div className="poster-symbol">{symbol}</div>}
                       <div className="poster-label">{item.title.toUpperCase()}</div>
                     </div>
                     <h3>{item.title}</h3>
-                    <p>{isMetadata ? [year, item.format, (item.genres ?? []).slice(0, 2).join(' · ')].filter(Boolean).join(' · ') : `${item.genre} · ${year} · DEMO`}</p>
+                    <p>{summary}</p>
                     <label className="library-status-control">Watch status
                       <select value={statusByAnime[item.id] ?? 'Plan to Watch'} onChange={event => setAnimeStatus(item.id, event.target.value as LibraryStatus)} aria-label={`Watch status for ${item.title}`}>
                         {libraryStatuses.map(status => <option key={status} value={status}>{status}</option>)}
                       </select>
                     </label>
                     <div className="library-card-actions">
-                      {isMetadata && <button className="secondary-button" onClick={() => { setDetailAnime(item); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Details</button>}
+                      {metadata && <button className="secondary-button" onClick={() => { setDetailAnime(metadata); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Details</button>}
                       <button className="secondary-button" onClick={() => toggleSaved(item.id)}><Check size={12} /> Remove</button>
                     </div>
                   </article>
