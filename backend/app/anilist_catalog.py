@@ -25,6 +25,9 @@ query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [Media
       format
       episodes
       status
+      averageScore
+      popularity
+      isAdult
       seasonYear
       coverImage { large extraLarge }
       bannerImage
@@ -119,6 +122,9 @@ def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: i
             "format": item.get("format"),
             "episodes": item.get("episodes"),
             "status": item.get("status"),
+            "score": round(item["averageScore"] / 10, 1) if isinstance(item.get("averageScore"), int) and not isinstance(item.get("averageScore"), bool) else None,
+            "popularity": item.get("popularity") if isinstance(item.get("popularity"), int) and not isinstance(item.get("popularity"), bool) else None,
+            "is_adult": item.get("isAdult") is True,
             "cover_image": cover.get("extraLarge") or cover.get("large"),
             "banner_image": item.get("bannerImage"),
             "metadata_source": "AniList",
@@ -155,6 +161,7 @@ query ($id: Int) {
           title { romaji english native }
           format
           seasonYear
+          averageScore
           coverImage { large extraLarge }
           siteUrl
         }
@@ -219,6 +226,7 @@ def get_anime_relations(anime_id: int) -> dict[str, Any]:
             "relation_type": edge.get("relationType") if isinstance(edge.get("relationType"), str) else "OTHER",
             "format": node.get("format"),
             "release_year": node.get("seasonYear"),
+            "score": round(node["averageScore"] / 10, 1) if isinstance(node.get("averageScore"), int) and not isinstance(node.get("averageScore"), bool) else None,
             "cover_image": cover.get("extraLarge") or cover.get("large"),
             "metadata_source": "AniList",
             "source_url": node.get("siteUrl") or f"https://anilist.co/anime/{related_id}",

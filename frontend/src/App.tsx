@@ -31,6 +31,9 @@ interface MetadataAnime {
   format?: string | null
   episodes?: number | null
   status?: string
+  score?: number | null
+  popularity?: number | null
+  is_adult?: boolean
   cover_image?: string | null
   banner_image?: string | null
   metadata_source: string
