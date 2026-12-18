@@ -1,6 +1,6 @@
 import json
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -109,6 +109,46 @@ def compile_approvals(candidates, reviews, channels, existing=None):
             rejected.append(f"{video_id}: anime title, episode details, reviewer, channel, or video ID is invalid.")
             continue
 
+        optional_text = {
+            "season_title": 200,
+            "episode_synopsis": 2000,
+        }
+        optional_record = {}
+        invalid_optional = False
+        for field, limit in optional_text.items():
+            if field in review:
+                value = review.get(field)
+                if not isinstance(value, str) or len(value.strip()) > limit:
+                    invalid_optional = True
+                    break
+                if value.strip():
+                    optional_record[field] = value.strip()
+        for field in ("season_number", "season_order", "duration_seconds"):
+            if field in review:
+                value = review.get(field)
+                if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                    invalid_optional = True
+                    break
+                optional_record[field] = value
+        if "air_date" in review:
+            try:
+                optional_record["air_date"] = date.fromisoformat(review["air_date"]).isoformat()
+            except (TypeError, ValueError):
+                invalid_optional = True
+        if "episode_type" in review:
+            if review["episode_type"] not in {"regular", "special", "recap", "trailer"}:
+                invalid_optional = True
+            else:
+                optional_record["episode_type"] = review["episode_type"]
+        if "thumbnail_url" in review:
+            if not _https_url(review["thumbnail_url"]):
+                invalid_optional = True
+            else:
+                optional_record["thumbnail_url"] = review["thumbnail_url"].strip()
+        if invalid_optional:
+            rejected.append(f"{video_id}: optional season or episode metadata is invalid.")
+            continue
+
         record = {
             "id": f"youtube-{video_id}",
             "anime_title": anime_title,
@@ -126,6 +166,7 @@ def compile_approvals(candidates, reviews, channels, existing=None):
             "reviewed_at": datetime.now(timezone.utc).isoformat(),
             "rights_evidence_url": review["rights_evidence_url"].strip(),
             "available_regions": sorted(set(regions)),
+            **optional_record,
         }
         approved.append(record)
         known_videos.add(video_id)
