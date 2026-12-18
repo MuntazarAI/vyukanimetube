@@ -1,4 +1,6 @@
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Bookmark, CalendarDays, Clapperboard, ExternalLink, Play, Tv } from 'lucide-react'
+import { API_ROOT } from './config'
 
 interface Anime {
   id: string
@@ -18,6 +20,48 @@ interface Anime {
   source_url: string
 }
 
+interface CanonicalEpisode {
+  id: string
+  anime_id: string
+  season_id?: string | null
+  title: string
+  episode_number: number
+  synopsis?: string
+  duration_seconds?: number | null
+  air_date?: string | null
+  episode_type?: string
+}
+
+interface CanonicalSeason {
+  id: string
+  anime_id: string
+  title: string
+  season_number?: number | null
+  order_index: number
+  kind?: string
+}
+
+interface CanonicalAnime {
+  id: string
+  title: string
+  alternative_titles?: string[]
+  external_ids?: Record<string, string>
+}
+
+interface ProviderOffer {
+  episode_id?: string | null
+  provider: string
+  official_url: string
+  embed_url?: string | null
+}
+
+interface EpisodeGuide {
+  seasons: CanonicalSeason[]
+  episodes: CanonicalEpisode[]
+  offers: ProviderOffer[]
+  matchedTitle: string
+}
+
 interface Props {
   anime: Anime
   saved: boolean
@@ -26,7 +70,13 @@ interface Props {
   onFindEpisodes: () => void
 }
 
+function normalizeTitle(value: string) {
+  return value.normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim()
+}
+
 function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes }: Props) {
+  const [guide, setGuide] = useState<EpisodeGuide | null>(null)
+  const [guideStatus, setGuideStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
   const genres = anime.genres ?? anime.categories ?? []
   const facts = [
     { label: 'Release year', value: anime.release_year ? String(anime.release_year) : 'Not listed', icon: CalendarDays },
@@ -34,6 +84,62 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
     { label: 'Episodes', value: anime.episodes == null ? 'Not listed' : String(anime.episodes), icon: Tv },
     { label: 'Status', value: anime.status?.replaceAll('_', ' ') ?? 'Not listed', icon: Play },
   ]
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setGuideStatus('loading')
+    fetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Verified episode catalogue unavailable')
+        return response.json()
+      })
+      .then(data => {
+        if (controller.signal.aborted) return
+        const requestedTitles = new Set([anime.title, ...(anime.alternative_titles ?? [])].map(normalizeTitle).filter(Boolean))
+        const matches = (Array.isArray(data.anime) ? data.anime : []).filter((item: CanonicalAnime) =>
+          [item.title, ...(item.alternative_titles ?? [])].some(title => requestedTitles.has(normalizeTitle(title))) ||
+          item.external_ids?.anilist === anime.source_id
+        )
+        // Fail closed: ambiguous title matches must never mix two different series.
+        if (matches.length !== 1) {
+          setGuide(null)
+          setGuideStatus('empty')
+          return
+        }
+        const canonicalId = matches[0].id
+        const seasons = (Array.isArray(data.seasons) ? data.seasons : [])
+          .filter((season: CanonicalSeason) => season.anime_id === canonicalId)
+          .sort((a: CanonicalSeason, b: CanonicalSeason) => a.order_index - b.order_index)
+        const episodes = (Array.isArray(data.episodes) ? data.episodes : [])
+          .filter((episode: CanonicalEpisode) => episode.anime_id === canonicalId)
+          .sort((a: CanonicalEpisode, b: CanonicalEpisode) => {
+            const seasonA = seasons.findIndex((season: CanonicalSeason) => season.id === a.season_id)
+            const seasonB = seasons.findIndex((season: CanonicalSeason) => season.id === b.season_id)
+            return seasonA - seasonB || a.episode_number - b.episode_number
+          })
+        const offers = (Array.isArray(data.provider_offers) ? data.provider_offers : [])
+          .filter((offer: ProviderOffer) => episodes.some((episode: CanonicalEpisode) => episode.id === offer.episode_id))
+        setGuide({ seasons, episodes, offers, matchedTitle: matches[0].title })
+        setGuideStatus(episodes.length ? 'ready' : 'empty')
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) setGuideStatus('error')
+      })
+    return () => controller.abort()
+  }, [anime.id, anime.title, anime.source_id, anime.alternative_titles])
+
+  const offerByEpisode = useMemo(() => {
+    const map = new Map<string, ProviderOffer>()
+    for (const offer of guide?.offers ?? []) {
+      if (offer.episode_id && offer.embed_url) map.set(offer.episode_id, offer)
+    }
+    return map
+  }, [guide])
+
+  function playEpisode(episodeId: string) {
+    window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId } }))
+    onFindEpisodes()
+  }
 
   return (
     <div className="anime-detail-page" role="dialog" aria-modal="true" aria-label={anime.title + ' anime details'}>
@@ -50,7 +156,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
           <h1>{anime.title}</h1>
           {anime.alternative_titles?.length ? <p className="detail-alternative-titles">{anime.alternative_titles.join(' · ')}</p> : null}
           <div className="detail-hero-actions">
-            <button className="primary-button" onClick={onFindEpisodes}><Play size={15} fill="currentColor" /> Find episodes</button>
+            <button className="primary-button" onClick={onFindEpisodes}><Play size={15} fill="currentColor" /> Browse episodes</button>
             <button className="secondary-button" onClick={onToggleSaved}><Bookmark size={15} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'In My List' : 'Add to My List'}</button>
           </div>
         </div>
@@ -70,18 +176,60 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
         </section>
 
         <section className="detail-episodes">
-          <div className="detail-section-heading"><span>EPISODE GUIDE</span><h2>Seasons & episodes</h2></div>
-          <div className="episode-guide-card">
-            <div className="episode-guide-icon"><Clapperboard size={22} /></div>
-            <div className="episode-guide-copy">
-              <strong>{anime.episodes == null ? 'Episode count unavailable' : anime.episodes + ' episodes listed'}</strong>
-              <p>Season-by-season episode titles are shown only when verified episode records are available. The metadata provider does not supply a complete season guide for this title.</p>
+          <div className="detail-section-heading"><span>VERIFIED EPISODE GUIDE · INDIA</span><h2>Seasons & episodes</h2></div>
+          {guideStatus === 'loading' && <div className="episode-guide-card"><div className="episode-guide-copy"><strong>Loading verified episode records…</strong><p>Checking the approved catalogue for this exact anime.</p></div></div>}
+          {guideStatus === 'error' && <div className="episode-guide-card"><div className="episode-guide-copy"><strong>Episode guide temporarily unavailable</strong><p>The approved watch catalogue could not be reached. Please try again later.</p></div></div>}
+          {guideStatus === 'empty' && <div className="episode-guide-card"><div className="episode-guide-icon"><Clapperboard size={22} /></div><div className="episode-guide-copy"><strong>No verified episode records matched this title yet</strong><p>We will not guess season or episode titles from the metadata episode count. This anime remains discoverable, but no matching approved episode guide is available.</p></div></div>}
+          {guideStatus === 'ready' && guide && (
+            <div className="verified-episode-guide">
+              <div className="verified-guide-summary"><strong>{guide.episodes.length} approved episode records</strong><span>Matched canonical series: {guide.matchedTitle}</span></div>
+              {guide.seasons.length ? guide.seasons.map(season => {
+                const seasonEpisodes = guide.episodes.filter(episode => episode.season_id === season.id)
+                if (!seasonEpisodes.length) return null
+                return (
+                  <section className="verified-season" key={season.id}>
+                    <div className="verified-season-heading"><h3>{season.title}</h3><span>{seasonEpisodes.length} episodes</span></div>
+                    <div className="verified-episode-list">
+                      {seasonEpisodes.map(episode => {
+                        const offer = offerByEpisode.get(episode.id)
+                        return (
+                          <article className="verified-episode-row" key={episode.id}>
+                            <div className="verified-episode-number">{String(episode.episode_number).padStart(2, '0')}</div>
+                            <div className="verified-episode-copy">
+                              <strong>{episode.title}</strong>
+                              <span>{episode.episode_type === 'special' ? 'Special' : 'Episode'} {episode.episode_number}{episode.air_date ? ` · ${episode.air_date}` : ''}{episode.duration_seconds ? ` · ${Math.round(episode.duration_seconds / 60)} min` : ''}</span>
+                              {episode.synopsis && <p>{episode.synopsis}</p>}
+                            </div>
+                            {offer?.embed_url
+                              ? <button className="verified-play-button" onClick={() => playEpisode(episode.id)}><Play size={13} fill="currentColor" /> Play</button>
+                              : <span className="verified-unavailable">Not playable in India</span>}
+                          </article>
+                        )
+                      })}
+                    </div>
+                  </section>
+                )
+              }) : (
+                <section className="verified-season">
+                  <div className="verified-season-heading"><h3>Episodes</h3><span>{guide.episodes.length} episodes</span></div>
+                  <div className="verified-episode-list">
+                    {guide.episodes.map(episode => {
+                      const offer = offerByEpisode.get(episode.id)
+                      return <article className="verified-episode-row" key={episode.id}>
+                        <div className="verified-episode-number">{String(episode.episode_number).padStart(2, '0')}</div>
+                        <div className="verified-episode-copy"><strong>{episode.title}</strong><span>Episode {episode.episode_number}</span>{episode.synopsis && <p>{episode.synopsis}</p>}</div>
+                        {offer?.embed_url ? <button className="verified-play-button" onClick={() => playEpisode(episode.id)}><Play size={13} fill="currentColor" /> Play</button> : <span className="verified-unavailable">Not playable in India</span>}
+                      </article>
+                    })}
+                  </div>
+                </section>
+              )}
             </div>
-          </div>
+          )}
           <div className="episode-availability-note">
-            <strong>Watch availability</strong>
-            <p>Only episodes with verified title identity, regional availability, distribution rights and embedding permission can appear in the player. A catalogue listing does not mean a stream is available.</p>
-            <button className="secondary-button" onClick={onFindEpisodes}>Open verified watch library <ExternalLink size={13} /></button>
+            <strong>Playback and safety checks</strong>
+            <p>Play buttons appear only for episodes with approved rights, India availability, audience suitability and embedding permission. Episode descriptions and artwork are shown only when supplied by reviewed records.</p>
+            <button className="secondary-button" onClick={onFindEpisodes}>Open full watch library <ExternalLink size={13} /></button>
           </div>
         </section>
 
