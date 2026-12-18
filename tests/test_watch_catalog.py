@@ -1,0 +1,81 @@
+import json
+
+from app import watch_catalog
+
+
+def approved_episode(**overrides):
+    record = {
+        "id": "episode-1",
+        "anime_title": "Example Anime",
+        "episode_number": 1,
+        "episode_title": "The Beginning",
+        "provider": "youtube",
+        "youtube_video_id": "abcdefghijk",
+        "channel_name": "Official Channel",
+        "approved": True,
+        "rights_reviewed": True,
+        "official_channel": True,
+    }
+    record.update(overrides)
+    return record
+
+
+def test_loads_only_reviewed_official_youtube_episodes(tmp_path, monkeypatch):
+    source = tmp_path / "episodes.json"
+    source.write_text(json.dumps([
+        approved_episode(),
+        approved_episode(id="pending", approved=False, youtube_video_id="bcdefghijkl"),
+        approved_episode(id="unreviewed", rights_reviewed=False, youtube_video_id="cdefghijkl"),
+        approved_episode(id="unofficial", official_channel=False, youtube_video_id="defghijklmn"),
+        approved_episode(id="other-provider", provider="other", youtube_video_id="efghijklmno"),
+    ]), encoding="utf-8")
+    monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
+
+    episodes = watch_catalog.load_approved_episodes()
+
+    assert len(episodes) == 1
+    assert episodes[0]["id"] == "episode-1"
+    assert episodes[0]["embed_url"] == "https://www.youtube-nocookie.com/embed/abcdefghijk"
+    assert episodes[0]["source_url"] == "https://www.youtube.com/watch?v=abcdefghijk"
+
+
+def test_rejects_malformed_records(tmp_path, monkeypatch):
+    source = tmp_path / "episodes.json"
+    source.write_text(json.dumps([
+        None,
+        approved_episode(episode_number=True, youtube_video_id="fghijklmnop"),
+        approved_episode(episode_number=0, youtube_video_id="ghijklmnopq"),
+        approved_episode(youtube_video_id="not-a-valid-id"),
+        approved_episode(anime_title=" ", youtube_video_id="hijklmnopqr"),
+        approved_episode(channel_name="", youtube_video_id="ijklmnopqrs"),
+    ]), encoding="utf-8")
+    monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
+
+    assert watch_catalog.load_approved_episodes() == []
+
+
+def test_deduplicates_episode_ids_and_video_ids(tmp_path, monkeypatch):
+    source = tmp_path / "episodes.json"
+    source.write_text(json.dumps([
+        approved_episode(),
+        approved_episode(id="different-id-same-video"),
+        approved_episode(id="episode-1", youtube_video_id="jklmnopqrst"),
+    ]), encoding="utf-8")
+    monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
+
+    episodes = watch_catalog.load_approved_episodes()
+
+    assert len(episodes) == 1
+    assert episodes[0]["id"] == "episode-1"
+
+
+def test_missing_or_invalid_catalogue_returns_empty(tmp_path, monkeypatch):
+    source = tmp_path / "missing.json"
+    monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
+    assert watch_catalog.load_approved_episodes() == []
+
+    source.write_text("{invalid", encoding="utf-8")
+    assert watch_catalog.load_approved_episodes() == []
+
+    source.write_text(json.dumps({"not": "a list"}), encoding="utf-8")
+    assert watch_catalog.load_approved_episodes() == []
