@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Search, X } from 'lucide-react'
 
 interface WatchEpisode {
   id: string
@@ -45,6 +46,8 @@ export default function WatchSection() {
   const [candidates, setCandidates] = useState<DiscoveredCandidate[]>([])
   const [subtitleLanguage, setSubtitleLanguage] = useState('off')
   const [selectedCategory, setSelectedCategory] = useState('All')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sortOrder, setSortOrder] = useState<'newest' | 'title' | 'channel'>('newest')
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
   useEffect(() => {
@@ -83,7 +86,38 @@ export default function WatchSection() {
   }, [])
 
   const availableCategories = Array.from(new Set(candidates.flatMap(candidate => candidate.categories ?? []))).sort()
-  const visibleCandidates = candidates.filter(candidate => selectedCategory === 'All' || (candidate.categories ?? []).includes(selectedCategory) || (selectedCategory === 'Unclassified' && !candidate.categories?.length))
+  const visibleCandidates = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
+    return candidates
+      .filter(candidate => selectedCategory === 'All' || (selectedCategory === 'Unclassified' ? !candidate.categories?.length : (candidate.categories ?? []).includes(selectedCategory)))
+      .filter(candidate => !normalizedQuery || [candidate.title, candidate.channel_name ?? '', ...(candidate.categories ?? [])].join(' ').toLocaleLowerCase().includes(normalizedQuery))
+      .sort((a, b) => {
+        if (sortOrder === 'title') return a.title.localeCompare(b.title)
+        if (sortOrder === 'channel') return (a.channel_name ?? '').localeCompare(b.channel_name ?? '') || a.title.localeCompare(b.title)
+        return (b.published_at ?? '').localeCompare(a.published_at ?? '')
+      })
+  }, [candidates, selectedCategory, searchQuery, sortOrder])
+
+  const groupedEpisodes = useMemo(() => {
+    const groups = new Map<string, WatchEpisode[]>()
+    for (const episode of episodes) {
+      const current = groups.get(episode.anime_title) ?? []
+      current.push(episode)
+      groups.set(episode.anime_title, current)
+    }
+    return Array.from(groups.entries()).map(([title, items]) => ({
+      title,
+      episodes: items.sort((a, b) => a.episode_number - b.episode_number),
+    }))
+  }, [episodes])
+
+  const visibleEpisodes = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
+    if (!normalizedQuery) return episodes
+    return episodes.filter(episode =>
+      [episode.anime_title, episode.episode_title, episode.channel_name].join(' ').toLocaleLowerCase().includes(normalizedQuery)
+    )
+  }, [episodes, searchQuery])
 
   const embedUrl = selected
     ? `${selected.embed_url}${selected.embed_url.includes('?') ? '&' : '?'}cc_load_policy=${subtitleLanguage === 'off' ? '0' : '1'}${subtitleLanguage === 'off' ? '' : `&cc_lang_pref=${encodeURIComponent(subtitleLanguage)}`}`
@@ -158,19 +192,29 @@ export default function WatchSection() {
             </div>
           </div>
           <div className="episode-panel">
-            <h3>Episodes</h3>
-            {episodes.map(episode => (
-              <button
-                key={episode.id}
-                className={selected.id === episode.id ? 'episode-item selected' : 'episode-item'}
-                onClick={() => { setSelected(episode); setSubtitleLanguage('off') }}
-              >
-                {episode.poster_url && <img className="episode-thumb" src={episode.poster_url} alt="" />}
-                <span>EP {episode.episode_number}</span>
-                <span>{episode.anime_title}<small>{episode.episode_title}</small></span>
-                <span>▶</span>
-              </button>
-            ))}
+            <h3>Series library · {groupedEpisodes.length}</h3>
+            {groupedEpisodes.map(group => {
+              const matching = group.episodes.filter(episode => visibleEpisodes.some(visible => visible.id === episode.id))
+              if (!matching.length) return null
+              return (
+                <div className="episode-series" key={group.title}>
+                  <h4>{group.title}<small>{matching.length} episode{matching.length === 1 ? '' : 's'}</small></h4>
+                  {matching.map(episode => (
+                    <button
+                      key={episode.id}
+                      className={selected.id === episode.id ? 'episode-item selected' : 'episode-item'}
+                      onClick={() => { setSelected(episode); setSubtitleLanguage('off') }}
+                    >
+                      {episode.poster_url && <img className="episode-thumb" src={episode.poster_url} alt="" />}
+                      <span>EP {episode.episode_number}</span>
+                      <span>{episode.episode_title}</span>
+                      <span>▶</span>
+                    </button>
+                  ))}
+                </div>
+              )
+            })}
+            {visibleEpisodes.length === 0 && <p className="muted-note">No approved episodes match your search.</p>}
           </div>
         </div>
       )}
@@ -187,6 +231,27 @@ export default function WatchSection() {
           <div className="empty-state">No channel feed has been scanned yet. Run the discovery command to populate this list.</div>
         ) : (
           <>
+            <div className="watch-library-toolbar">
+              <label className="watch-search">
+                <Search size={17} aria-hidden="true" />
+                <input
+                  value={searchQuery}
+                  onChange={event => setSearchQuery(event.target.value)}
+                  placeholder="Search anime, episodes, genres or channels..."
+                  aria-label="Search anime, episodes, genres or channels"
+                />
+                {searchQuery && <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search"><X size={15} /></button>}
+              </label>
+              <label className="watch-sort">
+                <span>Sort by</span>
+                <select value={sortOrder} onChange={event => setSortOrder(event.target.value as 'newest' | 'title' | 'channel')}>
+                  <option value="newest">Recently added</option>
+                  <option value="title">Anime title</option>
+                  <option value="channel">Channel</option>
+                </select>
+              </label>
+            </div>
+            <p className="watch-result-count">Showing {visibleCandidates.length} of {candidates.length} discovered uploads</p>
             <div className="genre-list discovery-category-filter" aria-label="Filter discovered uploads by suggested category">
               <button className={selectedCategory === 'All' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setSelectedCategory('All')}>All ({candidates.length})</button>
               {availableCategories.map(category => (
@@ -218,7 +283,7 @@ export default function WatchSection() {
                 <small>{candidate.channel_name || 'Official channel'} · {candidate.technical_review?.technical_pass ? 'Technical checks passed · manual review required' : candidate.technical_review?.checked_at ? 'Not cleared for embedding' : 'Technical checks pending'}</small>
               </a>
             ))}
-            {visibleCandidates.length === 0 && <div className="empty-state">No discovered uploads match this category yet.</div>}
+            {visibleCandidates.length === 0 && <div className="empty-state">No uploads match your search and category filters. Try another title or clear the search.</div>}
             </div>
           </>
         )}

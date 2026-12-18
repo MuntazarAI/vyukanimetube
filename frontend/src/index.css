@@ -432,3 +432,24 @@ footer {
 
 .metadata-genre-chip { margin: 3px 5px 3px 0; cursor: pointer; font: inherit; }
 .metadata-genre-chip:hover { border-color: #67e8f9; color: #67e8f9; }
+
+
+/* Anime search and Crunchyroll-style series library controls */
+.watch-library-toolbar { display:flex; align-items:center; gap:12px; margin:16px 0 8px; }
+.watch-search { display:flex; align-items:center; gap:11px; flex:1; min-width:0; padding:12px 14px; border:1px solid #ffffff20; border-radius:11px; background:#ffffff08; color:#67e8f9; }
+.watch-search input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:#f4f4fa; font-size:12px; }
+.watch-search input::placeholder { color:#777689; }
+.watch-search button { display:grid; place-items:center; border:0; background:transparent; color:#9695a8; padding:3px; }
+.watch-sort { display:flex; align-items:center; gap:8px; color:#9695a8; font-size:10px; white-space:nowrap; }
+.watch-sort select { max-width:150px; border:1px solid #ffffff20; border-radius:9px; padding:10px; background:#151522; color:#f4f4fa; font-size:11px; }
+.watch-result-count { color:#777689; font-size:10px; margin:7px 0 13px; }
+.episode-series { margin-top:12px; }
+.episode-series h4 { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:13px 0 7px; color:#e8e7f2; font-size:11px; }
+.episode-series h4 small { color:#777689; font-size:9px; font-weight:400; }
+.episode-series .episode-item { font-size:10px; }
+.discovery-category-filter { max-height:125px; overflow:auto; padding:2px 1px 8px; }
+@media(max-width:600px) {
+  .watch-library-toolbar { align-items:stretch; flex-direction:column; }
+  .watch-sort { justify-content:space-between; }
+  .watch-sort select { flex:1; max-width:none; }
+}
