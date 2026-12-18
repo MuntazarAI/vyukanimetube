@@ -269,7 +269,7 @@ export default function WatchSection() {
     const keyword = animeLower.includes('iruma') ? 'iruma' : animeLower.includes('hunter') ? 'hunter' : animeLower.includes('mushoku') ? 'mushoku' : null
     if (!keyword) return undefined
     return candidates.find(candidate => {
-      if (candidate.video_id === selectedVideoId || !/english sub/i.test(candidate.title)) return false
+      if (candidate.video_id === selectedVideoId || !/english sub|en sub/i.test(candidate.title)) return false
       if (!candidate.title.toLowerCase().includes(keyword)) return false
       const match = candidate.title.match(/episode[-\s]?0*(\d+)/i)
       return match !== null && Number(match[1]) === selected.episode_number

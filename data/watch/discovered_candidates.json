@@ -66964,17 +66964,17 @@
       "channel_url": "https://www.youtube.com/@MuseIndiaChannel",
       "source_id": "muse-india",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -67014,17 +67014,17 @@
       "channel_url": "https://www.youtube.com/@MuseIndiaChannel",
       "source_id": "muse-india",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -288364,17 +288364,17 @@
       "channel_url": "https://www.youtube.com/@MuseIndiaChannel",
       "source_id": "muse-india",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385614,17 +385614,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385639,17 +385639,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385664,17 +385664,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385689,17 +385689,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385714,17 +385714,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385739,17 +385739,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385764,17 +385764,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385789,17 +385789,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385814,17 +385814,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385839,17 +385839,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385864,17 +385864,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385889,17 +385889,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385914,17 +385914,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385939,17 +385939,17 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     },
     {
@@ -385964,19 +385964,19 @@
       "channel_url": "https://www.youtube.com/@MuseAsia",
       "source_id": "muse-asia",
       "technical_review": {
-        "checked_at": "2026-12-18T17:31:20.812917+00:00",
+        "checked_at": "2026-12-18T17:35:26.355808+00:00",
         "checks": {
           "official_channel_match": true,
           "public": true,
-          "embeddable": true,
+          "embeddable": false,
           "available_in_india": true,
           "not_age_restricted": true
         },
-        "technical_pass": true,
+        "technical_pass": false,
         "manual_review_required": true,
-        "note": "Technical checks only. Confirm distribution rights, exact episode identity, and audience suitability manually; this result never grants playback approval."
+        "note": "Browser-verified 2026-12-18: embed unavailable (owner embedding disabled) despite API embeddable flag; Japanese audio + English subtitles version is link-only (watch on official YouTube)."
       }
     }
   ],
-  "technical_review_updated_at": "2026-12-18T17:32:32.711329+00:00"
+  "technical_review_updated_at": "2026-12-18T17:35:26.355808+00:00"
 }
