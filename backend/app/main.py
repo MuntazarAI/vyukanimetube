@@ -1,10 +1,11 @@
 from pathlib import Path
 import json
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.catalog import load_rankings, load_related, load_taxonomy
+from app import canonical_catalog
 from app.metadata_catalog import load_approved_metadata_catalog
 from app.watch_catalog import load_approved_episodes
 from app.watch_discovery import load_discovered_candidates
@@ -117,3 +118,21 @@ def get_recommendation_taxonomy():
         **taxonomy,
         "source": "pipeline_export" if taxonomy.get("tags") else "not_built",
     }
+
+
+@app.get("/api/v1/canonical/anime")
+def get_canonical_anime():
+    anime = canonical_catalog.list_anime()
+    return {
+        "count": len(anime),
+        "anime": anime,
+        "source": "canonical_catalog" if anime else "empty_canonical_catalog",
+    }
+
+
+@app.get("/api/v1/canonical/anime/{anime_id}")
+def get_canonical_anime_detail(anime_id: str, region: str = "IN"):
+    detail = canonical_catalog.get_anime_detail(anime_id, region)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Anime not found")
+    return detail
