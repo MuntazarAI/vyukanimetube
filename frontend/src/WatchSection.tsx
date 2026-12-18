@@ -30,8 +30,8 @@ export default function WatchSection() {
         setSelected(approved[0] ?? null)
         setStatus(approved.length ? 'ready' : 'empty')
       })
-      .catch(error => {
-        if (error.name !== 'AbortError') setStatus('error')
+      .catch((error: unknown) => {
+        if (!(error instanceof Error) || error.name !== 'AbortError') setStatus('error')
       })
     return () => controller.abort()
   }, [])
