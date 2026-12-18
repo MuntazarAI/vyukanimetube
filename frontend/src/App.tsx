@@ -580,6 +580,7 @@ function App() {
             saved={saved.includes(detailAnime.id)}
             onToggleSaved={() => toggleSaved(detailAnime.id)}
             onClose={() => setDetailAnime(null)}
+            onOpenRelated={relatedAnime => setDetailAnime(relatedAnime)}
             onFindEpisodes={() => {
               setDetailAnime(null)
               window.setTimeout(() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }), 80)
