@@ -7,6 +7,7 @@ The project tracks public upload feeds from these India-focused official distrib
 - Muse India: https://www.youtube.com/@MuseIndiaChannel
 - Muse India - Best Anime Collection: https://www.youtube.com/@MuseINCollection
 - Ani-One India: https://www.youtube.com/@AniOneIN
+- Ani-Mi Asia: https://www.youtube.com/@AnimiforAsia (selected titles only; check each video's territory announcement)
 
 Channel identity is only a discovery starting point. A channel's verified status does not automatically approve every video for embedding or guarantee that every upload is an anime episode.
 
