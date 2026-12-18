@@ -95,7 +95,8 @@ The backend exposes these read endpoints:
 | --- | --- |
 | `GET /api/health` | API health |
 | `GET /api/v1/catalog` | Seed catalogue (demo fallback) |
-| `GET /api/v1/metadata/catalog` | Explicitly approved metadata |\n| `GET /api/v1/discovery/anime?search=&genre=&page=1&per_page=24` | Live, read-only AniList metadata discovery (not playback approval) |
+| `GET /api/v1/metadata/catalog` | Explicitly approved metadata |
+| `GET /api/v1/discovery/anime?search=&genre=&page=1&per_page=24` | Live, read-only AniList metadata discovery (not playback approval) |
 | `GET /api/v1/canonical/anime` | Canonical anime identities |
 | `GET /api/v1/canonical/anime/{anime_id}` | Anime, seasons, episodes, and region-filtered offers |
 | `GET /api/v1/canonical/watch?region=IN` | Region-filtered canonical playback catalogue |
@@ -141,11 +142,10 @@ See [docs/PLATFORM_ARCHITECTURE.md](docs/PLATFORM_ARCHITECTURE.md) for domain bo
 
 ## Roadmap
 
-1. Improve catalog metadata quality and anime identity matching.
-2. Make the human rights / region / age-suitability review workflow clearer and auditable.
-3. Expand legitimate provider integrations without bypassing provider restrictions.
-4. Improve accessibility, responsive behavior, and frontend/API deployment configuration.
-5. Add persistent storage and accounts only after a separate privacy and security design.
+1. Complete the auditable human rights / region / age-suitability review workflow.
+2. Add legitimate provider integrations without bypassing provider restrictions.
+3. Improve accessibility, responsive behavior, and frontend/API deployment configuration.
+4. Add persistent storage and accounts only after a separate privacy and security design.
 
 ## License
 
