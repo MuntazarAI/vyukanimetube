@@ -612,3 +612,18 @@ body { background:#000; }
 .catalog-toolbar select { min-width:170px; padding:10px 12px; color:#f4f4fa; background:#17181d; border:1px solid #ffffff24; border-radius:3px; font:inherit; }
 .catalog-toolbar select:focus-visible { outline:2px solid #f47521; outline-offset:2px; }
 @media(max-width:600px) { .catalog-toolbar { justify-content:space-between; } .catalog-toolbar select { flex:1; } }
+
+.detail-franchise { margin-top:44px; }
+.franchise-note { padding:15px 16px; color:#aaa8ba; background:#17181d; border:1px solid #ffffff18; font-size:11px; }
+.franchise-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.franchise-card { display:flex; align-items:center; gap:12px; min-width:0; padding:10px; text-align:left; color:#f4f4fa; background:#17181d; border:1px solid #ffffff18; transition:border-color .15s,background .15s; }
+.franchise-card:hover,.franchise-card:focus-visible { border-color:#f47521; background:#202126; outline:none; }
+.franchise-card>img,.franchise-card-placeholder { width:58px; height:78px; flex-shrink:0; object-fit:cover; background:#23252b; }
+.franchise-card-placeholder { display:grid; place-items:center; color:#f47521; }
+.franchise-card-copy { display:grid; gap:5px; min-width:0; }
+.franchise-card-copy small { color:#f47521; font-size:8px; font-weight:800; letter-spacing:1px; }
+.franchise-card-copy strong { font-size:12px; line-height:1.4; }
+.franchise-card-copy em { color:#92909c; font-size:9px; font-style:normal; }
+.franchise-card-arrow { margin-left:auto; color:#f47521; font-size:24px; }
+.franchise-disclaimer { color:#777581; font-size:9px; line-height:1.6; margin-top:12px; }
+@media(max-width:650px) { .franchise-grid { grid-template-columns:1fr; } .franchise-card>img,.franchise-card-placeholder { width:50px; height:68px; } }
