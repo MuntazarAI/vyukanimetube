@@ -104,3 +104,54 @@ def test_empty_approval_file_produces_empty_catalog():
     assert catalog.episodes == []
     assert catalog.provider_offers == []
     assert rejected == []
+
+
+
+def test_creates_ordered_seasons_and_preserves_reviewed_episode_metadata():
+    first = approved_record(
+        season_title="Season 1", season_number=1, season_order=1,
+        episode_synopsis="A reviewed episode summary.",
+        duration_seconds=1440, air_date="2024-01-05",
+        thumbnail_url="https://images.example.org/episode-1.jpg",
+    )
+    second = approved_record(
+        youtube_video_id="lmnopqrstuv", episode_number=2,
+        episode_title="The Next Step", season_title="Season 1",
+        season_number=1, season_order=1,
+    )
+    specials = approved_record(
+        youtube_video_id="mnopqrstuvw", episode_number=1,
+        episode_title="Bonus", season_title="Specials",
+        episode_type="special", season_order=2,
+    )
+
+    catalog, rejected = build_catalog_from_approved_episodes([first, second, specials])
+
+    assert rejected == []
+    assert [season.title for season in sorted(catalog.seasons, key=lambda item: item.order_index)] == ["Season 1", "Specials"]
+    assert catalog.episodes[0].season_id == catalog.episodes[1].season_id
+    assert catalog.episodes[0].synopsis == "A reviewed episode summary."
+    assert catalog.episodes[0].duration_seconds == 1440
+    assert str(catalog.episodes[0].thumbnail_url) == "https://images.example.org/episode-1.jpg"
+    assert catalog.episodes[0].air_date.isoformat() == "2024-01-05"
+    assert catalog.episodes[2].episode_type == "special"
+
+
+def test_missing_season_metadata_uses_an_unlabelled_collection_not_a_guessed_season():
+    catalog, rejected = build_catalog_from_approved_episodes([approved_record()])
+
+    assert rejected == []
+    assert len(catalog.seasons) == 1
+    assert catalog.seasons[0].title == "Episodes"
+    assert catalog.seasons[0].season_number is None
+    assert catalog.seasons[0].kind == "collection"
+    assert catalog.episodes[0].season_id == catalog.seasons[0].id
+
+
+def test_rejects_non_https_episode_thumbnail():
+    catalog, rejected = build_catalog_from_approved_episodes([
+        approved_record(thumbnail_url="http://images.example.org/episode.jpg"),
+    ])
+
+    assert rejected == []
+    assert catalog.episodes[0].thumbnail_url is None

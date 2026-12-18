@@ -72,6 +72,7 @@ function languageName(code: string) {
 
 export default function WatchSection() {
   const [episodes, setEpisodes] = useState<WatchEpisode[]>([])
+  const [pendingEpisodeId, setPendingEpisodeId] = useState('')
   const [lastEpisode, setLastEpisode] = useState(() => { try { return localStorage.getItem('vyuk-last-episode') ?? '' } catch { return '' } })
   const [progress, setProgress] = useState<Record<string, EpisodeProgress>>(readProgress)
   const [selected, setSelected] = useState<WatchEpisode | null>(null)
@@ -85,6 +86,24 @@ export default function WatchSection() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'title' | 'channel'>('newest')
   const [technicalFilter, setTechnicalFilter] = useState<'all' | 'passed' | 'pending' | 'failed'>('all')
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
+
+  useEffect(() => {
+    const handleRequestedEpisode = (event: Event) => {
+      const episodeId = (event as CustomEvent<{ episodeId?: string }>).detail?.episodeId
+      if (episodeId) setPendingEpisodeId(episodeId)
+    }
+    window.addEventListener('vyuk-play-episode', handleRequestedEpisode)
+    return () => window.removeEventListener('vyuk-play-episode', handleRequestedEpisode)
+  }, [])
+
+  useEffect(() => {
+    if (!pendingEpisodeId) return
+    const episode = episodes.find(item => item.id === pendingEpisodeId)
+    if (!episode) return
+    chooseEpisode(episode)
+    setPendingEpisodeId('')
+    window.setTimeout(() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }), 80)
+  }, [episodes, pendingEpisodeId])
 
   useEffect(() => {
     const refreshProgress = () => setProgress(readProgress())
@@ -105,8 +124,8 @@ export default function WatchSection() {
         const animeById = new Map<string, string>(
           (Array.isArray(data.anime) ? data.anime : []).map((item: { id: string; title: string }) => [item.id, item.title])
         )
-        const episodesById = new Map<string, { id: string; anime_id: string; season_id?: string; title: string; episode_number: number }>(
-          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; season_id?: string; title: string; episode_number: number }) => [item.id, item])
+        const episodesById = new Map<string, { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null }>(
+          (Array.isArray(data.episodes) ? data.episodes : []).map((item: { id: string; anime_id: string; season_id?: string; title: string; episode_number: number; thumbnail_url?: string | null }) => [item.id, item])
         )
         const seasons = new Map<string, { id: string; title: string; order_index: number }>((Array.isArray(data.seasons) ? data.seasons : []).map((season: { id: string; title: string; order_index: number }) => [season.id, season]))
         const offers = Array.isArray(data.provider_offers) ? data.provider_offers : []
@@ -125,6 +144,7 @@ export default function WatchSection() {
               anime_title: animeById.get(episode.anime_id) ?? 'Unknown anime',
               episode_number: episode.episode_number,
               episode_title: episode.title,
+              poster_url: episode.thumbnail_url ?? undefined,
               provider: offer.provider,
               channel_name: offer.provider,
               source_url: offer.official_url,

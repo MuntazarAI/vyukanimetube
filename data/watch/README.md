@@ -43,6 +43,12 @@ Example manual review record (replace every example value only after checking th
     "anime_title": "Verified anime title",
     "episode_number": 1,
     "episode_title": "Verified episode title",
+    "season_title": "Season 1",
+    "season_number": 1,
+    "episode_synopsis": "A synopsis verified by the reviewer.",
+    "duration_seconds": 1440,
+    "air_date": "2024-01-05",
+    "thumbnail_url": "https://images.example/verified-episode-thumbnail.jpg",
     "rights_reviewed": true,
     "embedding_reviewed": true,
     "audience_suitable": true,
@@ -53,7 +59,7 @@ Example manual review record (replace every example value only after checking th
 ]
 ```
 
-The example is a schema illustration, not an approval. Never mark a review true based only on the channel name, YouTube API result, or a search snippet. If any evidence is missing or unclear, leave the video out of `manual_reviews.json`.
+Season title/number, synopsis, runtime, air date, and thumbnail are optional. Supply them only when verified for that exact episode; the compiler rejects malformed dates, invalid values, and non-HTTPS thumbnails. The example is a schema illustration, not an approval. Never mark a review true based only on the channel name, YouTube API result, or a search snippet. If any evidence is missing or unclear, leave the video out of `manual_reviews.json`.
 
 The review compiler preserves existing approved records, rejects duplicate video IDs, and reports rejected entries. It does not fetch, copy, download, or bypass videos.
 

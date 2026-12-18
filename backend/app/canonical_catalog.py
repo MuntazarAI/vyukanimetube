@@ -96,6 +96,7 @@ def get_approved_watch_catalog(region_code: str = "IN") -> dict[str, Any]:
     ]
     return {
         "anime": [item.model_dump(mode="json") for item in catalog.anime],
+        "seasons": [item.model_dump(mode="json") for item in sorted(catalog.seasons, key=lambda item: (item.anime_id, item.order_index, item.title.casefold()))],
         "episodes": [item.model_dump(mode="json") for item in catalog.episodes],
         "provider_offers": offers,
         "playable_episode_ids": sorted({

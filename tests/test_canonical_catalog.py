@@ -165,6 +165,8 @@ def test_canonical_watch_endpoint_exposes_only_reviewed_playable_offers(tmp_path
     assert india["source"] == "approved_watch_records"
     assert len(india["anime"]) == 1
     assert len(india["episodes"]) == 1
+    assert len(india["seasons"]) == 1
+    assert india["seasons"][0]["title"] == "Episodes"
     assert len(india["provider_offers"]) == 1
     assert india["playable_episode_ids"] == ["episode-youtube-abcdefghijk"]
     assert usa["provider_offers"] == []

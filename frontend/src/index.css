@@ -585,3 +585,25 @@ body { background:#000; }
 .detail-source-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:18px;border-top:1px solid #ffffff18;color:#888693;font-size:10px}
 .detail-source-row a{display:inline-flex;align-items:center;gap:6px;color:#f47521;text-decoration:none}
 @media(max-width:650px){.detail-hero{min-height:440px;padding:45px 6% 130px;align-items:flex-start}.detail-hero-content{padding-right:0}.detail-hero-content h1{font-size:38px}.detail-hero-poster{width:105px;right:6%;bottom:-28px}.detail-page-body{padding:48px 5%}.detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-fact{padding:11px}.detail-section-heading h2{font-size:20px}}
+
+/* Real season and episode guide sourced from the approved regional catalogue */
+.verified-episode-guide { margin-top:14px; }
+.verified-guide-summary { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 14px; background:#17181d; border:1px solid #ffffff18; color:#f47521; font-size:11px; }
+.verified-guide-summary span { color:#92909c; font-size:10px; }
+.verified-season { margin-top:16px; border:1px solid #ffffff1b; background:#111216; }
+.verified-season-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 15px; background:#23252b; border-bottom:1px solid #ffffff18; }
+.verified-season-heading h3 { margin:0; font-size:13px; }
+.verified-season-heading span { color:#aaa8ba; font-size:10px; }
+.verified-episode-row { display:flex; align-items:center; gap:13px; padding:13px 14px; border-bottom:1px solid #ffffff10; }
+.verified-episode-row:last-child { border-bottom:0; }
+.verified-episode-number { width:32px; height:32px; display:grid; place-items:center; flex-shrink:0; background:#f4752118; color:#f47521; font-size:11px; font-weight:800; }
+.verified-episode-copy { flex:1; min-width:0; display:grid; gap:4px; }
+.verified-episode-copy strong { color:#f4f4fa; font-size:12px; }
+.verified-episode-copy span { color:#92909c; font-size:9px; }
+.verified-episode-copy p { margin:3px 0 0; color:#aaa8ba; font-size:10px; line-height:1.6; }
+.verified-play-button { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border:0; background:#f47521; color:#000; font-size:10px; font-weight:800; cursor:pointer; }
+.verified-unavailable { color:#777689; font-size:9px; text-align:right; max-width:105px; }
+@media(max-width:600px) { .verified-episode-row { gap:8px; padding:11px 9px; } .verified-episode-copy strong { font-size:11px; } .verified-play-button { padding:8px; } .verified-unavailable { max-width:80px; font-size:8px; } }
+
+.verified-episode-thumb { width:62px; height:42px; flex-shrink:0; object-fit:cover; background:#23252b; }
+.verified-provider-link { display:inline-flex; align-items:center; gap:5px; color:#f47521; font-size:10px; text-decoration:none; white-space:nowrap; }
