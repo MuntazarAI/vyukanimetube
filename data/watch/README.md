@@ -2,76 +2,65 @@
 
 ## Official channel discovery
 
-The project tracks public upload feeds from these India-focused official distributor channels:
+The project tracks uploads from official distributor, studio, and franchise channels listed in `official_channels.json`. Channel identity is a discovery starting point only; it does not approve every video or prove India distribution rights.
 
-- Muse India: https://www.youtube.com/@MuseIndiaChannel
-- Muse India - Best Anime Collection: https://www.youtube.com/@MuseINCollection
-- Ani-One India: https://www.youtube.com/@AniOneIN
-- Ani-Mi Asia: https://www.youtube.com/@AnimiforAsia (selected titles only; check each video's territory announcement)
-- Anime! on TMS Official Channel: https://www.youtube.com/@AnimeonTMSOfficialChannel (studio channel; check each video's India rights and availability)
-- GUNDAM CHANNEL INTL: https://www.youtube.com/@GundamInfo (franchise channel; check each video's India rights and availability)
-
-Channel identity is only a discovery starting point. A channel's verified status does not automatically approve every video for embedding or guarantee that every upload is an anime episode.
-
-Run a discovery refresh locally:
+Refresh discovery locally:
 
 ```bash
-# Recent uploads (no API key required)
 python pipeline/watch_discovery.py
-
-# Full channel archives (API key configured locally)
 YOUTUBE_API_KEY='your-key' python pipeline/watch_discovery.py
 ```
 
-The script reads the channels in `official_channels.json` and collects uploads into `discovered_candidates.json`. It keeps earlier discoveries and deduplicates by video ID. By default it uses YouTube's public Atom feed, which only exposes recent uploads. For full channel archives, set `YOUTUBE_API_KEY` in your local shell before running the script; it then uses the YouTube Data API uploads playlist and follows every page. Keep the API key local and never commit it. If the API request fails, discovery falls back to the recent public feed.
+The API-key mode scans channel upload playlists; without a key, the public Atom feed provides recent uploads. The key is read from the environment and must never be committed.
 
-GitHub Actions also refreshes the candidate queue daily and can be run manually from the Actions tab. The workflow only records public upload metadata; it does not download or copy videos.\n\nRun optional technical checks on the discovered queue with a YouTube Data API key configured locally:\n\n```bash\nYOUTUBE_API_KEY='your-key' python pipeline/watch_verify.py\n```\n\nThe verifier checks that each video is still returned by YouTube, belongs to the expected official channel, is public, allows embedding, is not flagged as age-restricted, and is not region-blocked in India. It processes IDs in batches of 50. Results are stored under each candidate's `technical_review` field. A technical pass is only a triage result: it does not establish distribution rights, confirm that the upload is a complete anime episode, or approve playback. Manual review remains mandatory. The API key is read from the environment and is never written to the queue.
+## Technical checks
 
-## Candidate review and playback approval
+Run optional YouTube API checks:
 
-Every discovered upload starts as `pending_review`. It is not automatically playable. Before adding an episode to `approved_episodes.json`, verify:
+```bash
+YOUTUBE_API_KEY='your-key' python pipeline/watch_verify.py
+```
 
-1. The exact upload is from the rights-holder or its authorised distributor.
-2. A specific HTTPS source supports the title/episode distribution permission.
-3. The exact video allows embedding.
-4. Playback is available in India.
-5. The episode is appropriate for the intended audience.
+The verifier checks channel identity, public status, embedding, India region availability, and age restriction. A technical pass is not rights clearance, episode identification, or audience approval.
 
-The review booleans are workflow gates, not legal proof. If embedding is unavailable, keep the official YouTube link as an external source rather than trying to bypass the restriction.
+## Manual approval workflow
 
-## Approved episode record
+Every discovery starts as `pending_review`. The approved player reads only `approved_episodes.json`. Do not copy all technically passing candidates into that file.
+
+1. Review the exact upload and confirm it is a complete, correctly identified episode from the rights-holder or its authorised distributor.
+2. Confirm the rights announcement or licence specifically covers the title, video, territory (India), and embedding/distribution use. Record the exact HTTPS evidence page.
+3. Verify that the video can be embedded and played in India.
+4. Review the episode's audience suitability.
+5. Add one record for that exact video to `manual_reviews.json`, using the fields below.
+6. Run `python pipeline/watch_review.py`. The script checks the technical gates, registered channel identity, and every explicit human-review field before adding the episode to the approved catalogue.
+
+Example manual review record (replace every example value only after checking the actual video and rights evidence):
 
 ```json
 [
   {
-    "id": "unique-episode-id",
-    "anime_title": "Anime title",
+    "video_id": "abcdefghijk",
+    "anime_title": "Verified anime title",
     "episode_number": 1,
-    "episode_title": "Episode title",
-    "provider": "youtube",
-    "youtube_video_id": "11CharacterID",
-    "channel_name": "Official distributor channel",
-    "approved": true,
+    "episode_title": "Verified episode title",
     "rights_reviewed": true,
-    "official_channel": true,
     "embedding_reviewed": true,
-    "rights_evidence_url": "https://official-provider.example/rights-announcement",
-    "available_regions": ["IN"]
+    "audience_suitable": true,
+    "rights_evidence_url": "https://rights-holder.example/actual-title-announcement",
+    "available_regions": ["IN"],
+    "reviewed_by": "reviewer name"
   }
 ]
 ```
 
+The example is a schema illustration, not an approval. Never mark a review true based only on the channel name, YouTube API result, or a search snippet. If any evidence is missing or unclear, leave the video out of `manual_reviews.json`.
 
-## Artwork, subtitles, and audio language metadata
+The review compiler preserves existing approved records, rejects duplicate video IDs, and reports rejected entries. It does not fetch, copy, download, or bypass videos.
 
-Approved episode records may include:
+## Approved episode record
 
-- `poster_url` and `banner_url`: HTTPS artwork URLs supplied by an approved metadata/rightsholder source.
-- `subtitle_languages`: language codes for subtitle tracks that have been checked for that exact video.
-- `audio_languages`: language codes for alternate audio tracks verified on that exact video.
+The compiler writes the fields consumed by the watch API, plus reviewer and review timestamp metadata. The backend independently filters records and exposes only those meeting its playback gates.
 
-The watch UI uses the poster/banner fields when present. Discovery cards use YouTube's own video thumbnail as an episode preview; this is not represented as official series key art.
+## Artwork, subtitles, and audio
 
-Subtitle preference is passed to the YouTube embed using its documented caption language parameters. A caption track must actually exist on the source video; the UI must not invent one.
-
-Important audio limitation: YouTube's public IFrame Player API does not expose methods to enumerate or programmatically select multi-language audio tracks. Viewers must use the embedded YouTube player's own Settings → Audio track menu when the source offers alternate audio. A true Crunchyroll-style in-app audio selector requires a separately licensed media source/player that exposes selectable audio tracks.
+Approved records may include `poster_url`, `banner_url`, `subtitle_languages`, and `audio_languages` only when those assets/tracks are verified for the exact episode. YouTube's IFrame Player API does not provide programmatic audio-track selection; viewers use the YouTube player's own audio settings.
