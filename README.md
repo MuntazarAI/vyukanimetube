@@ -71,6 +71,8 @@ Open http://localhost:5173.
 
 The frontend reads `VITE_API_BASE_URL` from its environment. The default is `http://127.0.0.1:8000`. Set it to the backend origin when the frontend and API are hosted separately. Restart Vite after changing the value.
 
+For a separately hosted frontend, configure the backend's `VYUK_CORS_ORIGINS` environment variable with a comma-separated list of exact frontend origins (for example, `https://app.example.com`). The local Vite origins remain the defaults when this variable is unset. Do not use `*` for a credentialed or private deployment.
+
 ## Tests and production build
 
 From the repository root:

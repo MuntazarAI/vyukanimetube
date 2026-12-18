@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import os
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,6 +14,23 @@ from app.watch_discovery import load_discovered_candidates
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "anime_catalog.json"
 
+DEFAULT_CORS_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+
+def get_cors_origins() -> list[str]:
+    """Return explicitly configured frontend origins, or local dev defaults."""
+    configured = os.getenv("VYUK_CORS_ORIGINS", "")
+    origins = list(dict.fromkeys(
+        origin.strip().rstrip("/")
+        for origin in configured.split(",")
+        if origin.strip()
+    ))
+    return origins or DEFAULT_CORS_ORIGINS.copy()
+
+
 app = FastAPI(
     title="VyukAnimeTube API",
     description="Anime discovery and recommendation platform",
@@ -21,10 +39,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=get_cors_origins(),
     allow_credentials=False,
     allow_methods=["GET"],
     allow_headers=["*"],
