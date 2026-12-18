@@ -110,3 +110,44 @@ def test_rejects_invalid_episode_metadata():
     approved, rejected = compile_approvals([candidate()], [review(episode_number=True)], CHANNELS)
     assert approved == []
     assert rejected
+
+
+def test_preserves_optional_season_and_episode_metadata():
+    approved, rejected = compile_approvals(
+        [candidate()],
+        [review(
+            season_title="Season 1",
+            season_number=1,
+            season_order=1,
+            episode_synopsis="A reviewed summary.",
+            duration_seconds=1440,
+            air_date="2024-01-05",
+            episode_type="regular",
+            thumbnail_url="https://images.example.org/episode.jpg",
+        )],
+        CHANNELS,
+    )
+
+    assert rejected == []
+    assert approved[0]["season_title"] == "Season 1"
+    assert approved[0]["season_number"] == 1
+    assert approved[0]["episode_synopsis"] == "A reviewed summary."
+    assert approved[0]["duration_seconds"] == 1440
+    assert approved[0]["air_date"] == "2024-01-05"
+    assert approved[0]["thumbnail_url"] == "https://images.example.org/episode.jpg"
+
+
+def test_rejects_invalid_optional_episode_metadata():
+    for changes in (
+        {"season_number": True},
+        {"duration_seconds": 0},
+        {"air_date": "not-a-date"},
+        {"episode_type": "unverified-kind"},
+        {"thumbnail_url": "http://images.example.org/episode.jpg"},
+        {"episode_synopsis": "x" * 2001},
+    ):
+        approved, rejected = compile_approvals(
+            [candidate()], [review(**changes)], CHANNELS,
+        )
+        assert approved == []
+        assert "optional season or episode metadata is invalid" in rejected[0]
