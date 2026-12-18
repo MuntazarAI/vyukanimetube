@@ -90,6 +90,17 @@ def get_anime_discovery(search: str = "", genre: str = "", page: int = 1, per_pa
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
+@app.get("/api/v1/discovery/anime/{anime_id}/relations")
+def get_anime_franchise_relations(anime_id: int):
+    """Return explicit AniList relations; they do not imply playback availability."""
+    try:
+        return anilist_catalog.get_anime_relations(anime_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
 @app.get("/api/v1/metadata/catalog")
 def get_metadata_catalog():
     anime = load_approved_metadata_catalog()

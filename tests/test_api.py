@@ -327,3 +327,80 @@ def test_anilist_discovery_uses_sort_in_cache_key(monkeypatch):
     assert trending["sort"] == "TRENDING_DESC"
     assert top_rated["sort"] == "SCORE_DESC"
     assert trending_again == trending
+
+
+
+def test_anilist_franchise_relations_keep_only_unique_anime_nodes(monkeypatch):
+    from app import anilist_catalog
+    from app.main import get_anime_franchise_relations
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return json.dumps({"data": {"Media": {"relations": {"edges": [
+                {"relationType": "PREQUEL", "node": {
+                    "id": 100, "type": "ANIME",
+                    "title": {"english": "First Arc", "romaji": "First Arc"},
+                    "format": "TV", "seasonYear": 2020,
+                    "coverImage": {"large": "https://img.example/first.jpg"},
+                    "siteUrl": "https://anilist.co/anime/100",
+                }},
+                {"relationType": "SEQUEL", "node": {
+                    "id": 101, "type": "ANIME",
+                    "title": {"english": "Next Arc"},
+                }},
+                {"relationType": "ADAPTATION", "node": {
+                    "id": 102, "type": "MANGA",
+                    "title": {"english": "Manga"},
+                }},
+                {"relationType": "SEQUEL", "node": {
+                    "id": 100, "type": "ANIME",
+                    "title": {"english": "First Arc"},
+                }},
+            ]}}}}).encode()
+
+    monkeypatch.setattr(anilist_catalog, "urlopen", lambda *args, **kwargs: FakeResponse())
+    result = get_anime_franchise_relations(42)
+
+    assert result["count"] == 2
+    assert result["related"][0]["id"] == "anilist-100"
+    assert result["related"][0]["relation_type"] == "PREQUEL"
+    assert result["related"][0]["rights_status"] == "metadata_only"
+    assert result["related"][1]["title"] == "Next Arc"
+
+
+def test_anilist_franchise_relations_reject_invalid_id():
+    from fastapi import HTTPException
+    from app.main import get_anime_franchise_relations
+
+    try:
+        get_anime_franchise_relations(-1)
+    except HTTPException as exc:
+        assert exc.status_code == 400
+    else:
+        raise AssertionError("Expected invalid AniList ID to return HTTP 400")
+
+
+def test_anilist_franchise_relations_empty_media_is_gateway_error(monkeypatch):
+    from fastapi import HTTPException
+    from app import anilist_catalog
+    from app.main import get_anime_franchise_relations
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return json.dumps({"data": {"Media": None}}).encode()
+
+    monkeypatch.setattr(anilist_catalog, "urlopen", lambda *args, **kwargs: FakeResponse())
+    try:
+        get_anime_franchise_relations(42)
+    except HTTPException as exc:
+        assert exc.status_code == 502
+    else:
+        raise AssertionError("Expected missing AniList media to return HTTP 502")
