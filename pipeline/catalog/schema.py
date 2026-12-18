@@ -60,6 +60,7 @@ class EpisodeRecord(BaseModel):
     episode_type: Literal["regular", "special", "recap", "trailer"] = "regular"
     synopsis: str = ""
     duration_seconds: int | None = Field(default=None, ge=1)
+    thumbnail_url: HttpUrl | None = None
     air_date: date | None = None
 
 
