@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.catalog import load_rankings, load_related, load_taxonomy
 from app.metadata_catalog import load_approved_metadata_catalog
+from app.watch_catalog import load_approved_episodes
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "anime_catalog.json"
@@ -69,6 +70,16 @@ def get_metadata_catalog():
         "count": len(anime),
         "anime": anime,
         "source": "approved_metadata" if anime else "no_approved_metadata",
+    }
+
+
+@app.get("/api/v1/watch/episodes")
+def get_watch_episodes():
+    episodes = load_approved_episodes()
+    return {
+        "count": len(episodes),
+        "episodes": episodes,
+        "source": "approved_video_sources" if episodes else "no_approved_video_sources",
     }
 
 
