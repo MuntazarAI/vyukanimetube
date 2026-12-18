@@ -19,6 +19,9 @@ def approved_episode(**overrides):
         "approved": True,
         "rights_reviewed": True,
         "official_channel": True,
+        "embedding_reviewed": True,
+        "rights_evidence_url": "https://example.org/rights",
+        "available_regions": ["IN"],
     }
     record.update(overrides)
     return record
@@ -32,6 +35,9 @@ def test_loads_only_reviewed_official_youtube_episodes(tmp_path, monkeypatch):
         approved_episode(id="unreviewed", rights_reviewed=False, youtube_video_id="cdefghijkl"),
         approved_episode(id="unofficial", official_channel=False, youtube_video_id="defghijklmn"),
         approved_episode(id="other-provider", provider="other", youtube_video_id="efghijklmno"),
+        approved_episode(id="not-embed-reviewed", embedding_reviewed=False, youtube_video_id="fghijklmno1"),
+        approved_episode(id="no-rights-evidence", rights_evidence_url="", youtube_video_id="ghijklmno12"),
+        approved_episode(id="not-in-india", available_regions=["US"], youtube_video_id="hijklmno123"),
     ]), encoding="utf-8")
     monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
 
