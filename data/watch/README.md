@@ -13,10 +13,14 @@ Channel identity is only a discovery starting point. A channel's verified status
 Run a discovery refresh locally:
 
 ```bash
+# Recent uploads (no API key required)
 python pipeline/watch_discovery.py
+
+# Full channel archives (API key configured locally)
+YOUTUBE_API_KEY='your-key' python pipeline/watch_discovery.py
 ```
 
-The script reads the channels in `official_channels.json` and collects their public YouTube Atom feeds into `discovered_candidates.json`. It keeps earlier discoveries and deduplicates by video ID. YouTube's public feed is a recent-upload feed, not a complete historical export of every channel video.
+The script reads the channels in `official_channels.json` and collects uploads into `discovered_candidates.json`. It keeps earlier discoveries and deduplicates by video ID. By default it uses YouTube's public Atom feed, which only exposes recent uploads. For full channel archives, set `YOUTUBE_API_KEY` in your local shell before running the script; it then uses the YouTube Data API uploads playlist and follows every page. Keep the API key local and never commit it. If the API request fails, discovery falls back to the recent public feed.
 
 GitHub Actions also refreshes the candidate queue daily and can be run manually from the Actions tab. The workflow only records public upload metadata; it does not download or copy videos.
 
