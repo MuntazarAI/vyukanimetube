@@ -65,7 +65,7 @@ function App() {
   const [pipelineStatus, setPipelineStatus] = useState('loading')
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('All')
-  const [saved, setSaved] = useState<string[]>([])
+  const [saved, setSaved] = useState<string[]>(() => { try { const value: unknown = JSON.parse(localStorage.getItem('vyuk-watchlist') ?? '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [] } catch { return [] } })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -218,6 +218,9 @@ function App() {
     return matchesGenre && matchesQuery
   }), [anime, genre, query])
 
+  useEffect(() => { try { localStorage.setItem('vyuk-watchlist', JSON.stringify(saved)) } catch { /* storage unavailable */ } }, [saved])
+  const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0]
+
   function toggleSaved(id: string) {
     setSaved(current =>
       current.includes(id)
@@ -261,18 +264,16 @@ function App() {
 
       <main>
         <section className="hero">
-          <div className="hero-art" />
+          {featured?.banner_image && <img className="featured-art" src={featured.banner_image} alt="" /> }
           <div className="hero-content">
             <div className="eyebrow">
               <Sparkles size={13} /> YOUR ANIME UNIVERSE
             </div>
             <h1>
-              Your next<br />
-              <span className="gradient-text">anime adventure.</span>
+              {featured?.title ?? "Your next anime adventure."}
             </h1>
             <p>
-              One universe. Endless stories. Explore anime from around
-              the world and discover officially authorised places to watch.
+              {featured?.description?.slice(0, 280) ?? "Explore anime and discover officially authorised places to watch."}
             </p>
             <div className="hero-buttons">
               <button className="primary-button" onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>
@@ -398,6 +399,7 @@ function App() {
                   <div className="metadata-copy">
                     {item.banner_image && <img className="metadata-banner" src={item.banner_image} alt={item.title + ' official banner'} loading="lazy" />}
                     <h3>{item.title}</h3>
+                    <button className="secondary-button" onClick={() => toggleSaved(item.id)}>{saved.includes(item.id) ? "Remove from My List" : "Add to My List"}</button>
                     <p>{[item.release_year, item.format, item.episodes ? String(item.episodes) + ' episodes' : null, item.status].filter(Boolean).join(' · ') || 'Details not supplied'}</p>
                     <div className="reason-tags">
                       {(item.genres ?? []).map(value => (
@@ -462,6 +464,7 @@ function App() {
                       <div className="poster-label">{item.title.toUpperCase()}</div>
                     </div>
                     <h3>{item.title}</h3>
+                    <button className="secondary-button" onClick={() => toggleSaved(item.id)}>{saved.includes(item.id) ? "Remove from My List" : "Add to My List"}</button>
                     <p>
                       {item.genre} · {item.year}
                       {item.is_demo && ' · DEMO'}
@@ -489,13 +492,13 @@ function App() {
                 <Bookmark size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} />
                 My collection
               </h2>
-              <p>Your locally saved demonstration favourites.</p>
+              <p>Your saved anime.</p>
             </div>
           </div>
 
-          {anime.filter(item => saved.includes(item.id)).length > 0 ? (
+          {[...anime, ...metadataAnime].filter(item => saved.includes(item.id)).length > 0 ? (
             <div className="genre-list">
-              {anime.filter(item => saved.includes(item.id)).map(item => (
+              {[...anime, ...metadataAnime].filter(item => saved.includes(item.id)).map(item => (
                 <button
                   className="genre-chip selected"
                   key={item.id}
@@ -514,7 +517,7 @@ function App() {
           )}
 
           <p style={{ color: '#777689', fontSize: 11, marginTop: 13 }}>
-            {saved.length} titles saved in this session.
+            {saved.length} titles saved on this device.
           </p>
         </section>
 
