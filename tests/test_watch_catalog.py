@@ -89,3 +89,37 @@ def test_missing_or_invalid_catalogue_returns_empty(tmp_path, monkeypatch):
 
     source.write_text(json.dumps({"not": "a list"}), encoding="utf-8")
     assert watch_catalog.load_approved_episodes() == []
+
+
+def test_exposes_reviewed_artwork_and_language_options(tmp_path, monkeypatch):
+    source = tmp_path / "episodes.json"
+    source.write_text(json.dumps([
+        approved_episode(
+            poster_url="https://images.example.org/poster.jpg",
+            banner_url="https://images.example.org/banner.jpg",
+            subtitle_languages=["en", "hi", "bad language", "en", 7],
+            audio_languages=["ja", "en", "not_valid!"],
+        )
+    ]), encoding="utf-8")
+    monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
+
+    episode = watch_catalog.load_approved_episodes()[0]
+    assert episode["poster_url"] == "https://images.example.org/poster.jpg"
+    assert episode["banner_url"] == "https://images.example.org/banner.jpg"
+    assert episode["subtitle_languages"] == ["en", "hi"]
+    assert episode["audio_languages"] == ["ja", "en"]
+
+
+def test_ignores_non_https_artwork(tmp_path, monkeypatch):
+    source = tmp_path / "episodes.json"
+    source.write_text(json.dumps([
+        approved_episode(
+            poster_url="http://images.example.org/poster.jpg",
+            banner_url="//images.example.org/banner.jpg",
+        )
+    ]), encoding="utf-8")
+    monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
+
+    episode = watch_catalog.load_approved_episodes()[0]
+    assert episode["poster_url"] is None
+    assert episode["banner_url"] is None
