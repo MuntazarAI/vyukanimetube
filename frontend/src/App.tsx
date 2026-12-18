@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { ChangeEvent, CSSProperties } from 'react'
 import WatchSection from './WatchSection'
 import {
   Search, Play, Sparkles, Bookmark, Compass,
@@ -257,8 +257,9 @@ function App() {
     setLibraryMessage('Your library backup has been created.')
   }
 
-  async function importLibrary(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0]
+  async function importLibrary(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget
+    const file = input.files?.[0]
     if (!file) return
     try {
       if (file.size > 5 * 1024 * 1024) throw new Error('Backup file is larger than 5 MB.')
@@ -299,7 +300,7 @@ function App() {
     } catch (error) {
       setLibraryMessage(error instanceof Error ? error.message : 'Could not restore this backup.')
     } finally {
-      event.currentTarget.value = ''
+      input.value = ''
     }
   }
 
