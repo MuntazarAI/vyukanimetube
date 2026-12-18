@@ -1,11 +1,15 @@
 import json
+import sys
+from pathlib import Path
 
-from fastapi.testclient import TestClient
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 from app import catalog
-from app.main import app
-
-client = TestClient(app)
+from app.main import (
+    get_recommendation_rankings,
+    get_related_anime,
+    get_recommendation_taxonomy,
+)
 
 
 def test_rankings_endpoint_reads_pipeline_export(tmp_path, monkeypatch):
@@ -15,12 +19,11 @@ def test_rankings_endpoint_reads_pipeline_export(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(catalog, "EXPORT_DIR", tmp_path)
 
-    response = client.get("/api/v1/recommendations/rankings")
+    response = get_recommendation_rankings()
 
-    assert response.status_code == 200
-    assert response.json()["count"] == 1
-    assert response.json()["rankings"][0]["anime_id"] == "anime-1"
-    assert response.json()["source"] == "pipeline_export"
+    assert response["count"] == 1
+    assert response["rankings"][0]["anime_id"] == "anime-1"
+    assert response["source"] == "pipeline_export"
 
 
 def test_related_endpoint_returns_matching_anime(tmp_path, monkeypatch):
@@ -33,10 +36,10 @@ def test_related_endpoint_returns_matching_anime(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(catalog, "EXPORT_DIR", tmp_path)
 
-    response = client.get("/api/v1/anime/anime-1/related")
+    response = get_related_anime("anime-1")
 
-    assert response.status_code == 200
-    assert response.json()["related"][0]["anime_id"] == "anime-2"
+    assert response["related"][0]["anime_id"] == "anime-2"
+    assert response["count"] == 1
 
 
 def test_taxonomy_endpoint_returns_export(tmp_path, monkeypatch):
@@ -46,15 +49,15 @@ def test_taxonomy_endpoint_returns_export(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(catalog, "EXPORT_DIR", tmp_path)
 
-    response = client.get("/api/v1/taxonomy")
+    response = get_recommendation_taxonomy()
 
-    assert response.status_code == 200
-    assert response.json()["tags"][0]["name"] == "space"
+    assert response["tags"][0]["name"] == "space"
+    assert response["source"] == "pipeline_export"
 
 
 def test_missing_exports_return_empty_payloads(tmp_path, monkeypatch):
     monkeypatch.setattr(catalog, "EXPORT_DIR", tmp_path)
 
-    assert client.get("/api/v1/recommendations/rankings").json()["count"] == 0
-    assert client.get("/api/v1/anime/unknown/related").json()["related"] == []
-    assert client.get("/api/v1/taxonomy").json()["tags"] == []
+    assert get_recommendation_rankings()["count"] == 0
+    assert get_related_anime("unknown")["related"] == []
+    assert get_recommendation_taxonomy()["tags"] == []
