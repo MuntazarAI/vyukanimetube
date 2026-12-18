@@ -132,7 +132,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes 
   const offerByEpisode = useMemo(() => {
     const map = new Map<string, ProviderOffer>()
     for (const offer of guide?.offers ?? []) {
-      if (offer.episode_id && offer.embed_url) map.set(offer.episode_id, offer)
+      if (offer.episode_id) map.set(offer.episode_id, offer)
     }
     return map
   }, [guide])
