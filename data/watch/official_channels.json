@@ -22,5 +22,21 @@
     "channel_url": "https://www.youtube.com/@AniOneIN",
     "region_hint": "IN",
     "source_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+    "id": "muse-asia",
+    "name": "Muse Asia",
+    "channel_id": "UCGbshtvS9t-8CW11W7TooQg",
+    "channel_url": "https://www.youtube.com/@MuseAsia",
+    "region_hint": "IN; per-video territory check required",
+    "source_evidence_url": "https://www.sunrise-world.net/news/news_ttl.php?offset=1640&title_id=0"
+  },
+  {
+    "id": "muse-asia-collection",
+    "name": "Muse Asia Collection",
+    "channel_id": "UCP8E_gJhRMApuQYOQ21MkLA",
+    "channel_url": "https://www.youtube.com/channel/UCP8E_gJhRMApuQYOQ21MkLA",
+    "region_hint": "IN; per-video territory check required",
+    "source_evidence_url": "https://www.sunrise-world.net/news/news_ttl.php?offset=1640&title_id=0"
   }
 ]
