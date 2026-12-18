@@ -43,6 +43,8 @@ interface Ranking {
   total_mentions: number; reason_tags: Record<string, number>
 }
 interface TaxonomyTag { name: string; mentions: number }
+type LibraryStatus = 'Plan to Watch' | 'Watching' | 'Completed' | 'On Hold' | 'Dropped'
+const libraryStatuses: LibraryStatus[] = ['Plan to Watch', 'Watching', 'Completed', 'On Hold', 'Dropped']
 
 const baseGenres = [
   'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Historical',
@@ -65,6 +67,19 @@ function App() {
   const [query, setQuery] = useState('')
   const [genre, setGenre] = useState('All')
   const [saved, setSaved] = useState<string[]>(() => { try { const value: unknown = JSON.parse(localStorage.getItem('vyuk-watchlist') ?? '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [] } catch { return [] } })
+  const [statusByAnime, setStatusByAnime] = useState<Record<string, LibraryStatus>>(() => {
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem('vyuk-library-status') ?? '{}')
+      const statuses: Record<string, LibraryStatus> = {}
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        for (const [id, value] of Object.entries(raw)) if (libraryStatuses.includes(value as LibraryStatus)) statuses[id] = value as LibraryStatus
+      }
+      const savedIds: unknown = JSON.parse(localStorage.getItem('vyuk-watchlist') ?? '[]')
+      if (Array.isArray(savedIds)) for (const id of savedIds) if (typeof id === 'string' && !statuses[id]) statuses[id] = 'Plan to Watch'
+      return statuses
+    } catch { return {} }
+  })
+  const [libraryFilter, setLibraryFilter] = useState<'All' | LibraryStatus>('All')
   const libraryFileInput = useRef<HTMLInputElement>(null)
   const [libraryMessage, setLibraryMessage] = useState('')
   const [loading, setLoading] = useState(true)
@@ -220,15 +235,24 @@ function App() {
   }), [anime, genre, query])
 
   useEffect(() => { try { localStorage.setItem('vyuk-watchlist', JSON.stringify(saved)) } catch { /* storage unavailable */ } }, [saved])
+  useEffect(() => { try { localStorage.setItem('vyuk-library-status', JSON.stringify(statusByAnime)) } catch { /* storage unavailable */ } }, [statusByAnime])
   const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0]
   const savedItems = [...metadataAnime.filter(item => saved.includes(item.id)), ...anime.filter(item => saved.includes(item.id))]
+  const filteredSavedItems = libraryFilter === 'All' ? savedItems : savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === libraryFilter)
+  const libraryStatusCounts = Object.fromEntries(libraryStatuses.map(status => [status, savedItems.filter(item => (statusByAnime[item.id] ?? 'Plan to Watch') === status).length])) as Record<LibraryStatus, number>
+
+  function setAnimeStatus(id: string, status: LibraryStatus) {
+    setStatusByAnime(current => ({ ...current, [id]: status }))
+  }
 
   function toggleSaved(id: string) {
-    setSaved(current =>
-      current.includes(id)
-        ? current.filter(item => item !== id)
-        : [...current, id]
-    )
+    if (saved.includes(id)) {
+      setSaved(current => current.filter(item => item !== id))
+      setStatusByAnime(current => { const next = { ...current }; delete next[id]; return next })
+    } else {
+      setSaved(current => [...current, id])
+      setAnimeStatus(id, 'Plan to Watch')
+    }
   }
 
   function exportLibrary() {
@@ -239,9 +263,10 @@ function App() {
     } catch { /* Export the watchlist even if progress storage is unavailable. */ }
     const backup = {
       app: 'VyukAnimeTube',
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: new Date().toISOString(),
       watchlist: saved,
+      libraryStatuses: statusByAnime,
       watchProgress,
     }
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
@@ -264,11 +289,15 @@ function App() {
       if (file.size > 5 * 1024 * 1024) throw new Error('Backup file is larger than 5 MB.')
       const parsed: unknown = JSON.parse(await file.text())
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('This is not a valid library backup.')
-      const backup = parsed as { app?: unknown; schemaVersion?: unknown; watchlist?: unknown; watchProgress?: unknown }
-      if (backup.app !== 'VyukAnimeTube' || backup.schemaVersion !== 1) throw new Error('This backup version is not supported.')
+      const backup = parsed as { app?: unknown; schemaVersion?: unknown; watchlist?: unknown; libraryStatuses?: unknown; watchProgress?: unknown }
+      if (backup.app !== 'VyukAnimeTube' || (backup.schemaVersion !== 1 && backup.schemaVersion !== 2)) throw new Error('This backup version is not supported.')
       const importedTitles = Array.isArray(backup.watchlist)
         ? backup.watchlist.filter((id): id is string => typeof id === 'string' && id.length > 0)
         : []
+      const importedStatuses: Record<string, LibraryStatus> = {}
+      if (backup.libraryStatuses && typeof backup.libraryStatuses === 'object' && !Array.isArray(backup.libraryStatuses)) {
+        for (const [id, value] of Object.entries(backup.libraryStatuses)) if (libraryStatuses.includes(value as LibraryStatus)) importedStatuses[id] = value as LibraryStatus
+      }
       const importedProgress = backup.watchProgress && typeof backup.watchProgress === 'object' && !Array.isArray(backup.watchProgress)
         ? backup.watchProgress as Record<string, unknown>
         : {}
@@ -291,11 +320,15 @@ function App() {
         }
       }
       const mergedTitles = Array.from(new Set([...saved, ...importedTitles]))
+      const mergedStatuses: Record<string, LibraryStatus> = { ...statusByAnime, ...importedStatuses }
+      for (const id of mergedTitles) if (!mergedStatuses[id]) mergedStatuses[id] = 'Plan to Watch'
       localStorage.setItem('vyuk-watchlist', JSON.stringify(mergedTitles))
+      localStorage.setItem('vyuk-library-status', JSON.stringify(mergedStatuses))
       localStorage.setItem('vyuk-watch-progress', JSON.stringify(existingProgress))
       setSaved(mergedTitles)
+      setStatusByAnime(mergedStatuses)
       window.dispatchEvent(new Event('vyuk-library-imported'))
-      setLibraryMessage(`Restored ${importedTitles.length} saved-title entries and ${restoredProgress} episode-progress entries. Existing library items were kept.`)
+      setLibraryMessage(`Restored ${importedTitles.length} saved-title entries, ${Object.keys(importedStatuses).length} title statuses and ${restoredProgress} episode-progress entries. Existing library items were kept.`)
     } catch (error) {
       setLibraryMessage(error instanceof Error ? error.message : 'Could not restore this backup.')
     } finally {
@@ -578,6 +611,10 @@ function App() {
             </div>
             <span className="pipeline-status">{savedItems.length} SAVED</span>
           </div>
+          <div className="library-status-filters" role="group" aria-label="Filter collection by watch status">
+            <button className={`library-filter-chip ${libraryFilter === 'All' ? 'selected' : ''}`} onClick={() => setLibraryFilter('All')}>All <span>{savedItems.length}</span></button>
+            {libraryStatuses.map(status => <button key={status} className={`library-filter-chip ${libraryFilter === status ? 'selected' : ''}`} onClick={() => setLibraryFilter(status)}>{status} <span>{libraryStatusCounts[status]}</span></button>)}
+          </div>
           <div className="library-backup-actions">
             <button className="secondary-button" onClick={exportLibrary}>Export library backup</button>
             <button className="secondary-button" onClick={() => libraryFileInput.current?.click()}>Import backup</button>
@@ -586,8 +623,8 @@ function App() {
           {libraryMessage && <p className="library-backup-message" role="status">{libraryMessage}</p>}
 
           {savedItems.length > 0 ? (
-            <div className="anime-grid library-anime-grid">
-              {savedItems.map(item => {
+            filteredSavedItems.length > 0 ? <div className="anime-grid library-anime-grid">
+              {filteredSavedItems.map(item => {
                 const isMetadata = 'metadata_source' in item
                 const cover = isMetadata ? item.cover_image : undefined
                 const year = isMetadata ? item.release_year : item.year
@@ -601,6 +638,11 @@ function App() {
                     </div>
                     <h3>{item.title}</h3>
                     <p>{isMetadata ? [year, item.format, (item.genres ?? []).slice(0, 2).join(' · ')].filter(Boolean).join(' · ') : `${item.genre} · ${year} · DEMO`}</p>
+                    <label className="library-status-control">Watch status
+                      <select value={statusByAnime[item.id] ?? 'Plan to Watch'} onChange={event => setAnimeStatus(item.id, event.target.value as LibraryStatus)} aria-label={`Watch status for ${item.title}`}>
+                        {libraryStatuses.map(status => <option key={status} value={status}>{status}</option>)}
+                      </select>
+                    </label>
                     <div className="library-card-actions">
                       {isMetadata && <button className="secondary-button" onClick={() => { setDetailAnime(item); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Details</button>}
                       <button className="secondary-button" onClick={() => toggleSaved(item.id)}><Check size={12} /> Remove</button>
@@ -608,7 +650,7 @@ function App() {
                   </article>
                 )
               })}
-            </div>
+            </div> : <div className="empty-state">No saved anime in “{libraryFilter}”. Choose another status to see more titles.</div>
           ) : (
             <div className="empty-state">
               <Bookmark size={22} />

@@ -28,8 +28,10 @@ The approved playback list is populated only after the required human review evi
 - Home and curated anime discovery
 - Search and genre browsing
 - Anime details and My List
+- Personal collection statuses: Plan to Watch, Watching, Completed, On Hold, and Dropped
 - Series / season / episode browser
 - Continue Watching and playback progress
+- Versioned library backups that preserve collection statuses and accept older version-1 backups
 - Official-source playback handoff and discovery review
 
 ## Tech stack
@@ -130,7 +132,7 @@ See [docs/PLATFORM_ARCHITECTURE.md](docs/PLATFORM_ARCHITECTURE.md) for domain bo
 ## Current limitations
 
 - No production deployment or production security review.
-- No persistent user accounts, subscriptions, payments, or cloud library sync.
+- No persistent user accounts, subscriptions, payments, or cloud library sync. Collection statuses remain local to the browser until exported.
 - No production-approved metadata feed configured by default.
 - No approved playable episode records are currently bundled.
 - Discovery suggestions and synthetic fixtures are not endorsements or verified community recommendations.

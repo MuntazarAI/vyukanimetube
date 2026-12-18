@@ -529,3 +529,13 @@ body { background:#000; }
 .library-card-actions .secondary-button { padding:8px 10px; font-size:10px; }
 .library-device-note { margin-top:15px; color:#777689; font-size:10px; line-height:1.6; }
 @media(max-width:600px) { .library-anime-grid { grid-auto-columns:145px; } }
+
+
+/* My Collection watch-status tracking */
+.library-status-filters { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
+.library-filter-chip { display:inline-flex; align-items:center; gap:8px; padding:8px 11px; color:#c9c8d2; background:#17181d; border:1px solid #34353b; border-radius:3px; font-size:11px; cursor:pointer; }
+.library-filter-chip.selected { color:#fff; border-color:#f47521; background:#f4752118; }
+.library-filter-chip span { color:#f47521; font-variant-numeric:tabular-nums; }
+.library-status-control { display:grid; gap:6px; margin-top:10px; color:#aaa8ba; font-size:10px; }
+.library-status-control select { width:100%; padding:8px 9px; color:#f4f4fa; background:#17181d; border:1px solid #34353b; border-radius:3px; font:inherit; }
+.library-status-control select:focus-visible,.library-filter-chip:focus-visible { outline:2px solid #f47521; outline-offset:2px; }
