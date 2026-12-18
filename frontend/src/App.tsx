@@ -58,6 +58,7 @@ function App() {
   const [metadataAnime, setMetadataAnime] = useState<MetadataAnime[]>([])
   const [metadataStatus, setMetadataStatus] = useState('loading')
   const [metadataError, setMetadataError] = useState('')
+  const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
   const [rankings, setRankings] = useState<Ranking[]>([])
   const [taxonomy, setTaxonomy] = useState<TaxonomyTag[]>([])
   const [related, setRelated] = useState<{ anime_id: string; title: string; similarity: number; shared_tags: string[] }[]>([])
@@ -338,6 +339,7 @@ function App() {
                     <div className="rank-number">#{item.rank}</div>
                     <div className="ranking-details">
                       <h3>{item.title}</h3>
+                    <button className="secondary-button" onClick={() => setDetailAnime(item)}>View anime details <ChevronRight size={14} /></button>
                       <p>{item.positive} positive · {item.negative} negative · {item.neutral} neutral · {item.total_mentions} total mentions</p>
                       <div className="reason-tags">
                         {Object.entries(item.reason_tags).slice(0, 4).map(([tag, count]) => <span key={tag}>{tag} · {count}</span>)}
@@ -377,6 +379,13 @@ function App() {
 
         </details>
         <WatchSection />
+        {detailAnime && (
+          <section className="section anime-detail-panel" aria-label={detailAnime.title + ' details'}>
+            <div className="section-heading"><div><span className="pipeline-status">ANIME DETAILS</span><h2>{detailAnime.title}</h2><p>{[detailAnime.release_year, detailAnime.format, detailAnime.episodes ? detailAnime.episodes + ' episodes' : null, detailAnime.status].filter(Boolean).join(' · ')}</p></div><button className="secondary-button" onClick={() => setDetailAnime(null)}>Close details</button></div>
+            {detailAnime.banner_image && <img className="detail-banner" src={detailAnime.banner_image} alt={detailAnime.title + ' banner'} />}
+            <div className="anime-detail-content">{detailAnime.cover_image && <img className="detail-poster" src={detailAnime.cover_image} alt={detailAnime.title + ' poster'} />}<div>{detailAnime.description && <p>{detailAnime.description}</p>}<div className="reason-tags">{(detailAnime.genres ?? []).map(value => <span className="genre-chip" key={value}>{value}</span>)}</div><p><a href={detailAnime.source_url} target="_blank" rel="noreferrer">Metadata source ↗</a></p><button className="primary-button" onClick={() => toggleSaved(detailAnime.id)}>{saved.includes(detailAnime.id) ? 'Remove from My List' : 'Add to My List'}</button></div></div>
+          </section>
+        )}
         <section className="section" id="metadata-catalog">
           <div className="section-heading">
             <div>
