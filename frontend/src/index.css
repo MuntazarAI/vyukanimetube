@@ -429,3 +429,6 @@ footer {
   .player-preferences { grid-template-columns:1fr; }
   .player-note { grid-column:auto; }
 }
+
+.metadata-genre-chip { margin: 3px 5px 3px 0; cursor: pointer; font: inherit; }
+.metadata-genre-chip:hover { border-color: #67e8f9; color: #67e8f9; }
