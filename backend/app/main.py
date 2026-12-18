@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.catalog import load_rankings, load_related, load_taxonomy
 from app.metadata_catalog import load_approved_metadata_catalog
 from app.watch_catalog import load_approved_episodes
+from app.watch_discovery import load_discovered_candidates
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "anime_catalog.json"
@@ -14,7 +15,7 @@ CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "anime_catalog.json"
 app = FastAPI(
     title="VyukAnimeTube API",
     description="Anime discovery and recommendation platform",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.add_middleware(
@@ -34,7 +35,7 @@ def root():
     return {
         "name": "VyukAnimeTube",
         "message": "Welcome to the VyukAnimeTube API",
-        "version": "0.2.0",
+        "version": "0.3.0",
     }
 
 
@@ -81,6 +82,11 @@ def get_watch_episodes():
         "episodes": episodes,
         "source": "approved_video_sources" if episodes else "no_approved_video_sources",
     }
+
+
+@app.get("/api/v1/watch/discovered")
+def get_discovered_watch_candidates():
+    return load_discovered_candidates()
 
 
 @app.get("/api/v1/recommendations/rankings")
