@@ -116,3 +116,58 @@ class ProviderOffer(BaseModel):
         if self.playback_mode == "embed":
             return self.embedding_reviewed and self.embed_url is not None
         return True
+
+
+class CatalogStore(BaseModel):
+    """Validated aggregate used by the canonical catalog read API."""
+
+    franchises: list[FranchiseRecord] = Field(default_factory=list)
+    anime: list[CatalogAnime] = Field(default_factory=list)
+    seasons: list[SeasonRecord] = Field(default_factory=list)
+    episodes: list[EpisodeRecord] = Field(default_factory=list)
+    provider_offers: list[ProviderOffer] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_relationships(self):
+        collections = {
+            "franchise": self.franchises,
+            "anime": self.anime,
+            "season": self.seasons,
+            "episode": self.episodes,
+            "provider offer": self.provider_offers,
+        }
+        for label, records in collections.items():
+            ids = [record.id for record in records]
+            if len(ids) != len(set(ids)):
+                raise ValueError(f"{label} IDs must be unique")
+
+        franchise_ids = {record.id for record in self.franchises}
+        anime_by_id = {record.id: record for record in self.anime}
+        season_by_id = {record.id: record for record in self.seasons}
+        episode_by_id = {record.id: record for record in self.episodes}
+
+        for anime in self.anime:
+            if anime.franchise_id and anime.franchise_id not in franchise_ids:
+                raise ValueError(f"anime {anime.id} references an unknown franchise")
+
+        for season in self.seasons:
+            if season.anime_id not in anime_by_id:
+                raise ValueError(f"season {season.id} references an unknown anime")
+
+        for episode in self.episodes:
+            if episode.anime_id not in anime_by_id:
+                raise ValueError(f"episode {episode.id} references an unknown anime")
+            if episode.season_id:
+                season = season_by_id.get(episode.season_id)
+                if season is None or season.anime_id != episode.anime_id:
+                    raise ValueError(f"episode {episode.id} references an invalid season")
+
+        for offer in self.provider_offers:
+            if offer.anime_id not in anime_by_id:
+                raise ValueError(f"provider offer {offer.id} references an unknown anime")
+            if offer.episode_id:
+                episode = episode_by_id.get(offer.episode_id)
+                if episode is None or episode.anime_id != offer.anime_id:
+                    raise ValueError(f"provider offer {offer.id} references an invalid episode")
+
+        return self
