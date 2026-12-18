@@ -93,7 +93,7 @@ export default function WatchSection() {
             }]
           })
         setEpisodes(approved)
-        setSelected(approved[0] ?? null)
+        setSelected(null)
         setStatus(approved.length ? 'ready' : 'empty')
       })
       .catch((error: unknown) => {
@@ -153,6 +153,12 @@ export default function WatchSection() {
     )
   }, [episodes, searchQuery])
 
+  const activeSeries = selected ? groupedEpisodes.find(group => group.title === selected.anime_title)?.episodes ?? [] : []
+  const activeIndex = activeSeries.findIndex(episode => episode.id === selected?.id)
+  function chooseEpisode(episode: WatchEpisode) {
+    setSelected(episode)
+    setSubtitleLanguage('off')
+  }
   const embedUrl = selected
     ? `${selected.embed_url}${selected.embed_url.includes('?') ? '&' : '?'}cc_load_policy=${subtitleLanguage === 'off' ? '0' : '1'}${subtitleLanguage === 'off' ? '' : `&cc_lang_pref=${encodeURIComponent(subtitleLanguage)}`}`
     : ''
@@ -176,8 +182,10 @@ export default function WatchSection() {
         </div>
       )}
 
-      {selected && (
+      {status === 'ready' && (
         <div className="watch-layout">
+          {!selected && <div className="empty-state">Choose an episode from the series library to start watching.</div>}
+          {selected && (
           <div className="watch-player-wrap">
             {selected.banner_url && (
               <img className="watch-banner" src={selected.banner_url} alt={selected.anime_title + ' official banner'} />
@@ -199,6 +207,10 @@ export default function WatchSection() {
                 </div>
               </div>
               <a href={selected.source_url} target="_blank" rel="noreferrer">Open official source ↗</a>
+            </div>
+            <div className="genre-list">
+              <button className="genre-chip" disabled={activeIndex <= 0} onClick={() => chooseEpisode(activeSeries[activeIndex - 1])}>Previous episode</button>
+              <button className="genre-chip" disabled={activeIndex < 0 || activeIndex >= activeSeries.length - 1} onClick={() => chooseEpisode(activeSeries[activeIndex + 1])}>Next episode</button>
             </div>
             <div className="player-preferences">
               <label>
@@ -225,6 +237,7 @@ export default function WatchSection() {
               <p className="player-note">Subtitle choices appear only when a track has been verified for this episode. YouTube controls the available audio-track switching inside its player.</p>
             </div>
           </div>
+          )}
           <div className="episode-panel">
             <h3>Series library · {groupedEpisodes.length}</h3>
             {groupedEpisodes.map(group => {
@@ -236,8 +249,8 @@ export default function WatchSection() {
                   {matching.map(episode => (
                     <button
                       key={episode.id}
-                      className={selected.id === episode.id ? 'episode-item selected' : 'episode-item'}
-                      onClick={() => { setSelected(episode); setSubtitleLanguage('off') }}
+                      className={selected?.id === episode.id ? 'episode-item selected' : 'episode-item'}
+                      onClick={() => chooseEpisode(episode)}
                     >
                       {episode.poster_url && <img className="episode-thumb" src={episode.poster_url} alt="" />}
                       <span>EP {episode.episode_number}</span>
@@ -253,7 +266,8 @@ export default function WatchSection() {
         </div>
       )}
 
-      <div className="discovery-queue">
+      <details className="discovery-queue developer-tools">
+        <summary>Catalogue discovery and review</summary>
         <div className="section-heading">
           <div>
             <h3>Recently discovered uploads</h3>
@@ -342,7 +356,7 @@ export default function WatchSection() {
             </div>
           </>
         )}
-      </div>
+      </details>
     </section>
   )
 }
