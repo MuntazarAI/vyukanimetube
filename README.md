@@ -4,64 +4,60 @@ A data-driven anime discovery platform focused on anime metadata, recommendation
 
 ## Project status
 
-**Development prototype — not production-ready.**
-
-The current catalogue contains fictional demo entries. They are marked as demo data and are not real anime recommendations.
-
-## Features
-
-- React + TypeScript frontend
-- FastAPI backend
-- Anime catalogue API
-- Search and genre filtering
-- Saved anime collection (currently in browser memory)
-- Metadata ingestion pipeline
-- Duplicate detection
-- Recommendation ranking and related-anime analysis
-- Data provenance and source approval checks
-- Local recommendation submission prototype
-- Automated test suite
+**Development prototype — not production-ready.** The current catalogue contains fictional demo entries. They are not real anime recommendations.
 
 ## Architecture
 
 ```text
-VyukAnimeTube/
-├── backend/       # FastAPI application
-├── frontend/      # React + TypeScript interface
-├── data/
-│   ├── seed/      # Demo catalogue
-│   ├── sources/   # Source approval registry
-│   └── private/   # Local private submission storage
-├── pipeline/
-│   ├── ingestion/
-│   ├── deduplication/
-│   ├── recommendations/
-│   ├── ranking/
-│   ├── export/
-│   ├── sources/
-│   └── submissions/
-├── docs/          # Project documentation
-└── tests/         # Automated tests
+Permitted metadata + recommendation evidence
+                  |
+                  v
+        Ingestion and validation
+                  |
+                  v
+       Deduplication and provenance
+                  |
+                  v
+      Recommendation ranking engine
+                  |
+          +-------+--------+
+          |       |        |
+       Rankings Related  Taxonomy
+          |       |        |
+          +-------+--------+
+                  |
+            JSONL / JSON
+                  |
+                  v
+             FastAPI
+                  |
+                  v
+        React + TypeScript UI
 ```
 
-## Requirements
+## Current features
 
-- Python 3.12
-- Node.js and npm
-- Git
+- React + TypeScript frontend
+- FastAPI backend
+- Demo anime catalogue, search, and genre filtering
+- Metadata ingestion and validation pipeline
+- Duplicate detection and recommendation ranking
+- Related-anime similarity export
+- Recommendation reason-tag taxonomy
+- Source approval and consent safeguards
+- Automated tests
 
 ## Run locally
 
 ### Backend
 
-From the project root:
+From the repository root:
 
 ```bash
 backend/.venv/bin/python -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
 ```
 
-Backend: http://127.0.0.1:8000  
-API documentation: http://127.0.0.1:8000/docs
+API docs: http://127.0.0.1:8000/docs
 
 ### Frontend
 
@@ -75,36 +71,44 @@ npm run dev
 
 Frontend: http://localhost:5173
 
-## Run tests
+## Build recommendation exports
 
-From the project root:
+The pipeline writes rankings, related-anime results, and taxonomy files to the output directory:
+
+```bash
+backend/.venv/bin/python -m pipeline.export.build tests/fixtures/recommendations.jsonl data/exports
+```
+
+The fixture is synthetic test data. Do not present its output as real community recommendations.
+
+To serve exports from another directory, set `VYUK_DATA_DIR` before starting the API.
+
+## Data-engine API
+
+- `GET /api/v1/catalog` — current catalogue (demo seed fallback)
+- `GET /api/v1/recommendations/rankings` — processed recommendation rankings
+- `GET /api/v1/anime/{anime_id}/related` — related-anime results
+- `GET /api/v1/taxonomy` — recommendation reason tags
+- `GET /api/health` — API health
+
+Pipeline endpoints return empty results with a `not_built` source status until exports exist.
+
+## Run tests
 
 ```bash
 backend/.venv/bin/python -m pytest tests -v
 ```
 
-## Data and permissions
+## Data permissions and safety
 
-The project is designed to use metadata and recommendation information only when its use is permitted.
-
-- Source approval must be reviewed before production ingestion.
-- User submissions require consent and moderation.
-- Unverified sources must not be treated as approved.
-- Demo records are not real catalogue entries.
-- Streaming availability should use legitimate, authorised providers.
+- Use metadata and recommendation material only when its use is permitted.
+- Independently review source terms, licences, and applicable requirements.
+- The internal source registry is a safeguard, not proof of legal permission.
+- User submissions require consent, moderation, privacy protections, and withdrawal controls.
+- Do not treat synthetic fixtures or demo records as real community evidence.
+- Streaming availability must point to legitimate, authorised providers.
 - This project does not host or distribute anime video files.
-
-The source registry is an internal project safeguard, not proof of legal permission. Each source still requires independent review of its terms, licences, and applicable requirements.
 
 ## Current limitations
 
-- The catalogue currently uses fictional demo records.
-- Persistent user accounts are not implemented.
-- Saved anime are not yet stored in a database.
-- Public submission workflows need stronger consent, privacy, moderation, and withdrawal controls.
-- Production data sources have not yet been approved.
-- Deployment and production security reviews remain outstanding.
-
-## Development
-
-This repository is actively evolving. Features and architecture may change as the project develops.
+Persistent user accounts, PostgreSQL storage, production-approved data sources, public submission workflows, deployment, and production security reviews are not implemented.
