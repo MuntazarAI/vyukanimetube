@@ -8,6 +8,8 @@ The project tracks public upload feeds from these India-focused official distrib
 - Muse India - Best Anime Collection: https://www.youtube.com/@MuseINCollection
 - Ani-One India: https://www.youtube.com/@AniOneIN
 - Ani-Mi Asia: https://www.youtube.com/@AnimiforAsia (selected titles only; check each video's territory announcement)
+- Anime! on TMS Official Channel: https://www.youtube.com/@AnimeonTMSOfficialChannel (studio channel; check each video's India rights and availability)
+- GUNDAM CHANNEL INTL: https://www.youtube.com/@GundamInfo (franchise channel; check each video's India rights and availability)
 
 Channel identity is only a discovery starting point. A channel's verified status does not automatically approve every video for embedding or guarantee that every upload is an anime episode.
 
