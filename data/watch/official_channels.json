@@ -62,5 +62,13 @@
     "channel_url": "https://www.youtube.com/channel/UCZjhrVS3D4zYiNlTbNqPTWQ",
     "region_hint": "India and selected Asian territories; per-video check required",
     "source_evidence_url": "https://www.sunrise-world.net/news/news_ttl.php?offset=1640&title_id=0"
+  },
+  {
+    "id": "ani-mi-asia",
+    "name": "Ani-Mi Asia",
+    "channel_id": "UCqyqBNOAlZgJ3dQoDSCbCjQ",
+    "channel_url": "https://www.youtube.com/@AnimiforAsia",
+    "region_hint": "Asia distributor; India is listed for selected titles only; per-video territory check required",
+    "source_evidence_url": "https://www.medialink.com.hk/en/Anione.aspx"
   }
 ]
