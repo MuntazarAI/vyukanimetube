@@ -71,3 +71,21 @@ def test_feed_discovery_uses_archive_when_api_key_is_set(monkeypatch):
     )
     result = pipeline_watch_discovery.fetch_channel_feed("channel123")
     assert result[0]["title"] == "Archive video"
+
+
+
+def test_discovery_catalog_adds_suggested_categories(tmp_path, monkeypatch):
+    path = tmp_path / "candidates.json"
+    path.write_text(json.dumps({
+        "candidates": [
+            {"video_id": "abcdefghijk", "title": "Mobile Suit Gundam"},
+            {"video_id": "bcdefghijkl", "title": "Untitled upload"},
+        ],
+    }), encoding="utf-8")
+    monkeypatch.setattr(watch_discovery, "CANDIDATES_PATH", path)
+
+    result = watch_discovery.load_discovered_candidates()
+    assert "Mecha" in result["candidates"][0]["categories"]
+    assert result["candidates"][0]["category_source"] == "title_keyword_suggestion"
+    assert result["candidates"][1]["categories"] == []
+    assert result["candidates"][1]["category_source"] == "unclassified"

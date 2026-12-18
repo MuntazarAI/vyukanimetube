@@ -23,6 +23,8 @@ interface DiscoveredCandidate {
   source_url: string
   published_at?: string
   discovery_status: string
+  categories?: string[]
+  category_source?: string
   technical_review?: { checked_at?: string; technical_pass?: boolean; manual_review_required?: boolean }
 }
 
@@ -42,6 +44,7 @@ export default function WatchSection() {
   const [selected, setSelected] = useState<WatchEpisode | null>(null)
   const [candidates, setCandidates] = useState<DiscoveredCandidate[]>([])
   const [subtitleLanguage, setSubtitleLanguage] = useState('off')
+  const [selectedCategory, setSelectedCategory] = useState('All')
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
   useEffect(() => {
@@ -78,6 +81,9 @@ export default function WatchSection() {
 
     return () => controller.abort()
   }, [])
+
+  const availableCategories = Array.from(new Set(candidates.flatMap(candidate => candidate.categories ?? []))).sort()
+  const visibleCandidates = candidates.filter(candidate => selectedCategory === 'All' || (candidate.categories ?? []).includes(selectedCategory) || (selectedCategory === 'Unclassified' && !candidate.categories?.length))
 
   const embedUrl = selected
     ? `${selected.embed_url}${selected.embed_url.includes('?') ? '&' : '?'}cc_load_policy=${subtitleLanguage === 'off' ? '0' : '1'}${subtitleLanguage === 'off' ? '' : `&cc_lang_pref=${encodeURIComponent(subtitleLanguage)}`}`
@@ -180,8 +186,21 @@ export default function WatchSection() {
         {candidates.length === 0 ? (
           <div className="empty-state">No channel feed has been scanned yet. Run the discovery command to populate this list.</div>
         ) : (
-          <div className="discovery-grid">
-            {candidates.map(candidate => (
+          <>
+            <div className="genre-list discovery-category-filter" aria-label="Filter discovered uploads by suggested category">
+              <button className={selectedCategory === 'All' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setSelectedCategory('All')}>All ({candidates.length})</button>
+              {availableCategories.map(category => (
+                <button className={selectedCategory === category ? 'genre-chip selected' : 'genre-chip'} key={category} onClick={() => setSelectedCategory(category)}>
+                  {category} ({candidates.filter(candidate => (candidate.categories ?? []).includes(category)).length})
+                </button>
+              ))}
+              <button className={selectedCategory === 'Unclassified' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setSelectedCategory('Unclassified')}>
+                Unclassified ({candidates.filter(candidate => !candidate.categories?.length).length})
+              </button>
+            </div>
+            <p className="muted-note">Categories are suggested from upload titles and may be incomplete. Confirm genres against trusted anime metadata before treating them as official.</p>
+            <div className="discovery-grid">
+            {visibleCandidates.map(candidate => (
               <a
                 className="discovery-card"
                 key={candidate.video_id}
@@ -195,10 +214,13 @@ export default function WatchSection() {
                   loading="lazy"
                 />
                 <span className="discovery-card-title">{candidate.title}</span>
+                {candidate.categories?.length ? <div className="reason-tags">{candidate.categories.map(category => <span key={category}>{category}</span>)}</div> : <div className="reason-tags"><span>Unclassified</span></div>}
                 <small>{candidate.channel_name || 'Official channel'} · {candidate.technical_review?.technical_pass ? 'Technical checks passed · manual review required' : candidate.technical_review?.checked_at ? 'Not cleared for embedding' : 'Technical checks pending'}</small>
               </a>
             ))}
-          </div>
+            {visibleCandidates.length === 0 && <div className="empty-state">No discovered uploads match this category yet.</div>}
+            </div>
+          </>
         )}
       </div>
     </section>
