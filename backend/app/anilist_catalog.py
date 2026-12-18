@@ -140,3 +140,95 @@ def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: i
     }
     _CACHE[key] = (now, result)
     return result
+
+
+_RELATIONS_QUERY = """
+query ($id: Int) {
+  Media(id: $id, type: ANIME) {
+    id
+    relations {
+      edges {
+        relationType(version: 2)
+        node {
+          id
+          type
+          title { romaji english native }
+          format
+          seasonYear
+          coverImage { large extraLarge }
+          siteUrl
+        }
+      }
+    }
+  }
+}
+"""
+
+
+def get_anime_relations(anime_id: int) -> dict[str, Any]:
+    """Return AniList's explicitly recorded anime-to-anime franchise relations."""
+    if isinstance(anime_id, bool) or not isinstance(anime_id, int) or anime_id < 1:
+        raise ValueError("AniList anime ID must be a positive integer.")
+    body = json.dumps({"query": _RELATIONS_QUERY, "variables": {"id": anime_id}}).encode("utf-8")
+    request = Request(
+        API_URL,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "VyukAnimeTube/0.1 (read-only anime discovery)",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=12) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+        raise RuntimeError("AniList franchise metadata is temporarily unavailable.") from exc
+    if payload.get("errors"):
+        raise RuntimeError("AniList could not complete the franchise metadata query.")
+    media = (payload.get("data") or {}).get("Media")
+    if not isinstance(media, dict):
+        raise RuntimeError("AniList returned an unexpected franchise response.")
+
+    related = []
+    seen = set()
+    edges = ((media.get("relations") or {}).get("edges") or [])
+    for edge in edges:
+        if not isinstance(edge, dict):
+            continue
+        node = edge.get("node") or {}
+        if not isinstance(node, dict) or node.get("type") != "ANIME":
+            continue
+        related_id = node.get("id")
+        if not isinstance(related_id, int) or related_id in seen:
+            continue
+        titles = node.get("title") or {}
+        title = titles.get("english") or titles.get("romaji") or titles.get("native")
+        if not isinstance(title, str) or not title.strip():
+            continue
+        cover = node.get("coverImage") or {}
+        related.append({
+            "id": f"anilist-{related_id}",
+            "source_id": str(related_id),
+            "title": title.strip(),
+            "alternative_titles": [
+                value for value in (titles.get("romaji"), titles.get("native"))
+                if isinstance(value, str) and value.strip() and value.strip() != title.strip()
+            ],
+            "relation_type": edge.get("relationType") if isinstance(edge.get("relationType"), str) else "OTHER",
+            "format": node.get("format"),
+            "release_year": node.get("seasonYear"),
+            "cover_image": cover.get("extraLarge") or cover.get("large"),
+            "metadata_source": "AniList",
+            "source_url": node.get("siteUrl") or f"https://anilist.co/anime/{related_id}",
+            "rights_status": "metadata_only",
+        })
+        seen.add(related_id)
+    return {
+        "anime_id": str(anime_id),
+        "count": len(related),
+        "related": related,
+        "source": "anilist_relations",
+        "notice": "Franchise relationships are metadata only and do not grant video rights or playback permission.",
+    }
