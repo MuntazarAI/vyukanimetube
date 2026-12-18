@@ -39,9 +39,14 @@ def get_anime_detail(anime_id: str, region_code: str = "IN") -> dict[str, Any] |
         (item for item in catalog.seasons if item.anime_id == anime_id),
         key=lambda item: (item.order_index, item.title.casefold()),
     )
+    season_order = {item.id: item.order_index for item in seasons}
     episodes = sorted(
         (item for item in catalog.episodes if item.anime_id == anime_id),
-        key=lambda item: (item.season_id or "", item.episode_number, item.title.casefold()),
+        key=lambda item: (
+            season_order.get(item.season_id, 0),
+            item.episode_number,
+            item.title.casefold(),
+        ),
     )
     episode_ids = {item.id for item in episodes}
     offers = [
