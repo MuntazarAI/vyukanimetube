@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface PlayerProgress { seconds: number; duration: number }
 interface ProgressPlayerProps {
@@ -57,6 +57,10 @@ function getVideoId(url: string) {
 
 export default function ProgressPlayer({ embedUrl, title, initialTime, onProgress }: ProgressPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const onProgressRef = useRef(onProgress)
+  const initialTimeRef = useRef(initialTime)
+  const [apiFailed, setApiFailed] = useState(false)
+  onProgressRef.current = onProgress
   useEffect(() => {
     let parsed: URL
     try { parsed = new URL(embedUrl) } catch { return }
@@ -71,7 +75,7 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
       const seconds = player.getCurrentTime()
       const duration = player.getDuration()
       if (Number.isFinite(seconds) && Number.isFinite(duration) && duration > 0) {
-        onProgress({ seconds: Math.max(0, seconds), duration })
+        onProgressRef.current({ seconds: Math.max(0, seconds), duration })
       }
     }
     loadYouTubeApi().then(YT => {
@@ -86,7 +90,7 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
         },
         events: {
           onReady: () => {
-            if (initialTime > 10) player?.seekTo(initialTime, true)
+            if (initialTimeRef.current > 10) player?.seekTo(initialTimeRef.current, true)
             interval = window.setInterval(reportProgress, 5000)
           },
           onStateChange: event => {
@@ -94,19 +98,19 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
           },
         },
       })
-    }).catch(() => { /* Keep the rest of the catalogue usable if the API is unavailable. */ })
+    }).catch(() => { setApiFailed(true) })
     return () => {
       disposed = true
       if (interval) window.clearInterval(interval)
       reportProgress()
       player?.destroy()
     }
-  }, [embedUrl, initialTime, onProgress])
+  }, [embedUrl])
 
   const videoId = getVideoId(embedUrl)
   let isYouTube = false
   try { isYouTube = /(^|\.)youtube\.com$/.test(new URL(embedUrl).hostname) && Boolean(videoId) } catch { /* invalid URL */ }
-  if (!isYouTube) {
+  if (!isYouTube || apiFailed) {
     return <iframe className="watch-player" src={embedUrl} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
   }
   return <div className="watch-player youtube-player" ref={containerRef} title={title} />
