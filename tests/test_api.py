@@ -4,9 +4,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from app import catalog, metadata_catalog
+from app import catalog, metadata_catalog, watch_catalog
 from app.main import (
     get_metadata_catalog,
+    get_watch_episodes,
     get_recommendation_rankings,
     get_related_anime,
     get_recommendation_taxonomy,
@@ -164,3 +165,39 @@ def test_metadata_catalog_returns_empty_when_registry_is_missing(tmp_path, monke
     monkeypatch.setattr(metadata_catalog, "PROCESSED_DIR", tmp_path / "processed")
 
     assert get_metadata_catalog()["anime"] == []
+
+
+
+def test_watch_endpoint_returns_empty_until_episodes_are_approved(tmp_path, monkeypatch):
+    monkeypatch.setattr(watch_catalog, "WATCH_PATH", tmp_path / "episodes.json")
+
+    response = get_watch_episodes()
+
+    assert response == {
+        "count": 0,
+        "episodes": [],
+        "source": "no_approved_video_sources",
+    }
+
+
+def test_watch_endpoint_exposes_only_valid_approved_episodes(tmp_path, monkeypatch):
+    source = tmp_path / "episodes.json"
+    source.write_text(json.dumps([{
+        "id": "episode-1",
+        "anime_title": "Example Anime",
+        "episode_number": 1,
+        "episode_title": "The Beginning",
+        "provider": "youtube",
+        "youtube_video_id": "abcdefghijk",
+        "channel_name": "Official Channel",
+        "approved": True,
+        "rights_reviewed": True,
+        "official_channel": True,
+    }]), encoding="utf-8")
+    monkeypatch.setattr(watch_catalog, "WATCH_PATH", source)
+
+    response = get_watch_episodes()
+
+    assert response["count"] == 1
+    assert response["source"] == "approved_video_sources"
+    assert response["episodes"][0]["id"] == "episode-1"
