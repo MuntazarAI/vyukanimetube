@@ -66,7 +66,7 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
     let parsed: URL
     try { parsed = new URL(embedUrl) } catch { return }
     const videoId = getVideoId(embedUrl)
-    const isYouTube = /(^|\.)youtube\.com$/.test(parsed.hostname) && Boolean(videoId)
+    const isYouTube = /(^|\.)youtube(?:-nocookie)?\.com$/.test(parsed.hostname) && Boolean(videoId)
     if (!isYouTube || !containerRef.current) return
     let player: YouTubePlayer | undefined
     let interval = 0
@@ -110,7 +110,7 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
 
   const videoId = getVideoId(embedUrl)
   let isYouTube = false
-  try { isYouTube = /(^|\.)youtube\.com$/.test(new URL(embedUrl).hostname) && Boolean(videoId) } catch { /* invalid URL */ }
+  try { isYouTube = /(^|\.)youtube(?:-nocookie)?\.com$/.test(new URL(embedUrl).hostname) && Boolean(videoId) } catch { /* invalid URL */ }
   if (!isYouTube || apiFailed) {
     return <iframe className="watch-player" src={embedUrl} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
   }
