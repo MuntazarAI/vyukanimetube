@@ -223,6 +223,7 @@ function App() {
 
   useEffect(() => { try { localStorage.setItem('vyuk-watchlist', JSON.stringify(saved)) } catch { /* storage unavailable */ } }, [saved])
   const featured = metadataAnime.find(item => item.banner_image) ?? metadataAnime[0]
+  const savedItems = [...metadataAnime.filter(item => saved.includes(item.id)), ...anime.filter(item => saved.includes(item.id))]
 
   function toggleSaved(id: string) {
     setSaved(current =>
@@ -575,8 +576,9 @@ function App() {
                 <Bookmark size={18} style={{ color: '#67e8f9', verticalAlign: 'middle', marginRight: 8 }} />
                 My collection
               </h2>
-              <p>Your saved anime and browser-local watch history.</p>
+              <p>Your saved anime, ready to revisit.</p>
             </div>
+            <span className="pipeline-status">{savedItems.length} SAVED</span>
           </div>
           <div className="library-backup-actions">
             <button className="secondary-button" onClick={exportLibrary}>Export library backup</button>
@@ -585,29 +587,38 @@ function App() {
           </div>
           {libraryMessage && <p className="library-backup-message" role="status">{libraryMessage}</p>}
 
-          {[...anime, ...metadataAnime].filter(item => saved.includes(item.id)).length > 0 ? (
-            <div className="genre-list">
-              {[...anime, ...metadataAnime].filter(item => saved.includes(item.id)).map(item => (
-                <button
-                  className="genre-chip selected"
-                  key={item.id}
-                  onClick={() => toggleSaved(item.id)}
-                  title="Remove from your collection"
-                >
-                  <Check size={12} />
-                  {item.title}
-                </button>
-              ))}
+          {savedItems.length > 0 ? (
+            <div className="anime-grid library-anime-grid">
+              {savedItems.map(item => {
+                const isMetadata = 'metadata_source' in item
+                const cover = isMetadata ? item.cover_image : undefined
+                const year = isMetadata ? item.release_year : item.year
+                return (
+                  <article className="anime-card library-anime-card" key={item.id}>
+                    <div className="poster library-poster" style={{ '--poster': isMetadata ? '#23252b' : item.color } as CSSProperties}>
+                      {cover
+                        ? <img className="library-cover" src={cover} alt={item.title + ' poster'} loading="lazy" />
+                        : <div className="poster-symbol">{isMetadata ? 'アニメ' : item.symbol}</div>}
+                      <div className="poster-label">{item.title.toUpperCase()}</div>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{isMetadata ? [year, item.format, (item.genres ?? []).slice(0, 2).join(' · ')].filter(Boolean).join(' · ') : `${item.genre} · ${year} · DEMO`}</p>
+                    <div className="library-card-actions">
+                      {isMetadata && <button className="secondary-button" onClick={() => { setDetailAnime(item); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Details</button>}
+                      <button className="secondary-button" onClick={() => toggleSaved(item.id)}><Check size={12} /> Remove</button>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           ) : (
-            <p style={{ color: '#777689', fontSize: 12, marginTop: 18 }}>
-              Your collection is empty. Save anime from Discover to see them here.
-            </p>
+            <div className="empty-state">
+              <Bookmark size={22} />
+              <strong>Your collection is empty.</strong>
+              <p>Save anime from Browse anime to build your personal shelf.</p>
+            </div>
           )}
-
-          <p style={{ color: '#777689', fontSize: 11, marginTop: 13 }}>
-            {saved.length} titles saved on this device.
-          </p>
+          <p className="library-device-note">{savedItems.length} titles saved on this device. Your collection stays in this browser unless you export a backup.</p>
         </section>
 
         <div className="status-strip">

@@ -519,3 +519,13 @@ body { background:#000; }
 .library-backup-actions { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 8px; }
 .library-import-input { display:none; }
 .library-backup-message { color:#aaa8ba; font-size:11px; line-height:1.6; }
+
+/* My Collection poster shelf */
+.library-anime-grid { grid-auto-columns:clamp(140px,17vw,205px); }
+.library-anime-card { cursor:default; }
+.library-poster { background:var(--poster); }
+.library-cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.library-card-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+.library-card-actions .secondary-button { padding:8px 10px; font-size:10px; }
+.library-device-note { margin-top:15px; color:#777689; font-size:10px; line-height:1.6; }
+@media(max-width:600px) { .library-anime-grid { grid-auto-columns:145px; } }
