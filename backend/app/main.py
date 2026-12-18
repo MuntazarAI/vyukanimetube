@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.catalog import load_rankings, load_related, load_taxonomy
+from app.metadata_catalog import load_approved_metadata_catalog
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "anime_catalog.json"
@@ -58,6 +59,16 @@ def get_catalog():
         "source": "demo_seed" if any(
             item.get("is_demo") for item in anime
         ) else "catalog",
+    }
+
+
+@app.get("/api/v1/metadata/catalog")
+def get_metadata_catalog():
+    anime = load_approved_metadata_catalog()
+    return {
+        "count": len(anime),
+        "anime": anime,
+        "source": "approved_metadata" if anime else "no_approved_metadata",
     }
 
 
