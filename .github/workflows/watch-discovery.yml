@@ -1,0 +1,33 @@
+name: Refresh official YouTube discovery
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Discover latest uploads from official channels
+        run: python pipeline/watch_discovery.py
+      - name: Save updated discovery queue
+        run: |
+          if git diff --quiet -- data/watch/discovered_candidates.json; then
+            echo "No new uploads found."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/watch/discovered_candidates.json
+          git commit -m "Refresh official YouTube discovery queue"
+          git push
