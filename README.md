@@ -86,12 +86,13 @@ To serve exports from another directory, set `VYUK_DATA_DIR` before starting the
 ## Data-engine API
 
 - `GET /api/v1/catalog` — current catalogue (demo seed fallback)
+- `GET /api/v1/metadata/catalog` — metadata records from production-approved sources only
 - `GET /api/v1/recommendations/rankings` — processed recommendation rankings
 - `GET /api/v1/anime/{anime_id}/related` — related-anime results
 - `GET /api/v1/taxonomy` — recommendation reason tags
 - `GET /api/health` — API health
 
-Pipeline endpoints return empty results with a `not_built` source status until exports exist.
+Pipeline endpoints return empty results with a `not_built` source status until exports exist. The metadata catalogue returns `no_approved_metadata` until at least one metadata source is explicitly approved in the source registry. Pending sources are never exposed by this endpoint.
 
 ## Run tests
 
