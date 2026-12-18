@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      # Comma-separated exact frontend origins. Change to your real domain(s).
+      VYUK_CORS_ORIGINS: "https://vyukanimetube.com,https://www.vyukanimetube.com,http://localhost:5173"
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        # Empty = same-origin /api via nginx proxy (production default).
+        VITE_API_BASE_URL: ""
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

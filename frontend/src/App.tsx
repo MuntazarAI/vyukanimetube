@@ -103,6 +103,7 @@ function App() {
   const [libraryMessage, setLibraryMessage] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const [searchFocused, setSearchFocused] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -376,12 +377,12 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">
+        <button className="brand brand-button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="VyukAnimeTube home">
           <div className="brand-mark">
             <Play size={19} fill="currentColor" />
           </div>
           <div>VYUK<span>ANIME</span>TUBE</div>
-        </div>
+        </button>
 
         <nav className="nav-links" aria-label="Primary">
           <button className="active" onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>New</button>
@@ -403,15 +404,36 @@ function App() {
           <form
             className="topbar-search"
             role="search"
-            onSubmit={event => { event.preventDefault(); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}
+            onSubmit={event => { event.preventDefault(); setSearchFocused(false); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}
           >
             <Search size={16} />
             <input
               value={query}
               onChange={event => { setQuery(event.target.value); setDiscoveryPage(1) }}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
               placeholder="Search anime..."
               aria-label="Search anime"
             />
+            {query.trim() && searchFocused && (
+              <div className="search-suggestions" aria-label="Search suggestions">
+                {discoveryAnime.slice(0, 6).map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="search-suggestion"
+                    onMouseDown={event => { event.preventDefault(); setSearchFocused(false); setDetailAnime(item) }}
+                  >
+                    {item.cover_image && <img src={item.cover_image} alt="" loading="lazy" />}
+                    <span>
+                      <strong>{item.title}</strong>
+                      <small>{[item.release_year, item.format, item.episodes ? `${item.episodes} episodes` : null].filter(Boolean).join(' · ')}</small>
+                    </span>
+                  </button>
+                ))}
+                {discoveryAnime.length === 0 && <p className="search-suggestion-empty">No matches — press Enter to browse catalogue</p>}
+              </div>
+            )}
           </form>
           <button className="icon-button topbar-search-toggle" aria-label="Search" aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen(value => !value)}>
             <Search size={17} />
