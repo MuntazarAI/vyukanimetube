@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, X } from 'lucide-react'
-import ProgressPlayer from './ProgressPlayer'
+import ProgressPlayer, { PlayerErrorBoundary } from './ProgressPlayer'
 import { API_ROOT } from './config'
 
 interface WatchEpisode {
@@ -262,6 +262,8 @@ export default function WatchSection() {
         .filter(item => item.anime_id === selected.anime_id && item.season_id === selected.season_id && item.episode_number === selected.episode_number)
         .sort((a, b) => audioPreferenceRank(a) - audioPreferenceRank(b))
     : []
+  const effectiveSeriesId = seriesFilter || selected?.anime_id || ''
+  const activeSeasonFilter = seriesFilter ? seasonFilter : ''
   const nextEpisode = activeIndex >= 0 ? activeSeries[activeIndex + 1] : undefined
   const prevEpisode = activeIndex > 0 ? activeSeries[activeIndex - 1] : undefined
   const selectedSavedProgress = selected ? progress[selected.id] : undefined
@@ -319,25 +321,19 @@ export default function WatchSection() {
     })
     .sort((a, b) => (progress[b.id]?.updatedAt ?? 0) - (progress[a.id]?.updatedAt ?? 0))
     .slice(0, 8)
-  const newEpisodeGroups = (() => {
-    const byDay = new Map<string, WatchEpisode[]>()
+  const newEpisodesByAnime = (() => {
+    const byAnime = new Map<string, WatchEpisode[]>()
     const sorted = episodes
       .filter(episode => episode.air_date)
-      .sort((a, b) => (b.air_date ?? '').localeCompare(a.air_date ?? '') || b.episode_number - a.episode_number)
+      .sort((a, b) => (b.air_date ?? '').localeCompare(a.air_date ?? '') || audioPreferenceRank(a) - audioPreferenceRank(b))
     for (const episode of sorted) {
-      const day = episode.air_date ?? ''
-      byDay.set(day, [...(byDay.get(day) ?? []), episode])
+      const current = byAnime.get(episode.anime_id) ?? []
+      current.push(episode)
+      byAnime.set(episode.anime_id, current)
     }
-    const localDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-    const today = localDay(new Date())
-    const yesterdayDate = new Date()
-    yesterdayDate.setDate(yesterdayDate.getDate() - 1)
-    const yesterday = localDay(yesterdayDate)
-    return [...byDay.entries()].slice(0, 3).map(([day, items]) => ({
-      day,
-      label: day === today ? 'Today' : day === yesterday ? 'Yesterday' : new Date(day + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }),
-      items: items.slice(0, 6),
-    }))
+    return [...byAnime.entries()]
+      .map(([id, items]) => ({ id, title: items[0].anime_title, latest: items[0].air_date ?? '', items: items.slice(0, 6) }))
+      .sort((a, b) => b.latest.localeCompare(a.latest))
   })()
   const embedUrl = selected
     ? `${selected.embed_url}${selected.embed_url.includes('?') ? '&' : '?'}cc_load_policy=${subtitleLanguage === 'off' ? '0' : '1'}${subtitleLanguage === 'off' ? '' : `&cc_lang_pref=${encodeURIComponent(subtitleLanguage)}`}`
@@ -385,19 +381,19 @@ export default function WatchSection() {
           </div>
         </div>
       )}
-      {newEpisodeGroups.length > 0 && (
+      {newEpisodesByAnime.length > 0 && (
         <div className="continue-watching-shelf" aria-label="New episodes">
           <h3>New episodes</h3>
-          {newEpisodeGroups.map(group => (
-            <div key={group.day}>
-              <h4 className="new-episodes-day">{group.label}</h4>
+          {newEpisodesByAnime.map(group => (
+            <div key={group.id}>
+              <h4 className="new-episodes-day">{group.title}<small className="new-episodes-date"> · Latest {group.latest}</small></h4>
               <div className="continue-watching-items">
                 {group.items.map(episode => (
                   <button className="continue-watching-card" key={episode.id} onClick={() => chooseEpisode(episode)}>
                     {episode.poster_url && <img src={episode.poster_url} alt="" />}
                     <span className="continue-watching-copy">
-                      <strong>{episode.anime_title}</strong>
-                      <small>{episode.season_title} · EP {episode.episode_number} · {episode.air_date}</small>
+                      <strong>{episode.season_title} · EP {episode.episode_number}</strong>
+                      <small>{cleanVideoTitle(episode.episode_title)} · {episode.air_date}</small>
                     </span>
                   </button>
                 ))}
@@ -412,14 +408,27 @@ export default function WatchSection() {
           {selected && (
           <div className="watch-player-wrap">
             <div className="player-frame">
-              <ProgressPlayer
+              <PlayerErrorBoundary
                 key={selected.id}
-                embedUrl={embedUrl}
-                title={selected.anime_title + ' episode ' + selected.episode_number}
-                initialTime={progress[selected.id]?.seconds ?? 0}
-                onProgress={next => saveProgress(selected, next)}
-                posterUrl={selected.poster_url}
-              />
+                fallback={(
+                  <div className="watch-player unavailable-player">
+                    {selected.poster_url && <img src={selected.poster_url} alt="" />}
+                    <div className="unavailable-copy">
+                      <strong>This episode video is unavailable from the official source right now.</strong>
+                      <a href={selected.source_url} target="_blank" rel="noreferrer">Open official source</a>
+                    </div>
+                  </div>
+                )}
+              >
+                <ProgressPlayer
+                  key={selected.id}
+                  embedUrl={embedUrl}
+                  title={selected.anime_title + ' episode ' + selected.episode_number}
+                  initialTime={progress[selected.id]?.seconds ?? 0}
+                  onProgress={next => saveProgress(selected, next)}
+                  posterUrl={selected.poster_url}
+                />
+              </PlayerErrorBoundary>
               {showUpNext && nextEpisode && (
                 <button className="up-next-card" onClick={() => chooseEpisode(nextEpisode)}>
                   <span>UP NEXT</span>
@@ -494,12 +503,12 @@ export default function WatchSection() {
             <h3>Series library · {groupedEpisodes.length}</h3>
             <div className="watch-library-toolbar" id="watch-library-list">
               <label className="watch-search"><Search size={17} /><input aria-label="Search playable episodes" placeholder="Search playable anime" value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} /></label>
-              <label className="watch-sort"><span>Series</span><select value={seriesFilter} onChange={event => { setSeriesFilter(event.target.value); setSeasonFilter('') }}><option value="">All series</option>{groupedEpisodes.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}</select></label>
+              <label className="watch-sort"><span>Series</span><select value={effectiveSeriesId} onChange={event => { setSeriesFilter(event.target.value); setSeasonFilter('') }}><option value="">All series</option>{groupedEpisodes.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}</select></label>
               {seriesFilter && <label className="watch-sort"><span>Season</span><select value={seasonFilter} onChange={event => setSeasonFilter(event.target.value)}><option value="">All seasons</option>{Array.from(new Map(episodes.filter(ep => ep.anime_id === seriesFilter).map(ep => [ep.season_id || '__none', ep.season_title])).entries()).map(([id, title]) => <option key={id} value={id}>{title}</option>)}</select></label>}
             </div>
             {groupedEpisodes.map(group => {
-              if (seriesFilter && group.id !== seriesFilter) return null
-              const matching = group.episodes.filter(episode => (!seasonFilter || (episode.season_id || '__none') === seasonFilter) && visibleEpisodes.some(visible => visible.id === episode.id))
+              if (effectiveSeriesId && group.id !== effectiveSeriesId) return null
+              const matching = group.episodes.filter(episode => (!activeSeasonFilter || (episode.season_id || '__none') === activeSeasonFilter) && visibleEpisodes.some(visible => visible.id === episode.id))
               if (!matching.length) return null
               return (
                 <div className="episode-series" key={group.id}>

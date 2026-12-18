@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { Component, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+
+export class PlayerErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? this.props.fallback : this.props.children }
+}
 
 interface PlayerProgress { seconds: number; duration: number }
 interface ProgressPlayerProps {
@@ -71,21 +78,30 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
     const videoId = getVideoId(embedUrl)
     const isYouTube = /(^|\.)youtube(?:-nocookie)?\.com$/.test(parsed.hostname) && Boolean(videoId)
     if (!isYouTube || !containerRef.current) return
+    const container = containerRef.current
     let player: YouTubePlayer | undefined
+    let playerTarget: HTMLDivElement | undefined
     let interval = 0
     let disposed = false
     const reportProgress = () => {
       if (!player) return
-      const seconds = player.getCurrentTime()
-      const duration = player.getDuration()
-      if (Number.isFinite(seconds) && Number.isFinite(duration) && duration > 0) {
-        onProgressRef.current({ seconds: Math.max(0, seconds), duration })
-      }
+      try {
+        const seconds = player.getCurrentTime()
+        const duration = player.getDuration()
+        if (Number.isFinite(seconds) && Number.isFinite(duration) && duration > 0) {
+          onProgressRef.current({ seconds: Math.max(0, seconds), duration })
+        }
+      } catch { /* player is in an error state or already destroyed */ }
     }
     loadYouTubeApi().then(YT => {
-      if (disposed || !containerRef.current) return
+      if (disposed || !container) return
       const params = parsed.searchParams
-      player = new YT.Player(containerRef.current, {
+      // YouTube replaces the element handed to YT.Player with its own iframe.
+      // Give it a disposable inner node so React's outer container stays intact.
+      const target = document.createElement('div')
+      container.appendChild(target)
+      playerTarget = target
+      player = new YT.Player(target, {
         videoId,
         playerVars: {
           autoplay: 0, controls: 1, enablejsapi: 1, origin: window.location.origin,
@@ -94,7 +110,9 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
         },
         events: {
           onReady: () => {
-            if (initialTimeRef.current > 10) player?.seekTo(initialTimeRef.current, true)
+            try {
+              if (initialTimeRef.current > 10) player?.seekTo(initialTimeRef.current, true)
+            } catch { /* seek unavailable for this player state */ }
             interval = window.setInterval(reportProgress, 5000)
           },
           onStateChange: event => {
@@ -108,7 +126,11 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
       disposed = true
       if (interval) window.clearInterval(interval)
       reportProgress()
-      player?.destroy()
+      try { player?.destroy() } catch { /* player already gone */ }
+      if (playerTarget && playerTarget.parentNode === container) {
+        container.removeChild(playerTarget)
+      }
+      container.replaceChildren()
     }
   }, [embedUrl])
 
