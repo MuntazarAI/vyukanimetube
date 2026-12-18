@@ -83,6 +83,7 @@ export default function WatchSection() {
   const [seriesFilter, setSeriesFilter] = useState('')
   const [seasonFilter, setSeasonFilter] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'title' | 'channel'>('newest')
+  const [technicalFilter, setTechnicalFilter] = useState<'all' | 'passed' | 'pending' | 'failed'>('all')
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
   useEffect(() => {
@@ -164,13 +165,14 @@ export default function WatchSection() {
     const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
     return candidates
       .filter(candidate => selectedCategory === 'All' || (selectedCategory === 'Unclassified' ? !candidate.categories?.length : (candidate.categories ?? []).includes(selectedCategory)))
+      .filter(candidate => technicalFilter === 'all' || (technicalFilter === 'passed' ? candidate.technical_review?.technical_pass === true : technicalFilter === 'pending' ? !candidate.technical_review?.checked_at : Boolean(candidate.technical_review?.checked_at) && candidate.technical_review?.technical_pass !== true))
       .filter(candidate => !normalizedQuery || [candidate.title, candidate.channel_name ?? '', ...(candidate.categories ?? [])].join(' ').toLocaleLowerCase().includes(normalizedQuery))
       .sort((a, b) => {
         if (sortOrder === 'title') return a.title.localeCompare(b.title)
         if (sortOrder === 'channel') return (a.channel_name ?? '').localeCompare(b.channel_name ?? '') || a.title.localeCompare(b.title)
         return (b.published_at ?? '').localeCompare(a.published_at ?? '')
       })
-  }, [candidates, selectedCategory, searchQuery, sortOrder])
+  }, [candidates, selectedCategory, searchQuery, sortOrder, technicalFilter])
 
   const groupedEpisodes = useMemo(() => {
     const groups = new Map<string, WatchEpisode[]>()
@@ -401,6 +403,12 @@ export default function WatchSection() {
                 </select>
               </label>
             </div>
+            <div className="genre-list discovery-category-filter" aria-label="Filter discovery by technical-check status">
+              <button className={technicalFilter === 'all' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setTechnicalFilter('all')}>All statuses ({candidates.length})</button>
+              <button className={technicalFilter === 'passed' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setTechnicalFilter('passed')}>Technical pass ({technicalPassed})</button>
+              <button className={technicalFilter === 'pending' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setTechnicalFilter('pending')}>Pending ({technicalPending})</button>
+              <button className={technicalFilter === 'failed' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setTechnicalFilter('failed')}>Failed ({technicalFailed})</button>
+            </div>
             <p className="watch-result-count">Showing {visibleCandidates.length} of {candidates.length} discovered uploads</p>
             <div className="genre-list discovery-category-filter" aria-label="Filter discovered uploads by suggested category">
               <button className={selectedCategory === 'All' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setSelectedCategory('All')}>All ({candidates.length})</button>
@@ -430,7 +438,9 @@ export default function WatchSection() {
                 />
                 <span className="discovery-card-title">{candidate.title}</span>
                 {candidate.categories?.length ? <div className="reason-tags">{candidate.categories.map(category => <span key={category}>{category}</span>)}</div> : <div className="reason-tags"><span>Unclassified</span></div>}
-                <small>{candidate.channel_name || 'Official channel'} · {candidate.technical_review?.technical_pass ? 'Technical checks passed · manual review required' : candidate.technical_review?.checked_at ? 'Technical checks failed · not playable' : 'Technical checks pending'}</small>
+                <small>{candidate.channel_name || 'Channel not identified'} · {candidate.published_at ? `Published ${new Date(candidate.published_at).toLocaleDateString()}` : 'Publication date unavailable'} · {candidate.technical_review?.technical_pass ? 'Technical checks passed · manual review required' : candidate.technical_review?.checked_at ? 'Technical checks failed · not playable' : 'Technical checks pending'}</small>
+                {candidate.technical_review?.checked_at && <small>Last technical check: {new Date(candidate.technical_review.checked_at).toLocaleString()}</small>}
+                {candidate.category_source && <small>Suggested categories: {candidate.category_source} · not independently verified</small>}
                 {candidate.technical_review?.technical_pass && (
                   <div className="candidate-review-note">
                     <strong>Still requires human review</strong>
