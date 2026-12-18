@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from pipeline.watch_categories import add_category_suggestions
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CANDIDATES_PATH = PROJECT_ROOT / "data" / "watch" / "discovered_candidates.json"
 
@@ -31,7 +33,7 @@ def load_discovered_candidates():
         if video_id in seen:
             continue
         seen.add(video_id)
-        valid.append(item)
+        valid.append(add_category_suggestions(item))
 
     return {
         "updated_at": payload.get("updated_at"),
