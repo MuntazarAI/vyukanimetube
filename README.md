@@ -8,6 +8,8 @@ A data-driven anime discovery platform focused on anime metadata, recommendation
 
 ## Architecture
 
+The platform is being developed as an anime-first modular monolith, with clear domain boundaries for catalog, discovery, availability, playback, and personal library. See [Platform Architecture](docs/PLATFORM_ARCHITECTURE.md) for the target design inspired by public Crunchyroll engineering practices and HackerTube's curated-discovery approach.
+
 ```text
 Permitted metadata + recommendation evidence
                   |
