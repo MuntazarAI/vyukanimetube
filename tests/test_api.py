@@ -4,9 +4,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from app import catalog, metadata_catalog, watch_catalog, watch_discovery
+from app import anilist_catalog, catalog, metadata_catalog, watch_catalog, watch_discovery
 from app.main import (
     get_metadata_catalog,
+    get_anime_discovery,
     get_watch_episodes,
     get_discovered_watch_candidates,
     get_recommendation_rankings,
@@ -244,3 +245,64 @@ def test_cors_origins_use_configured_values_and_remove_duplicates(monkeypatch):
         "https://app.example.com",
         "https://preview.example.com",
     ]
+
+
+
+def test_anilist_discovery_maps_metadata_without_granting_playback_rights(monkeypatch):
+    monkeypatch.setattr(anilist_catalog, "_CACHE", {})
+    monkeypatch.setattr(anilist_catalog, "_fetch_page", lambda *args: {
+        "pageInfo": {"hasNextPage": True},
+        "media": [{
+            "id": 21,
+            "title": {"english": "Example Series", "romaji": "Rei Example", "native": "例"},
+            "description": "A <b>sample</b> story &amp; adventure.",
+            "genres": ["Adventure", "Fantasy"],
+            "format": "TV",
+            "episodes": 12,
+            "status": "FINISHED",
+            "seasonYear": 2024,
+            "coverImage": {"large": "https://img.example/cover.jpg"},
+            "bannerImage": "https://img.example/banner.jpg",
+            "siteUrl": "https://anilist.co/anime/21",
+        }],
+    })
+
+    response = get_anime_discovery(search="Example", genre="", page=1, per_page=24)
+
+    assert response["count"] == 1
+    assert response["anime"][0]["id"] == "anilist-21"
+    assert response["anime"][0]["title"] == "Example Series"
+    assert response["anime"][0]["description"] == "A sample story & adventure."
+    assert response["anime"][0]["metadata_source"] == "AniList"
+    assert response["anime"][0]["rights_status"] == "metadata_only"
+    assert response["has_next_page"] is True
+    assert "rights" in response["notice"].lower()
+
+
+def test_anilist_discovery_clamps_pagination_and_caches(monkeypatch):
+    monkeypatch.setattr(anilist_catalog, "_CACHE", {})
+    calls = []
+    def fake_fetch(search, genre, page, per_page):
+        calls.append((search, genre, page, per_page))
+        return {"pageInfo": {"hasNextPage": False}, "media": []}
+    monkeypatch.setattr(anilist_catalog, "_fetch_page", fake_fetch)
+
+    first = anilist_catalog.discover_anime("  ", "", page=-5, per_page=500)
+    second = anilist_catalog.discover_anime("", "", page=1, per_page=50)
+
+    assert calls == [("", "", 1, 50)]
+    assert first == second
+    assert first["per_page"] == 50
+
+
+def test_anilist_discovery_returns_gateway_error_on_provider_failure(monkeypatch):
+    from fastapi import HTTPException
+    monkeypatch.setattr(anilist_catalog, "_CACHE", {})
+    monkeypatch.setattr(anilist_catalog, "_fetch_page", lambda *args: (_ for _ in ()).throw(RuntimeError("provider unavailable")))
+
+    try:
+        get_anime_discovery()
+    except HTTPException as exc:
+        assert exc.status_code == 502
+    else:
+        raise AssertionError("Expected AniList failure to become HTTP 502")
