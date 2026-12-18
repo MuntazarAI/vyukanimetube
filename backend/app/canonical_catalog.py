@@ -4,10 +4,11 @@ import os
 from pathlib import Path
 from typing import Any
 
+from pipeline.catalog.adapters import build_catalog_from_approved_episodes
 from pipeline.catalog.schema import CatalogStore
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CATALOG_PATH = Path(os.getenv(
+APPROVED_WATCH_PATH = Path(os.getenv(\n    "VYUK_APPROVED_WATCH_PATH",\n    PROJECT_ROOT / "data" / "watch" / "approved_episodes.json",\n))\nCATALOG_PATH = Path(os.getenv(
     "VYUK_CANONICAL_CATALOG_PATH",
     PROJECT_ROOT / "data" / "catalog" / "catalog.json",
 ))
@@ -64,4 +65,39 @@ def get_anime_detail(anime_id: str, region_code: str = "IN") -> dict[str, Any] |
         }),
         "region": region_code.strip().upper(),
         "source": "canonical_catalog",
+    }
+
+
+def load_approved_watch_catalog() -> tuple[CatalogStore, list[str]]:
+    """Build canonical viewing entities from the existing human-approved queue."""
+    try:
+        records = json.loads(APPROVED_WATCH_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return CatalogStore(), []
+    except (OSError, json.JSONDecodeError) as error:
+        return CatalogStore(), [f"Could not read approved watch records: {error}"]
+
+    if not isinstance(records, list):
+        return CatalogStore(), ["Approved watch records must be a JSON array."]
+    return build_catalog_from_approved_episodes(records)
+
+
+def get_approved_watch_catalog(region_code: str = "IN") -> dict[str, Any]:
+    """Return canonical entities and only offers playable in the requested region."""
+    catalog, rejected = load_approved_watch_catalog()
+    offers = [
+        offer.model_dump(mode="json")
+        for offer in catalog.provider_offers
+        if offer.is_playable_in(region_code)
+    ]
+    return {
+        "anime": [item.model_dump(mode="json") for item in catalog.anime],
+        "episodes": [item.model_dump(mode="json") for item in catalog.episodes],
+        "provider_offers": offers,
+        "playable_episode_ids": sorted({
+            offer["episode_id"] for offer in offers if offer.get("episode_id")
+        }),
+        "rejected_records": len(rejected),
+        "region": region_code.strip().upper(),
+        "source": "approved_watch_records" if catalog.episodes else "no_approved_watch_records",
     }
