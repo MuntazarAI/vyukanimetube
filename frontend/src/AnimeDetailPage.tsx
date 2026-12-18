@@ -413,7 +413,19 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
                   ? guide.seasons.map(season => ({ season, episodes: guide.episodes.filter(episode => episode.season_id === season.id) })).filter(group => group.episodes.length)
                   : [{ season: { id: 'all-episodes', anime_id: '', title: 'Episodes', season_number: null, order_index: 1 }, episodes: guide.episodes }]
                 return groups.map((group, groupIndex) => {
-                  const filtered = group.episodes.filter(episode => episodeFilter === 'all' ? true : episodeFilter === 'unwatched' ? progressState(episode).state !== 'watched' : progressState(episode).state === 'progress')
+                  const offerRank = (episode: CanonicalEpisode) => {
+                    const languages = offerByEpisode.get(episode.id)?.audio_languages ?? []
+                    if (languages.includes('ja')) return 0
+                    if (languages.includes('en')) return 1
+                    if (languages.includes('hi')) return 2
+                    return 3
+                  }
+                  const collapsedByNumber = new Map<number, CanonicalEpisode>()
+                  for (const episode of [...group.episodes].sort((a, b) => offerRank(a) - offerRank(b))) {
+                    if (!collapsedByNumber.has(episode.episode_number)) collapsedByNumber.set(episode.episode_number, episode)
+                  }
+                  const collapsedEpisodes = [...collapsedByNumber.values()].sort((a, b) => a.episode_number - b.episode_number)
+                  const filtered = collapsedEpisodes.filter(episode => episodeFilter === 'all' ? true : episodeFilter === 'unwatched' ? progressState(episode).state !== 'watched' : progressState(episode).state === 'progress')
                   const sorted = sortNewestFirst ? [...filtered].reverse() : filtered
                   const visibleCount = visibleCounts[group.season.id] ?? 12
                   const visible = sorted.slice(0, visibleCount)
@@ -424,7 +436,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
                         <button className="season-toggle-button" onClick={() => setCollapsedSeasons(prev => ({ ...prev, [group.season.id]: !prev[group.season.id] }))} aria-expanded={!collapsed}>
                           <span className="season-toggle-arrow">{collapsed ? '›' : '⌄'}</span> {group.season.title}
                         </button>
-                        <span>{group.episodes.length} episodes</span>
+                        <span>{collapsedEpisodes.length} episodes</span>
                         <div className="season-controls">
                           <button className="season-control-button" onClick={() => setSortNewestFirst(value => !value)}>{sortNewestFirst ? 'NEWEST FIRST' : 'OLDEST FIRST'}</button>
                           <button className="season-control-button" onClick={() => setEpisodeFilter(filter => filter === 'all' ? 'unwatched' : filter === 'unwatched' ? 'inprogress' : 'all')}>FILTER: {episodeFilter === 'all' ? 'ALL' : episodeFilter === 'unwatched' ? 'UNWATCHED' : 'IN PROGRESS'}</button>

@@ -71,6 +71,22 @@ function languageName(code: string) {
   return LANGUAGE_NAMES[code] ?? code.toUpperCase()
 }
 
+function audioPreferenceRank(episode: WatchEpisode) {
+  const languages = episode.audio_languages ?? []
+  if (languages.includes('ja')) return 0
+  if (languages.includes('en')) return 1
+  if (languages.includes('hi')) return 2
+  return 3
+}
+
+function cleanVideoTitle(title: string) {
+  return title
+    .replace(/^(\[[^\]]*\]\s*)+/, '')
+    .replace(/\s*\|\s*[^|]*$/, '')
+    .replace(/\s*【[^】]*】\s*$/, '')
+    .trim() || title
+}
+
 export default function WatchSection() {
   const [episodes, setEpisodes] = useState<WatchEpisode[]>([])
   const [pendingEpisodeId, setPendingEpisodeId] = useState('')
@@ -163,7 +179,7 @@ export default function WatchSection() {
         let lastId = ''
         try { lastId = localStorage.getItem('vyuk-last-episode') ?? '' } catch { lastId = '' }
         const resumed = approved.find(episode => episode.id === lastId)
-        const newest = [...approved].sort((a, b) => (b.air_date ?? '').localeCompare(a.air_date ?? ''))[0]
+        const newest = [...approved].sort((a, b) => (b.air_date ?? '').localeCompare(a.air_date ?? '') || audioPreferenceRank(a) - audioPreferenceRank(b))[0]
         setSelected(resumed ?? newest ?? null)
         setStatus(approved.length ? 'ready' : 'empty')
       })
@@ -211,11 +227,18 @@ export default function WatchSection() {
       current.push(episode)
       groups.set(episode.anime_id, current)
     }
-    return Array.from(groups.entries()).map(([id, items]) => ({
-      id,
-      title: items[0].anime_title,
-      episodes: items.sort((a, b) => a.season_order - b.season_order || a.episode_number - b.episode_number),
-    }))
+    return Array.from(groups.entries()).map(([id, items]) => {
+      const byEpisode = new Map<string, WatchEpisode>()
+      for (const episode of [...items].sort((a, b) => audioPreferenceRank(a) - audioPreferenceRank(b))) {
+        const key = `${episode.season_id}:${episode.episode_number}`
+        if (!byEpisode.has(key)) byEpisode.set(key, episode)
+      }
+      return {
+        id,
+        title: items[0].anime_title,
+        episodes: [...byEpisode.values()].sort((a, b) => a.season_order - b.season_order || a.episode_number - b.episode_number),
+      }
+    })
   }, [episodes])
 
   const visibleEpisodes = useMemo(() => {
@@ -228,11 +251,18 @@ export default function WatchSection() {
 
   const activeSeries = selected ? groupedEpisodes.find(group => group.id === selected.anime_id)?.episodes ?? [] : []
   const activeIndex = activeSeries.findIndex(episode => episode.id === selected?.id)
+  const selectedVersions = selected
+    ? episodes
+        .filter(item => item.anime_id === selected.anime_id && item.season_id === selected.season_id && item.episode_number === selected.episode_number)
+        .sort((a, b) => audioPreferenceRank(a) - audioPreferenceRank(b))
+    : []
   function chooseEpisode(episode: WatchEpisode) {
     setSelected(episode)
     setLastEpisode(episode.id)
     try { localStorage.setItem('vyuk-last-episode', episode.id) } catch { /* Storage unavailable */ }
-    setSubtitleLanguage('off')
+    const audio = episode.audio_languages ?? []
+    const subs = episode.subtitle_languages ?? []
+    setSubtitleLanguage(audio.includes('ja') && subs.includes('en') ? 'en' : subs.includes('hi') ? 'hi' : 'off')
   }
   const saveProgress = (episode: WatchEpisode, next: { seconds: number; duration: number }) => {
     if (next.duration <= 0) return
@@ -352,13 +382,14 @@ export default function WatchSection() {
               title={selected.anime_title + ' episode ' + selected.episode_number}
               initialTime={progress[selected.id]?.seconds ?? 0}
               onProgress={next => saveProgress(selected, next)}
+              posterUrl={selected.poster_url}
             />
             <div className="watch-now-details">
               <div className="watch-title-row">
                 {selected.poster_url && <img className="watch-poster" src={selected.poster_url} alt={selected.anime_title + ' official poster'} />}
                 <div>
                   <h3>{selected.anime_title}</h3>
-                  <p>{selected.season_title} · Episode {selected.episode_number}: {selected.episode_title}</p>
+                  <p>{selected.season_title} · Episode {selected.episode_number}: {cleanVideoTitle(selected.episode_title)}</p>
                 </div>
               </div>
               <a href={selected.source_url} target="_blank" rel="noreferrer">Open official source ↗</a>
@@ -368,6 +399,22 @@ export default function WatchSection() {
               <button className="genre-chip" disabled={activeIndex < 0 || activeIndex >= activeSeries.length - 1} onClick={() => chooseEpisode(activeSeries[activeIndex + 1])}>Next episode</button>
             </div>
             <div className="player-preferences">
+              {selectedVersions.length > 1 && (
+                <div className="audio-version-row" role="group" aria-label="Audio language">
+                  <span>Audio</span>
+                  {selectedVersions.map(version => (
+                    <button
+                      key={version.id}
+                      type="button"
+                      className={version.id === selected.id ? 'lang-version-button selected' : 'lang-version-button'}
+                      aria-pressed={version.id === selected.id}
+                      onClick={() => chooseEpisode(version)}
+                    >
+                      {version.audio_languages?.length ? version.audio_languages.map(languageName).join(' / ') : 'Default audio'}
+                    </button>
+                  ))}
+                </div>
+              )}
               <label>
                 <span>Subtitles</span>
                 <select
@@ -415,7 +462,7 @@ export default function WatchSection() {
                     >
                       {episode.poster_url && <img className="episode-thumb" src={episode.poster_url} alt="" />}
                       <span>{episode.season_title} · EP {episode.episode_number}</span>
-                      <span>{episode.episode_title}</span>
+                      <span>{cleanVideoTitle(episode.episode_title)}</span>
                       <span>▶</span>
                       {progress[episode.id] && progress[episode.id].duration > 0 && (
                         <span className="episode-progress" aria-label={`${Math.round(progress[episode.id].seconds / progress[episode.id].duration * 100)} percent watched`}>

@@ -6,6 +6,7 @@ interface ProgressPlayerProps {
   title: string
   initialTime: number
   onProgress: (progress: PlayerProgress) => void
+  posterUrl?: string
 }
 type YouTubePlayer = {
   destroy: () => void
@@ -17,7 +18,7 @@ type YouTubeApi = {
   Player: new (element: HTMLElement, options: {
     videoId: string
     playerVars: Record<string, string | number>
-    events: { onReady: () => void; onStateChange: (event: { data: number }) => void }
+    events: { onReady: () => void; onStateChange: (event: { data: number }) => void; onError?: (event: { target: unknown; data?: number }) => void }
   }) => YouTubePlayer
   PlayerState: { PLAYING: number; PAUSED: number; ENDED: number }
 }
@@ -55,7 +56,7 @@ function getVideoId(url: string) {
   catch { return '' }
 }
 
-export default function ProgressPlayer({ embedUrl, title, initialTime, onProgress }: ProgressPlayerProps) {
+export default function ProgressPlayer({ embedUrl, title, initialTime, onProgress, posterUrl }: ProgressPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const onProgressRef = useRef(onProgress)
   const initialTimeRef = useRef(initialTime)
@@ -99,6 +100,7 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
           onStateChange: event => {
             if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) reportProgress()
           },
+          onError: () => setApiFailed(true),
         },
       })
     }).catch(() => { setApiFailed(true) })
@@ -113,7 +115,19 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
   const videoId = getVideoId(embedUrl)
   let isYouTube = false
   try { isYouTube = /(^|\.)youtube(?:-nocookie)?\.com$/.test(new URL(embedUrl).hostname) && Boolean(videoId) } catch { /* invalid URL */ }
-  if (!isYouTube || apiFailed) {
+  if (apiFailed) {
+    const watchUrl = videoId ? `https://www.youtube.com/watch?v=${videoId}` : embedUrl
+    return (
+      <div className="watch-player unavailable-player">
+        {posterUrl && <img src={posterUrl} alt="" />}
+        <div className="unavailable-copy">
+          <strong>This episode video is unavailable from the official source right now.</strong>
+          <a href={watchUrl} target="_blank" rel="noreferrer">Open official source</a>
+        </div>
+      </div>
+    )
+  }
+  if (!isYouTube) {
     return <iframe className="watch-player" src={embedUrl} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
   }
   return <div className="watch-player youtube-player" ref={containerRef} title={title} />

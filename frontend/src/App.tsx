@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, CSSProperties } from 'react'
 import WatchSection from './WatchSection'
 import AnimeDetailPage from './AnimeDetailPage'
-import { API_ROOT, API_URL } from './config'
+import { API_ROOT } from './config'
 import {
   Search, Play, Sparkles, Bookmark,
-  Globe2, ShieldCheck, Flame,
-  Clapperboard, Check, Menu, RefreshCw
+  Globe2, ShieldCheck,
+  Clapperboard, Check, Menu
 } from 'lucide-react'
 
 interface Anime {
@@ -58,7 +58,7 @@ const baseGenres = [
 ]
 
 function App() {
-  const [anime, setAnime] = useState<Anime[]>([])
+  const [anime] = useState<Anime[]>([])
   const [metadataAnime, setMetadataAnime] = useState<MetadataAnime[]>([])
   const [discoveryAnime, setDiscoveryAnime] = useState<MetadataAnime[]>([])
   const [discoveryArchive, setDiscoveryArchive] = useState<MetadataAnime[]>(() => {
@@ -101,76 +101,6 @@ function App() {
   const [libraryFilter, setLibraryFilter] = useState<'All' | LibraryStatus>('All')
   const libraryFileInput = useRef<HTMLInputElement>(null)
   const [libraryMessage, setLibraryMessage] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  async function loadCatalog(signal?: AbortSignal) {
-    setError('')
-
-    try {
-      const response = await fetch(API_URL, { signal })
-
-      if (!response.ok) {
-        throw new Error(`API returned HTTP ${response.status}`)
-      }
-
-      const data: { count: number; anime: Anime[] } =
-        await response.json()
-
-      setAnime(data.anime)
-    } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') return
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to load the anime catalogue.'
-      )
-    } finally {
-      if (!signal?.aborted) setLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function fetchInitialCatalog() {
-      try {
-        const response = await fetch(API_URL, {
-          signal: controller.signal,
-        })
-
-        if (!response.ok) {
-          throw new Error(`API returned HTTP ${response.status}`)
-        }
-
-        const data: { count: number; anime: Anime[] } =
-          await response.json()
-
-        if (!controller.signal.aborted) {
-          setAnime(data.anime)
-        }
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') return
-
-        if (!controller.signal.aborted) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Unable to load the anime catalogue.'
-          )
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      }
-    }
-
-    void fetchInitialCatalog()
-
-    return () => controller.abort()
-  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -325,14 +255,6 @@ function App() {
     return ['All', ...Array.from(unique.values()).sort((a, b) => a.localeCompare(b))]
   }, [anime, metadataAnime, discoveryAnime])
 
-  const filtered = useMemo(() => anime.filter(item => {
-    const matchesGenre = genre === 'All' || item.genre === genre
-    const matchesQuery = item.title
-      .toLowerCase()
-      .includes(query.toLowerCase())
-
-    return matchesGenre && matchesQuery
-  }), [anime, genre, query])
 
   useEffect(() => { try { localStorage.setItem('vyuk-watchlist', JSON.stringify(saved)) } catch { /* storage unavailable */ } }, [saved])
   useEffect(() => { try { localStorage.setItem('vyuk-library-status', JSON.stringify(statusByAnime)) } catch { /* storage unavailable */ } }, [statusByAnime])
@@ -702,70 +624,6 @@ function App() {
           />
         )}
 
-        <section className="section">
-          <div className="section-heading">
-            <div>
-              <h2>
-                <Flame size={18} style={{ color: '#a78bfa', verticalAlign: 'middle', marginRight: 8 }} />
-                Discover anime
-              </h2>
-              <p>Explore stories from across the anime universe.</p>
-            </div>
-            <button onClick={() => { setGenre('All'); setQuery(''); setDiscoverySort('TRENDING_DESC'); setDiscoveryPage(1) }}>
-              Reset filters ↗
-            </button>
-          </div>
-
-          {loading && (
-            <div className="empty-state">
-              <RefreshCw size={18} /> Connecting to the anime universe...
-            </div>
-          )}
-
-          {!loading && error && (
-            <div className="empty-state">
-              <p>Unable to connect to VyukAnimeTube API.</p>
-              <p>{error}</p>
-              <button className="secondary-button" onClick={() => void loadCatalog()}>
-                <RefreshCw size={14} /> Try again
-              </button>
-            </div>
-          )}
-
-          {!loading && !error && (
-            <>
-              <div className="anime-grid">
-                {filtered.length ? filtered.map(item => (
-                  <article className="anime-card" key={item.id}>
-                    <div
-                      className="poster"
-                      style={{ '--poster': item.color } as CSSProperties}
-                    >
-                      <span className="poster-tag">{item.tag}</span>
-                      <div className="poster-symbol">{item.symbol}</div>
-                      <div className="poster-label">{item.title.toUpperCase()}</div>
-                    </div>
-                    <h3>{item.title}</h3>
-                    <button className="secondary-button" onClick={() => toggleSaved(item.id)}>{saved.includes(item.id) ? "Remove from My List" : "Add to My List"}</button>
-                    <p>
-                      {item.genre} · {item.year}
-                      {item.is_demo && ' · DEMO'}
-                    </p>
-                  </article>
-                )) : (
-                  <div className="empty-state">
-                    No matching titles. Try another search or genre.
-                  </div>
-                )}
-              </div>
-
-              <p style={{ color: '#777689', fontSize: 11, marginTop: 13 }}>
-                {filtered.length} of {anime.length} catalogue records
-                {anime.some(item => item.is_demo) && ' · Includes fictional demo records'}
-              </p>
-            </>
-          )}
-        </section>
 
         <section className="section" id="library">
           <div className="section-heading">
