@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, X } from 'lucide-react'
+import ProgressPlayer from './ProgressPlayer'
 
 interface WatchEpisode {
   id: string
@@ -18,6 +19,24 @@ interface WatchEpisode {
   banner_url?: string
   subtitle_languages?: string[]
   audio_languages?: string[]
+}
+
+interface EpisodeProgress {
+  seconds: number
+  duration: number
+  updatedAt: number
+}
+
+function readProgress(): Record<string, EpisodeProgress> {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('vyuk-watch-progress') ?? '{}')
+    return parsed && typeof parsed === 'object' ? parsed as Record<string, EpisodeProgress> : {}
+  } catch { return {} }
+}
+
+function formatPlaybackTime(seconds: number) {
+  const total = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
 interface DiscoveredCandidate {
@@ -53,6 +72,7 @@ function languageName(code: string) {
 export default function WatchSection() {
   const [episodes, setEpisodes] = useState<WatchEpisode[]>([])
   const [lastEpisode, setLastEpisode] = useState(() => { try { return localStorage.getItem('vyuk-last-episode') ?? '' } catch { return '' } })
+  const [progress, setProgress] = useState<Record<string, EpisodeProgress>>(readProgress)
   const [selected, setSelected] = useState<WatchEpisode | null>(null)
   const [candidates, setCandidates] = useState<DiscoveredCandidate[]>([])
   const [subtitleLanguage, setSubtitleLanguage] = useState('off')
@@ -175,7 +195,23 @@ export default function WatchSection() {
     try { localStorage.setItem('vyuk-last-episode', episode.id) } catch { /* Storage unavailable */ }
     setSubtitleLanguage('off')
   }
+  const saveProgress = (episode: WatchEpisode, next: { seconds: number; duration: number }) => {
+    if (next.duration <= 0) return
+    const entry: EpisodeProgress = { ...next, updatedAt: Date.now() }
+    setProgress(current => {
+      const updated = { ...current, [episode.id]: entry }
+      try { localStorage.setItem('vyuk-watch-progress', JSON.stringify(updated)) } catch { /* Storage unavailable */ }
+      return updated
+    })
+  }
   const resumeEpisode = episodes.find(episode => episode.id === lastEpisode)
+  const continueWatching = episodes
+    .filter(episode => {
+      const saved = progress[episode.id]
+      return saved && saved.seconds > 10 && saved.duration > 0 && saved.seconds / saved.duration < 0.95
+    })
+    .sort((a, b) => (progress[b.id]?.updatedAt ?? 0) - (progress[a.id]?.updatedAt ?? 0))
+    .slice(0, 8)
   const embedUrl = selected
     ? `${selected.embed_url}${selected.embed_url.includes('?') ? '&' : '?'}cc_load_policy=${subtitleLanguage === 'off' ? '0' : '1'}${subtitleLanguage === 'off' ? '' : `&cc_lang_pref=${encodeURIComponent(subtitleLanguage)}`}`
     : ''
@@ -199,7 +235,29 @@ export default function WatchSection() {
         </div>
       )}
 
-      {resumeEpisode && !selected && <button className="genre-chip" onClick={() => chooseEpisode(resumeEpisode)}>Return to {resumeEpisode.anime_title} · {resumeEpisode.season_title} · Episode {resumeEpisode.episode_number}</button>}
+      {resumeEpisode && !selected && <button className="genre-chip resume-last-episode" onClick={() => chooseEpisode(resumeEpisode)}>Continue {resumeEpisode.anime_title} · {resumeEpisode.season_title} · EP {resumeEpisode.episode_number}{progress[resumeEpisode.id] ? ` · ${formatPlaybackTime(progress[resumeEpisode.id].seconds)} / ${formatPlaybackTime(progress[resumeEpisode.id].duration)}` : ''}</button>}
+      {continueWatching.length > 0 && !selected && (
+        <div className="continue-watching-shelf" aria-label="Continue watching">
+          <h3>Continue watching</h3>
+          <div className="continue-watching-items">
+            {continueWatching.map(episode => {
+              const saved = progress[episode.id]
+              const percent = Math.min(100, Math.round((saved.seconds / saved.duration) * 100))
+              return (
+                <button className="continue-watching-card" key={episode.id} onClick={() => chooseEpisode(episode)}>
+                  {episode.poster_url && <img src={episode.poster_url} alt="" />}
+                  <span className="continue-watching-copy">
+                    <strong>{episode.anime_title}</strong>
+                    <small>{episode.season_title} · EP {episode.episode_number}</small>
+                    <span className="progress-track"><span style={{ width: `${percent}%` }} /></span>
+                    <small>{formatPlaybackTime(saved.seconds)} / {formatPlaybackTime(saved.duration)} · {percent}%</small>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
       {status === 'ready' && (
         <div className="watch-layout">
           {!selected && <div className="empty-state">Choose an episode from the series library to start watching.</div>}
@@ -208,13 +266,12 @@ export default function WatchSection() {
             {selected.banner_url && (
               <img className="watch-banner" src={selected.banner_url} alt={selected.anime_title + ' official banner'} />
             )}
-            <iframe
-              className="watch-player"
-              src={embedUrl}
+            <ProgressPlayer
+              key={selected.id}
+              embedUrl={embedUrl}
               title={selected.anime_title + ' episode ' + selected.episode_number}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
+              initialTime={progress[selected.id]?.seconds ?? 0}
+              onProgress={next => saveProgress(selected, next)}
             />
             <div className="watch-now-details">
               <div className="watch-title-row">
@@ -280,6 +337,11 @@ export default function WatchSection() {
                       <span>{episode.season_title} · EP {episode.episode_number}</span>
                       <span>{episode.episode_title}</span>
                       <span>▶</span>
+                      {progress[episode.id] && progress[episode.id].duration > 0 && (
+                        <span className="episode-progress" aria-label={`${Math.round(progress[episode.id].seconds / progress[episode.id].duration * 100)} percent watched`}>
+                          <span style={{ width: `${Math.min(100, progress[episode.id].seconds / progress[episode.id].duration * 100)}%` }} />
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
