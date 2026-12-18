@@ -9,6 +9,10 @@ interface WatchEpisode {
   channel_name: string
   source_url: string
   embed_url: string
+  poster_url?: string
+  banner_url?: string
+  subtitle_languages?: string[]
+  audio_languages?: string[]
 }
 
 interface DiscoveredCandidate {
@@ -21,10 +25,22 @@ interface DiscoveredCandidate {
   discovery_status: string
 }
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English', hi: 'Hindi', ja: 'Japanese', ko: 'Korean',
+  zh: 'Chinese', es: 'Spanish', fr: 'French', de: 'German',
+  pt: 'Portuguese', ar: 'Arabic', it: 'Italian', ru: 'Russian',
+  ta: 'Tamil', te: 'Telugu'
+}
+
+function languageName(code: string) {
+  return LANGUAGE_NAMES[code] ?? code.toUpperCase()
+}
+
 export default function WatchSection() {
   const [episodes, setEpisodes] = useState<WatchEpisode[]>([])
   const [selected, setSelected] = useState<WatchEpisode | null>(null)
   const [candidates, setCandidates] = useState<DiscoveredCandidate[]>([])
+  const [subtitleLanguage, setSubtitleLanguage] = useState('off')
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
   useEffect(() => {
@@ -62,12 +78,16 @@ export default function WatchSection() {
     return () => controller.abort()
   }, [])
 
+  const embedUrl = selected
+    ? `${selected.embed_url}${selected.embed_url.includes('?') ? '&' : '?'}cc_load_policy=${subtitleLanguage === 'off' ? '0' : '1'}${subtitleLanguage === 'off' ? '' : `&cc_lang_pref=${encodeURIComponent(subtitleLanguage)}`}`
+    : ''
+
   return (
     <section className="section watch-section" id="watch">
       <div className="section-heading">
         <div>
           <h2>Watch anime</h2>
-          <p>Play episodes from reviewed, authorised video sources.</p>
+          <p>Official episodes, language preferences and episode artwork.</p>
         </div>
         <span className="pipeline-status">OFFICIAL SOURCES</span>
       </div>
@@ -77,27 +97,57 @@ export default function WatchSection() {
       {status === 'empty' && (
         <div className="empty-state">
           <strong>No playable episodes have passed review yet.</strong>
-          <p>We are building the catalogue from official channel uploads. New discoveries appear below while each video is checked for India playback and embedding.</p>
+          <p>Discovered uploads appear below while each video is checked for India playback, embedding, and episode details.</p>
         </div>
       )}
 
       {selected && (
         <div className="watch-layout">
           <div className="watch-player-wrap">
+            {selected.banner_url && (
+              <img className="watch-banner" src={selected.banner_url} alt={selected.anime_title + ' official banner'} />
+            )}
             <iframe
               className="watch-player"
-              src={selected.embed_url}
+              src={embedUrl}
               title={selected.anime_title + ' episode ' + selected.episode_number}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />
             <div className="watch-now-details">
-              <div>
-                <h3>{selected.anime_title}</h3>
-                <p>Episode {selected.episode_number}: {selected.episode_title}</p>
+              <div className="watch-title-row">
+                {selected.poster_url && <img className="watch-poster" src={selected.poster_url} alt={selected.anime_title + ' official poster'} />}
+                <div>
+                  <h3>{selected.anime_title}</h3>
+                  <p>Episode {selected.episode_number}: {selected.episode_title}</p>
+                </div>
               </div>
               <a href={selected.source_url} target="_blank" rel="noreferrer">Open official source ↗</a>
+            </div>
+            <div className="player-preferences">
+              <label>
+                <span>Subtitles</span>
+                <select
+                  value={subtitleLanguage}
+                  onChange={event => setSubtitleLanguage(event.target.value)}
+                  aria-label="Subtitle language"
+                >
+                  <option value="off">Off</option>
+                  {(selected.subtitle_languages ?? []).map(language => (
+                    <option value={language} key={language}>{languageName(language)}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="audio-track-note">
+                <strong>Audio</strong>
+                <span>
+                  {selected.audio_languages?.length
+                    ? `Available tracks: ${selected.audio_languages.map(languageName).join(', ')}. Select a track in YouTube Settings → Audio track.`
+                    : 'Use YouTube Settings → Audio track if this video offers alternate voices.'}
+                </span>
+              </div>
+              <p className="player-note">Subtitle choices appear only when a track has been verified for this episode. YouTube controls the available audio-track switching inside its player.</p>
             </div>
           </div>
           <div className="episode-panel">
@@ -106,8 +156,9 @@ export default function WatchSection() {
               <button
                 key={episode.id}
                 className={selected.id === episode.id ? 'episode-item selected' : 'episode-item'}
-                onClick={() => setSelected(episode)}
+                onClick={() => { setSelected(episode); setSubtitleLanguage('off') }}
               >
+                {episode.poster_url && <img className="episode-thumb" src={episode.poster_url} alt="" />}
                 <span>EP {episode.episode_number}</span>
                 <span>{episode.anime_title}<small>{episode.episode_title}</small></span>
                 <span>▶</span>
@@ -121,25 +172,29 @@ export default function WatchSection() {
         <div className="section-heading">
           <div>
             <h3>Recently discovered uploads</h3>
-            <p>Videos found from official anime distributor channels. Open the source on YouTube; these are not yet approved for the embedded player.</p>
+            <p>Official-channel uploads with episode thumbnails. These remain external links until individually reviewed.</p>
           </div>
           <span className="pipeline-status">{candidates.length} FOUND</span>
         </div>
         {candidates.length === 0 ? (
           <div className="empty-state">No channel feed has been scanned yet. Run the discovery command to populate this list.</div>
         ) : (
-          <div className="episode-panel">
+          <div className="discovery-grid">
             {candidates.map(candidate => (
               <a
-                className="episode-item discovery-item"
+                className="discovery-card"
                 key={candidate.video_id}
                 href={candidate.source_url}
                 target="_blank"
                 rel="noreferrer"
               >
-                <span>↗</span>
-                <span>{candidate.title}<small>{candidate.channel_name || 'Official channel'} · Pending review</small></span>
-                <span>YT</span>
+                <img
+                  src={`https://i.ytimg.com/vi/${candidate.video_id}/hqdefault.jpg`}
+                  alt=""
+                  loading="lazy"
+                />
+                <span className="discovery-card-title">{candidate.title}</span>
+                <small>{candidate.channel_name || 'Official channel'} · Pending review</small>
               </a>
             ))}
           </div>
