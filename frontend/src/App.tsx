@@ -525,14 +525,6 @@ function App() {
         </section>
 
         </details>
-        <WatchSection />
-        {detailAnime && (
-          <section className="section anime-detail-panel" aria-label={detailAnime.title + ' details'}>
-            <div className="section-heading"><div><span className="pipeline-status">ANIME DETAILS</span><h2>{detailAnime.title}</h2><p>{[detailAnime.release_year, detailAnime.format, detailAnime.episodes ? detailAnime.episodes + ' episodes' : null, detailAnime.status].filter(Boolean).join(' · ')}</p></div><button className="secondary-button" onClick={() => setDetailAnime(null)}>Close details</button></div>
-            {detailAnime.banner_image && <img className="detail-banner" src={detailAnime.banner_image} alt={detailAnime.title + ' banner'} />}
-            <div className="anime-detail-content">{detailAnime.cover_image && <img className="detail-poster" src={detailAnime.cover_image} alt={detailAnime.title + ' poster'} />}<div>{detailAnime.description && <p>{detailAnime.description}</p>}<div className="reason-tags">{(detailAnime.genres ?? []).map(value => <span className="genre-chip" key={value}>{value}</span>)}</div><p><a href={detailAnime.source_url} target="_blank" rel="noreferrer">Metadata source ↗</a></p><button className="primary-button" onClick={() => toggleSaved(detailAnime.id)}>{saved.includes(detailAnime.id) ? 'Remove from My List' : 'Add to My List'}</button></div></div>
-          </section>
-        )}
         <section className="section" id="metadata-catalog">
           <div className="section-heading">
             <div>
@@ -578,6 +570,14 @@ function App() {
           )}
         </section>
 
+        <WatchSection />
+        {detailAnime && (
+          <section className="section anime-detail-panel" aria-label={detailAnime.title + ' details'}>
+            <div className="section-heading"><div><span className="pipeline-status">ANIME DETAILS</span><h2>{detailAnime.title}</h2><p>{[detailAnime.release_year, detailAnime.format, detailAnime.episodes ? detailAnime.episodes + ' episodes' : null, detailAnime.status].filter(Boolean).join(' · ')}</p></div><button className="secondary-button" onClick={() => setDetailAnime(null)}>Close details</button></div>
+            {detailAnime.banner_image && <img className="detail-banner" src={detailAnime.banner_image} alt={detailAnime.title + ' banner'} />}
+            <div className="anime-detail-content">{detailAnime.cover_image && <img className="detail-poster" src={detailAnime.cover_image} alt={detailAnime.title + ' poster'} />}<div>{detailAnime.description && <p>{detailAnime.description}</p>}<div className="reason-tags">{(detailAnime.genres ?? []).map(value => <span className="genre-chip" key={value}>{value}</span>)}</div><p><a href={detailAnime.source_url} target="_blank" rel="noreferrer">Metadata source ↗</a></p><button className="primary-button" onClick={() => toggleSaved(detailAnime.id)}>{saved.includes(detailAnime.id) ? 'Remove from My List' : 'Add to My List'}</button></div></div>
+          </section>
+        )}
         <section className="section">
           <div className="section-heading">
             <div>
