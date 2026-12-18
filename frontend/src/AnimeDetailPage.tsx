@@ -71,7 +71,7 @@ interface Props {
 }
 
 function normalizeTitle(value: string) {
-  return value.normalize('NFKC').toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim()
+  return value.normalize('NFKC').toLocaleLowerCase().replace(/[\p{L}\p{N}]+/gu, ' ').trim()
 }
 
 function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes }: Props) {
