@@ -4,13 +4,15 @@ import json
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.catalog import load_rankings, load_related, load_taxonomy
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = PROJECT_ROOT / "data" / "seed" / "anime_catalog.json"
 
 app = FastAPI(
     title="VyukAnimeTube API",
     description="Anime discovery and recommendation platform",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 app.add_middleware(
@@ -30,7 +32,7 @@ def root():
     return {
         "name": "VyukAnimeTube",
         "message": "Welcome to the VyukAnimeTube API",
-        "version": "0.1.0",
+        "version": "0.2.0",
     }
 
 
@@ -45,7 +47,7 @@ def health():
 @app.get("/api/v1/catalog")
 def get_catalog():
     if not CATALOG_PATH.exists():
-        return {"count": 0, "anime": []}
+        return {"count": 0, "anime": [], "source": "empty"}
 
     with CATALOG_PATH.open("r", encoding="utf-8") as file:
         anime = json.load(file)
@@ -53,4 +55,37 @@ def get_catalog():
     return {
         "count": len(anime),
         "anime": anime,
+        "source": "demo_seed" if any(
+            item.get("is_demo") for item in anime
+        ) else "catalog",
+    }
+
+
+@app.get("/api/v1/recommendations/rankings")
+def get_recommendation_rankings():
+    rankings = load_rankings()
+    return {
+        "count": len(rankings),
+        "rankings": rankings,
+        "source": "pipeline_export" if rankings else "not_built",
+    }
+
+
+@app.get("/api/v1/anime/{anime_id}/related")
+def get_related_anime(anime_id: str):
+    related = load_related(anime_id)
+    return {
+        "anime_id": anime_id,
+        "count": len(related),
+        "related": related,
+        "source": "pipeline_export" if related else "not_built_or_no_matches",
+    }
+
+
+@app.get("/api/v1/taxonomy")
+def get_recommendation_taxonomy():
+    taxonomy = load_taxonomy()
+    return {
+        **taxonomy,
+        "source": "pipeline_export" if taxonomy.get("tags") else "not_built",
     }
