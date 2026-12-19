@@ -13,6 +13,9 @@ export const API_URL = `${API_ROOT}/catalog`
  */
 const staticMode = import.meta.env.VITE_STATIC_DATA === '1'
 
+export const STATIC_MODE = staticMode
+export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? ''
+
 const STATIC_FILES: Record<string, string> = {
   '/canonical/watch': 'data/canonical-watch.json',
   '/watch/episodes': 'data/watch-episodes.json',

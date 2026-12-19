@@ -19,6 +19,7 @@ dist/
 
 # Local databases and private data
 /data/private/
+/data/submissions/
 *.sqlite
 *.sqlite3
 *.db

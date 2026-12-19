@@ -1,9 +1,20 @@
 from pathlib import Path
+from datetime import datetime, timezone
 import json
 import os
+import re
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from app import anilist_catalog
+from app.auth import (
+    AuthNotConfigured,
+    create_session,
+    get_library,
+    save_library,
+    upsert_user,
+    user_for_token,
+    verify_google_token,
+)
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.catalog import load_rankings, load_related, load_taxonomy
@@ -42,7 +53,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=get_cors_origins(),
     allow_credentials=False,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "PUT"],
     allow_headers=["*"],
 )
 
@@ -177,3 +188,69 @@ def get_canonical_anime_detail(anime_id: str, region: str = "IN"):
     if detail is None:
         raise HTTPException(status_code=404, detail="Anime not found")
     return detail
+
+
+@app.post("/api/v1/auth/google")
+def google_login(payload: dict):
+    credential = payload.get("credential") if isinstance(payload, dict) else None
+    if not isinstance(credential, str) or not credential:
+        raise HTTPException(status_code=400, detail="Missing Google credential")
+    try:
+        info = verify_google_token(credential)
+    except AuthNotConfigured as exc:
+        raise HTTPException(status_code=503, detail="Google login is not configured") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail="Invalid Google credential") from exc
+    upsert_user(info)
+    token = create_session(info["sub"])
+    return {
+        "token": token,
+        "user": {"email": info["email"], "name": info["name"], "picture": info.get("picture")},
+    }
+
+
+def _current_user(authorization: str | None) -> dict:
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Sign-in required")
+    user = user_for_token(authorization.removeprefix("Bearer ").strip())
+    if not user:
+        raise HTTPException(status_code=401, detail="Sign-in required")
+    return user
+
+
+def _public_user(user: dict) -> dict:
+    return {"email": user["email"], "name": user["name"], "picture": user.get("picture")}
+
+
+@app.get("/api/v1/me/library")
+def get_my_library(authorization: str | None = Header(default=None)):
+    user = _current_user(authorization)
+    return {"user": _public_user(user), "library": get_library(user["sub"])}
+
+
+@app.put("/api/v1/me/library")
+def put_my_library(payload: dict, authorization: str | None = Header(default=None)):
+    user = _current_user(authorization)
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Library payload must be an object")
+    return {"library": save_library(user["sub"], payload)}
+
+
+@app.post("/api/v1/submissions/watch-links")
+def submit_watch_link(payload: dict):
+    url = payload.get("url") if isinstance(payload, dict) else None
+    match = re.fullmatch(r"https://www\.youtube\.com/(?:watch\?v=|embed/)([A-Za-z0-9_-]{11})(\S*)", url or "")
+    if not match:
+        raise HTTPException(status_code=400, detail="Paste a YouTube watch or embed link")
+    video_id = match.group(1)
+    record = {
+        "video_id": video_id,
+        "url": f"https://www.youtube.com/watch?v={video_id}",
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+        "status": "pending_review",
+    }
+    path = PROJECT_ROOT / "data" / "submissions" / "watch_links.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(record) + "\n")
+    return {**record, "source": "user_submission"}

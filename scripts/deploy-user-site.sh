@@ -5,19 +5,30 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
 
 backend/.venv/bin/python pipeline/export/static_site.py
 VITE_STATIC_DATA=1 VITE_API_BASE_URL=/ npm --prefix frontend run build -- --base=/
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-cp -r frontend/dist/. "$TMP/"
+REPO_URL="https://github.com/MuntazarAI/MuntazarAI.github.io.git"
 
-cd "$TMP"
-git init -q -b main
+# Clone the existing short-link repo so pushes are fast-forward updates.
+if git clone -q "$REPO_URL" "$TMP/site" 2>/dev/null; then
+  cd "$TMP/site"
+else
+  mkdir -p "$TMP/site"
+  cd "$TMP/site"
+  git init -q -b main
+  git remote add origin "$REPO_URL"
+fi
+
+# Replace the published files with the fresh build (keep .git).
+find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+cp -r "$ROOT/frontend/dist/." .
 git add -A
-git -c user.name='MuntazarAI' -c user.email='MuntazarAI@users.noreply.github.com' commit -qm 'Update VyukAnimeTube site'
-git remote add origin https://github.com/MuntazarAI/MuntazarAI.github.io.git
+git -c user.name='MuntazarAI' -c user.email='MuntazarAI@users.noreply.github.com' commit -qm 'Update VyukAnimeTube site' --allow-empty
 git push origin main
 
 echo "Live: https://muntazarai.github.io/"

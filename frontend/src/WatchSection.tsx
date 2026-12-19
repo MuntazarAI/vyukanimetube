@@ -97,6 +97,8 @@ export default function WatchSection() {
   const [subtitleLanguage, setSubtitleLanguage] = useState('off')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const [submitUrl, setSubmitUrl] = useState('')
+  const [submitMsg, setSubmitMsg] = useState('')
   const [libraryQuery, setLibraryQuery] = useState('')
   const [seriesFilter, setSeriesFilter] = useState('')
   const [seasonFilter, setSeasonFilter] = useState('')
@@ -566,6 +568,35 @@ export default function WatchSection() {
 
       <details className="discovery-queue developer-tools">
         <summary>Catalogue discovery and review</summary>
+        <form
+          className="watch-link-form"
+          onSubmit={event => {
+            event.preventDefault()
+            void (async () => {
+              try {
+                const response = await apiFetch(`${API_ROOT}/submissions/watch-links`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ url: submitUrl }),
+                })
+                if (!response.ok) throw new Error('submit failed')
+                setSubmitMsg('Thanks — link sent for review. It appears here only after checking.')
+                setSubmitUrl('')
+              } catch {
+                setSubmitMsg('Could not submit here. Paste a YouTube watch link and try again.')
+              }
+            })()
+          }}
+        >
+          <input
+            value={submitUrl}
+            onChange={event => setSubmitUrl(event.target.value)}
+            placeholder="Paste an official YouTube episode link..."
+            aria-label="YouTube episode link to submit"
+          />
+          <button className="primary-button" type="submit">Submit for review</button>
+        </form>
+        {submitMsg && <p className="player-note" role="status">{submitMsg}</p>}
         <div className="section-heading">
           <div>
             <h3>Recently discovered uploads</h3>

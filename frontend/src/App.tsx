@@ -1,13 +1,31 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, CSSProperties } from 'react'
 import WatchSection from './WatchSection'
 import AnimeDetailPage from './AnimeDetailPage'
-import { API_ROOT, apiFetch } from './config'
+import { API_ROOT, GOOGLE_CLIENT_ID, STATIC_MODE, apiFetch } from './config'
 import {
   Search, Play, Sparkles, Bookmark,
   Globe2, ShieldCheck,
-  Clapperboard, Check, Menu
+  Clapperboard, Check, LogOut, Menu
 } from 'lucide-react'
+
+interface GoogleCredentialResponse { credential: string }
+interface GoogleAccountsId {
+  initialize: (config: { client_id: string; callback: (response: GoogleCredentialResponse) => void }) => void
+  renderButton: (element: HTMLElement, options: Record<string, unknown>) => void
+}
+declare global {
+  interface Window {
+    google?: { accounts?: { id?: GoogleAccountsId } }
+  }
+}
+
+function readStoredProgress(): Record<string, unknown> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem('vyuk-watch-progress') ?? '{}')
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {}
+  } catch { return {} }
+}
 
 interface Anime {
   id: string
@@ -104,6 +122,116 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [searchFocused, setSearchFocused] = useState(false)
+  const [authToken, setAuthToken] = useState(() => { try { return localStorage.getItem('vyuk-auth-token') ?? '' } catch { return '' } })
+  const [authUser, setAuthUser] = useState<{ name: string; email: string; picture?: string | null } | null>(() => {
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem('vyuk-auth-user') ?? 'null')
+      return raw && typeof raw === 'object' ? (raw as { name: string; email: string; picture?: string | null }) : null
+    } catch { return null }
+  })
+  const googleButtonRef = useRef<HTMLDivElement>(null)
+  const librarySyncedRef = useRef(false)
+
+  const mergeServerLibrary = useCallback((server: { watchlist?: unknown; statuses?: unknown; progress?: unknown }) => {
+    if (Array.isArray(server.watchlist)) {
+      const serverIds = server.watchlist.filter((id): id is string => typeof id === 'string')
+      setSaved(current => [...new Set([...serverIds, ...current])])
+    }
+    if (server.statuses && typeof server.statuses === 'object') {
+      const serverStatuses = server.statuses as Record<string, LibraryStatus>
+      setStatusByAnime(current => ({ ...current, ...serverStatuses }))
+    }
+    if (server.progress && typeof server.progress === 'object') {
+      const local = readStoredProgress()
+      const merged: Record<string, unknown> = { ...local }
+      for (const [key, value] of Object.entries(server.progress as Record<string, unknown>)) {
+        const localEntry = local[key] as { updatedAt?: number } | undefined
+        const serverEntry = value as { updatedAt?: number } | undefined
+        if (!localEntry || (serverEntry?.updatedAt ?? 0) >= (localEntry.updatedAt ?? 0)) merged[key] = value
+      }
+      try { localStorage.setItem('vyuk-watch-progress', JSON.stringify(merged)) } catch { /* storage unavailable */ }
+      window.dispatchEvent(new CustomEvent('vyuk-library-imported'))
+    }
+  }, [])
+
+  const pullServerLibrary = useCallback(async (token: string) => {
+    try {
+      const response = await apiFetch(`${API_ROOT}/me/library`, { headers: { Authorization: `Bearer ${token}` } })
+      if (!response.ok) return
+      const data = await response.json() as { library?: { watchlist?: unknown; statuses?: unknown; progress?: unknown } }
+      if (data.library) mergeServerLibrary(data.library)
+    } catch { /* offline or static mode */ }
+    librarySyncedRef.current = true
+  }, [mergeServerLibrary])
+
+  useEffect(() => {
+    if (!authToken) return
+    const timer = window.setTimeout(() => { void pullServerLibrary(authToken) }, 0)
+    return () => window.clearTimeout(timer)
+  }, [authToken, pullServerLibrary])
+
+  useEffect(() => {
+    if (!authToken || !librarySyncedRef.current) return
+    const timer = window.setTimeout(() => {
+      void apiFetch(`${API_ROOT}/me/library`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ watchlist: saved, statuses: statusByAnime, progress: readStoredProgress() }),
+      }).catch(() => { /* sync retry on next change */ })
+    }, 800)
+    return () => window.clearTimeout(timer)
+  }, [saved, statusByAnime, authToken])
+
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || STATIC_MODE || authUser || !googleButtonRef.current) return
+    const renderGoogleButton = () => {
+      const googleId = window.google?.accounts?.id
+      if (!googleId || !googleButtonRef.current) return
+      googleButtonRef.current.replaceChildren()
+      googleId.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (response: GoogleCredentialResponse) => {
+          try {
+            const loginResponse = await apiFetch(`${API_ROOT}/auth/google`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ credential: response.credential }),
+            })
+            if (!loginResponse.ok) return
+            const data = await loginResponse.json() as { token: string; user: { name: string; email: string; picture?: string | null } }
+            try {
+              localStorage.setItem('vyuk-auth-token', data.token)
+              localStorage.setItem('vyuk-auth-user', JSON.stringify(data.user))
+            } catch { /* storage unavailable */ }
+            setAuthToken(data.token)
+            setAuthUser(data.user)
+            await pullServerLibrary(data.token)
+          } catch { /* sign-in unavailable */ }
+        },
+      })
+      googleId.renderButton(googleButtonRef.current, { theme: 'outline', size: 'medium', text: 'signin_with' })
+    }
+    if (window.google?.accounts?.id) {
+      renderGoogleButton()
+      return
+    }
+    const script = document.createElement('script')
+    script.id = 'google-gsi-script'
+    script.src = 'https://accounts.google.com/gsi/client'
+    script.async = true
+    script.onload = renderGoogleButton
+    document.head.appendChild(script)
+  }, [authUser, pullServerLibrary])
+
+  function signOut() {
+    setAuthUser(null)
+    setAuthToken('')
+    librarySyncedRef.current = false
+    try {
+      localStorage.removeItem('vyuk-auth-token')
+      localStorage.removeItem('vyuk-auth-user')
+    } catch { /* storage unavailable */ }
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -441,6 +569,15 @@ function App() {
           <button className="icon-button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>
             <Menu size={17} />
           </button>
+          {authUser ? (
+            <div className="user-chip">
+              {authUser.picture ? <img src={authUser.picture} alt="" /> : <span className="user-initial">{authUser.name.slice(0, 1).toUpperCase()}</span>}
+              <span className="user-name">{authUser.name.split(' ')[0]}</span>
+              <button className="icon-button" aria-label="Sign out" onClick={signOut}><LogOut size={16} /></button>
+            </div>
+          ) : GOOGLE_CLIENT_ID && !STATIC_MODE ? (
+            <div ref={googleButtonRef} className="google-login-button" />
+          ) : null}
           <button className="primary-button" onClick={() => document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' })}>
             Browse anime
           </button>

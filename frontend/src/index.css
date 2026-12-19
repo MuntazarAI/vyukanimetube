@@ -699,6 +699,13 @@ body { background:#000; }
 *::-webkit-scrollbar-track { background:#0a0a0d; }
 *::-webkit-scrollbar-thumb { background:#3a3a44; border-radius:999px; }
 .poster-shelf-row::-webkit-scrollbar { height:6px; }
+.user-chip { display:flex; align-items:center; gap:8px; }
+.user-chip img { width:32px; height:32px; border-radius:50%; object-fit:cover; }
+.user-initial { width:32px; height:32px; border-radius:50%; background:#f47521; color:#fff; display:grid; place-items:center; font-weight:800; font-size:13px; }
+.user-name { font-size:13px; font-weight:700; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.google-login-button { display:flex; }
+.watch-link-form { display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 4px; }
+.watch-link-form input { flex:1; min-width:260px; background:#17181d; border:1px solid #ffffff24; border-radius:999px; color:#fff; padding:10px 14px; font:inherit; }
 .watch-player iframe { width:100%; height:100%; border:0; display:block; }
 .brand-button { background:none; border:0; color:inherit; cursor:pointer; font:inherit; padding:0; }
 .topbar-search { position:relative; }

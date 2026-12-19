@@ -116,6 +116,97 @@
    "genres": [],
    "metadata_sources": [],
    "external_ids": {}
+  },
+  {
+   "id": "anime-c4a5ee15983e",
+   "franchise_id": null,
+   "title": "BLEACH: Thousand-Year Blood War",
+   "alternative_titles": [],
+   "synopsis": "",
+   "kind": "unknown",
+   "status": "unknown",
+   "release_year": null,
+   "genres": [],
+   "metadata_sources": [],
+   "external_ids": {}
+  },
+  {
+   "id": "anime-8722fc21a712",
+   "franchise_id": null,
+   "title": "BLEACH: Thousand-Year Blood War - The Separation",
+   "alternative_titles": [],
+   "synopsis": "",
+   "kind": "unknown",
+   "status": "unknown",
+   "release_year": null,
+   "genres": [],
+   "metadata_sources": [],
+   "external_ids": {}
+  },
+  {
+   "id": "anime-fd85326718e3",
+   "franchise_id": null,
+   "title": "BLEACH: Thousand-Year Blood War - The Conflict",
+   "alternative_titles": [],
+   "synopsis": "",
+   "kind": "unknown",
+   "status": "unknown",
+   "release_year": null,
+   "genres": [],
+   "metadata_sources": [],
+   "external_ids": {}
+  },
+  {
+   "id": "anime-b8a356c458ba",
+   "franchise_id": null,
+   "title": "BLEACH: Thousand-Year Blood War - The Calamity",
+   "alternative_titles": [],
+   "synopsis": "",
+   "kind": "unknown",
+   "status": "unknown",
+   "release_year": null,
+   "genres": [],
+   "metadata_sources": [],
+   "external_ids": {}
+  },
+  {
+   "id": "anime-658c1973ca7e",
+   "franchise_id": null,
+   "title": "Blue Lock vs. U-20 Japan",
+   "alternative_titles": [],
+   "synopsis": "",
+   "kind": "unknown",
+   "status": "unknown",
+   "release_year": null,
+   "genres": [],
+   "metadata_sources": [],
+   "external_ids": {}
+  },
+  {
+   "id": "anime-ff21d5920ab0",
+   "franchise_id": null,
+   "title": "Dr. STONE: New World",
+   "alternative_titles": [],
+   "synopsis": "",
+   "kind": "unknown",
+   "status": "unknown",
+   "release_year": null,
+   "genres": [],
+   "metadata_sources": [],
+   "external_ids": {}
+  },
+  {
+   "id": "anime-92aa3a77436d",
+   "franchise_id": null,
+   "title": "Jujutsu Kaisen: The Culling Game",
+   "alternative_titles": [],
+   "synopsis": "",
+   "kind": "unknown",
+   "status": "unknown",
+   "release_year": null,
+   "genres": [],
+   "metadata_sources": [],
+   "external_ids": {}
   }
  ],
  "seasons": [
@@ -134,6 +225,15 @@
    "title": "Season 4",
    "season_number": 4,
    "order_index": 4,
+   "kind": "season",
+   "release_year": null
+  },
+  {
+   "id": "season-e5b63e9c5e",
+   "anime_id": "anime-658c1973ca7e",
+   "title": "Season 2",
+   "season_number": 2,
+   "order_index": 2,
    "kind": "season",
    "release_year": null
   },
@@ -165,12 +265,48 @@
    "release_year": null
   },
   {
+   "id": "season-5c927e0983",
+   "anime_id": "anime-8722fc21a712",
+   "title": "Season 2",
+   "season_number": 2,
+   "order_index": 2,
+   "kind": "season",
+   "release_year": null
+  },
+  {
+   "id": "season-fd3c619d4f",
+   "anime_id": "anime-92aa3a77436d",
+   "title": "Season 3",
+   "season_number": 3,
+   "order_index": 3,
+   "kind": "season",
+   "release_year": null
+  },
+  {
    "id": "season-9839f4ad65",
    "anime_id": "anime-b75f8c3e2513",
    "title": "Episodes",
    "season_number": null,
    "order_index": 1,
    "kind": "collection",
+   "release_year": null
+  },
+  {
+   "id": "season-269e114c17",
+   "anime_id": "anime-b8a356c458ba",
+   "title": "Season 4",
+   "season_number": 4,
+   "order_index": 4,
+   "kind": "season",
+   "release_year": null
+  },
+  {
+   "id": "season-6578726815",
+   "anime_id": "anime-c4a5ee15983e",
+   "title": "Season 1",
+   "season_number": 1,
+   "order_index": 1,
+   "kind": "season",
    "release_year": null
   },
   {
@@ -197,6 +333,24 @@
    "title": "Season 1",
    "season_number": 1,
    "order_index": 1,
+   "kind": "season",
+   "release_year": null
+  },
+  {
+   "id": "season-ea036cb707",
+   "anime_id": "anime-fd85326718e3",
+   "title": "Season 3",
+   "season_number": 3,
+   "order_index": 3,
+   "kind": "season",
+   "release_year": null
+  },
+  {
+   "id": "season-818c6c47cf",
+   "anime_id": "anime-ff21d5920ab0",
+   "title": "Season 3",
+   "season_number": 3,
+   "order_index": 3,
    "kind": "season",
    "release_year": null
   }
@@ -1713,6 +1867,1182 @@
    "duration_seconds": null,
    "thumbnail_url": "https://i.ytimg.com/vi/RAmN-FSwXjQ/hqdefault.jpg",
    "air_date": "2026-06-10"
+  },
+  {
+   "id": "episode-youtube-k_koDKcg30k",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-1 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 1,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/k_koDKcg30k/hqdefault.jpg",
+   "air_date": "2026-07-20"
+  },
+  {
+   "id": "episode-youtube-vintqCFsgK8",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-2 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 2,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/vintqCFsgK8/hqdefault.jpg",
+   "air_date": "2026-07-21"
+  },
+  {
+   "id": "episode-youtube-LWB_h8tgoi4",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-3 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 3,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/LWB_h8tgoi4/hqdefault.jpg",
+   "air_date": "2026-07-22"
+  },
+  {
+   "id": "episode-youtube-iq1n4AY4pvs",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-4 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 4,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/iq1n4AY4pvs/hqdefault.jpg",
+   "air_date": "2026-07-23"
+  },
+  {
+   "id": "episode-youtube-hw2Dy5glreY",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-5 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 5,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/hw2Dy5glreY/hqdefault.jpg",
+   "air_date": "2026-07-24"
+  },
+  {
+   "id": "episode-youtube-iXrKW_xZOmU",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-6 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 6,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/iXrKW_xZOmU/hqdefault.jpg",
+   "air_date": "2026-07-25"
+  },
+  {
+   "id": "episode-youtube-Q76iljobeGU",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-7 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 7,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/Q76iljobeGU/hqdefault.jpg",
+   "air_date": "2026-07-26"
+  },
+  {
+   "id": "episode-youtube-32yRjdJ-Vh0",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-8 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 8,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/32yRjdJ-Vh0/hqdefault.jpg",
+   "air_date": "2026-07-27"
+  },
+  {
+   "id": "episode-youtube-2os5RLftd6o",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-9 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 9,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/2os5RLftd6o/hqdefault.jpg",
+   "air_date": "2026-07-28"
+  },
+  {
+   "id": "episode-youtube-ViLbZpn7oMk",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-10 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 10,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/ViLbZpn7oMk/hqdefault.jpg",
+   "air_date": "2026-07-29"
+  },
+  {
+   "id": "episode-youtube-AKBACBAQN3M",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-11 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 11,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/AKBACBAQN3M/hqdefault.jpg",
+   "air_date": "2026-07-30"
+  },
+  {
+   "id": "episode-youtube-aCQAcRi-Qwg",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-12 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 12,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/aCQAcRi-Qwg/hqdefault.jpg",
+   "air_date": "2026-07-31"
+  },
+  {
+   "id": "episode-youtube-leZX-zaCux0",
+   "anime_id": "anime-c4a5ee15983e",
+   "season_id": "season-6578726815",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-13 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 13,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/leZX-zaCux0/hqdefault.jpg",
+   "air_date": "2026-08-01"
+  },
+  {
+   "id": "episode-youtube-viw3xfxz3Hk",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-14 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 1,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/viw3xfxz3Hk/hqdefault.jpg",
+   "air_date": "2026-08-02"
+  },
+  {
+   "id": "episode-youtube-1EUsr3HvGOY",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-15 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 2,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/1EUsr3HvGOY/hqdefault.jpg",
+   "air_date": "2026-08-03"
+  },
+  {
+   "id": "episode-youtube-Z0rK9CAoXIE",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-16 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 3,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/Z0rK9CAoXIE/hqdefault.jpg",
+   "air_date": "2026-08-04"
+  },
+  {
+   "id": "episode-youtube-ii2AMzXCbwA",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-17 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 4,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/ii2AMzXCbwA/hqdefault.jpg",
+   "air_date": "2026-08-06"
+  },
+  {
+   "id": "episode-youtube-SovsA_1sFOg",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-18 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 5,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/SovsA_1sFOg/hqdefault.jpg",
+   "air_date": "2026-08-07"
+  },
+  {
+   "id": "episode-youtube-khlSXN1b2Qk",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-19 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 6,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/khlSXN1b2Qk/hqdefault.jpg",
+   "air_date": "2026-08-09"
+  },
+  {
+   "id": "episode-youtube-ov69HPsYaSk",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-20 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 7,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/ov69HPsYaSk/hqdefault.jpg",
+   "air_date": "2026-08-10"
+  },
+  {
+   "id": "episode-youtube-r0FAuu-EVsk",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-21 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 8,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/r0FAuu-EVsk/hqdefault.jpg",
+   "air_date": "2026-08-11"
+  },
+  {
+   "id": "episode-youtube-6xvuLhpKTJw",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-22 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 9,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/6xvuLhpKTJw/hqdefault.jpg",
+   "air_date": "2026-08-12"
+  },
+  {
+   "id": "episode-youtube-mYPNcqALFiU",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-23 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 10,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/mYPNcqALFiU/hqdefault.jpg",
+   "air_date": "2026-08-13"
+  },
+  {
+   "id": "episode-youtube-x4CWUim98AE",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-24 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 11,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/x4CWUim98AE/hqdefault.jpg",
+   "air_date": "2026-08-14"
+  },
+  {
+   "id": "episode-youtube-rUnfM5vWFGY",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-25 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 12,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/rUnfM5vWFGY/hqdefault.jpg",
+   "air_date": "2026-08-15"
+  },
+  {
+   "id": "episode-youtube-WFE_j-btQKc",
+   "anime_id": "anime-8722fc21a712",
+   "season_id": "season-5c927e0983",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-26 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 13,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/WFE_j-btQKc/hqdefault.jpg",
+   "air_date": "2026-08-16"
+  },
+  {
+   "id": "episode-youtube-VGthVRXKOc0",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-27 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 1,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/VGthVRXKOc0/hqdefault.jpg",
+   "air_date": "2026-08-17"
+  },
+  {
+   "id": "episode-youtube-wPmpJYpfkRY",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-28 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 2,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/wPmpJYpfkRY/hqdefault.jpg",
+   "air_date": "2026-08-18"
+  },
+  {
+   "id": "episode-youtube-T11VErZI6ZQ",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-29 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 3,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/T11VErZI6ZQ/hqdefault.jpg",
+   "air_date": "2026-08-19"
+  },
+  {
+   "id": "episode-youtube-sTMjEOmc1Xs",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-30 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 4,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/sTMjEOmc1Xs/hqdefault.jpg",
+   "air_date": "2026-08-20"
+  },
+  {
+   "id": "episode-youtube-jhR9Cq8dvTM",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-31 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 5,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/jhR9Cq8dvTM/hqdefault.jpg",
+   "air_date": "2026-08-21"
+  },
+  {
+   "id": "episode-youtube-jNCJIFuCnRw",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-32 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 6,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/jNCJIFuCnRw/hqdefault.jpg",
+   "air_date": "2026-08-22"
+  },
+  {
+   "id": "episode-youtube-PVplOQ1ASYE",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-33 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 7,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/PVplOQ1ASYE/hqdefault.jpg",
+   "air_date": "2026-08-23"
+  },
+  {
+   "id": "episode-youtube-bfosBNcLJaU",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-34 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 8,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/bfosBNcLJaU/hqdefault.jpg",
+   "air_date": "2026-08-24"
+  },
+  {
+   "id": "episode-youtube-fcVBi22cwOs",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-35 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 9,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/fcVBi22cwOs/hqdefault.jpg",
+   "air_date": "2026-08-25"
+  },
+  {
+   "id": "episode-youtube-E7_pMYmAXFw",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-36 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 10,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/E7_pMYmAXFw/hqdefault.jpg",
+   "air_date": "2026-08-26"
+  },
+  {
+   "id": "episode-youtube-FfaGey217GA",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-37 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 11,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/FfaGey217GA/hqdefault.jpg",
+   "air_date": "2026-08-28"
+  },
+  {
+   "id": "episode-youtube-PGuLEaBkK5U",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-38 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 12,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/PGuLEaBkK5U/hqdefault.jpg",
+   "air_date": "2026-08-29"
+  },
+  {
+   "id": "episode-youtube-b2pdtixID44",
+   "anime_id": "anime-fd85326718e3",
+   "season_id": "season-ea036cb707",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-39 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 13,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/b2pdtixID44/hqdefault.jpg",
+   "air_date": "2026-08-30"
+  },
+  {
+   "id": "episode-youtube-brNAHzpHLgM",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-40 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 1,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/brNAHzpHLgM/hqdefault.jpg",
+   "air_date": "2026-08-31"
+  },
+  {
+   "id": "episode-youtube-fKS2DixQr6Q",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-41 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 2,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/fKS2DixQr6Q/hqdefault.jpg",
+   "air_date": "2026-12-05"
+  },
+  {
+   "id": "episode-youtube-MTfrLrWQl88",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-42 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 3,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/MTfrLrWQl88/hqdefault.jpg",
+   "air_date": "2026-12-06"
+  },
+  {
+   "id": "episode-youtube-ECk5X3fhWa8",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-43 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 4,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/ECk5X3fhWa8/hqdefault.jpg",
+   "air_date": "2026-12-07"
+  },
+  {
+   "id": "episode-youtube-KWxcqkVMOx4",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-44 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 5,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/KWxcqkVMOx4/hqdefault.jpg",
+   "air_date": "2026-12-08"
+  },
+  {
+   "id": "episode-youtube--WwZMSKa5q4",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-45 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 6,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/-WwZMSKa5q4/hqdefault.jpg",
+   "air_date": "2026-12-09"
+  },
+  {
+   "id": "episode-youtube-yoRCPsSOa2M",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-46 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 7,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/yoRCPsSOa2M/hqdefault.jpg",
+   "air_date": "2026-12-10"
+  },
+  {
+   "id": "episode-youtube-2ri1N71EVnM",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-47 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 8,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/2ri1N71EVnM/hqdefault.jpg",
+   "air_date": "2026-12-11"
+  },
+  {
+   "id": "episode-youtube-eYsFGh_K8n0",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-48 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 9,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/eYsFGh_K8n0/hqdefault.jpg",
+   "air_date": "2026-12-12"
+  },
+  {
+   "id": "episode-youtube-jgEaeeU6-zU",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-49 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 10,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/jgEaeeU6-zU/hqdefault.jpg",
+   "air_date": "2026-12-13"
+  },
+  {
+   "id": "episode-youtube-C1MZ3iKHwKE",
+   "anime_id": "anime-b8a356c458ba",
+   "season_id": "season-269e114c17",
+   "title": "⟪BLEACH: Thousand-Year Blood War⟫ Episode-50 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 11,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/C1MZ3iKHwKE/hqdefault.jpg",
+   "air_date": "2026-12-14"
+  },
+  {
+   "id": "episode-youtube-argavSuOQ_M",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-25 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 1,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/argavSuOQ_M/hqdefault.jpg",
+   "air_date": "2026-07-11"
+  },
+  {
+   "id": "episode-youtube-QFL5yBIexGI",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-26 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 2,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/QFL5yBIexGI/hqdefault.jpg",
+   "air_date": "2026-07-12"
+  },
+  {
+   "id": "episode-youtube-we9KLzz4NAE",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-27 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 3,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/we9KLzz4NAE/hqdefault.jpg",
+   "air_date": "2026-07-13"
+  },
+  {
+   "id": "episode-youtube-4vM3QPd5u0U",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-28 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 4,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/4vM3QPd5u0U/hqdefault.jpg",
+   "air_date": "2026-07-14"
+  },
+  {
+   "id": "episode-youtube-J2WlDT9SP3g",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-29 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 5,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/J2WlDT9SP3g/hqdefault.jpg",
+   "air_date": "2026-07-15"
+  },
+  {
+   "id": "episode-youtube-FQSS3GXFH9U",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-30 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 6,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/FQSS3GXFH9U/hqdefault.jpg",
+   "air_date": "2026-07-16"
+  },
+  {
+   "id": "episode-youtube-o-H5h2-5kdg",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-31 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 7,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/o-H5h2-5kdg/hqdefault.jpg",
+   "air_date": "2026-07-17"
+  },
+  {
+   "id": "episode-youtube-T3N8uHqZG1I",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-32 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 8,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/T3N8uHqZG1I/hqdefault.jpg",
+   "air_date": "2026-07-18"
+  },
+  {
+   "id": "episode-youtube-h_rYJrUOJwY",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-33 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 9,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/h_rYJrUOJwY/hqdefault.jpg",
+   "air_date": "2026-07-19"
+  },
+  {
+   "id": "episode-youtube-VFFZeKAXZZE",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-34 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 10,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/VFFZeKAXZZE/hqdefault.jpg",
+   "air_date": "2026-07-20"
+  },
+  {
+   "id": "episode-youtube-YxUrPHbUL8s",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-35 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 11,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/YxUrPHbUL8s/hqdefault.jpg",
+   "air_date": "2026-07-21"
+  },
+  {
+   "id": "episode-youtube-7W4XeZAKDv8",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-36 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 12,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/7W4XeZAKDv8/hqdefault.jpg",
+   "air_date": "2026-07-22"
+  },
+  {
+   "id": "episode-youtube-uYKvLYIbEJQ",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-37 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 13,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/uYKvLYIbEJQ/hqdefault.jpg",
+   "air_date": "2026-07-23"
+  },
+  {
+   "id": "episode-youtube-Af3BFGw6fxM",
+   "anime_id": "anime-658c1973ca7e",
+   "season_id": "season-e5b63e9c5e",
+   "title": "⟪BLUE LOCK VS. U-20 JAPAN⟫ Episode-38 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 14,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/Af3BFGw6fxM/hqdefault.jpg",
+   "air_date": "2026-07-24"
+  },
+  {
+   "id": "episode-youtube-MntzwkxNeT8",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 1 | \"New World Map\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 1,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/MntzwkxNeT8/hqdefault.jpg",
+   "air_date": "2026-04-09"
+  },
+  {
+   "id": "episode-youtube-fzi5G2SSlCc",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 2 | \"Greed Equals Justice\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 2,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/fzi5G2SSlCc/hqdefault.jpg",
+   "air_date": "2026-04-09"
+  },
+  {
+   "id": "episode-youtube-nKrYm0MlQEo",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 3 | \"First Contact\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 3,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/nKrYm0MlQEo/hqdefault.jpg",
+   "air_date": "2026-04-10"
+  },
+  {
+   "id": "episode-youtube-kNf4Daovetw",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 4 | \"Eyes of Science\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 4,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/kNf4Daovetw/hqdefault.jpg",
+   "air_date": "2026-04-10"
+  },
+  {
+   "id": "episode-youtube-l42zRzamlNk",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 5 | \"Science Vessel Perseus\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 5,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/l42zRzamlNk/hqdefault.jpg",
+   "air_date": "2026-04-11"
+  },
+  {
+   "id": "episode-youtube-TI3zYXMkEDU",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 6 | \"Treasure Box\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 6,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/TI3zYXMkEDU/hqdefault.jpg",
+   "air_date": "2026-04-11"
+  },
+  {
+   "id": "episode-youtube-58WIUIOViG4",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 7 | \"Ray of Despair, Ray of Hope\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 7,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/58WIUIOViG4/hqdefault.jpg",
+   "air_date": "2026-04-12"
+  },
+  {
+   "id": "episode-youtube-Db2-1ALNDiI",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 8 | \"The Trump Card Aboard\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 8,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/Db2-1ALNDiI/hqdefault.jpg",
+   "air_date": "2026-04-12"
+  },
+  {
+   "id": "episode-youtube-ArOOKEWV3ow",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 9 | \"Beautiful Science\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 9,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/ArOOKEWV3ow/hqdefault.jpg",
+   "air_date": "2026-04-13"
+  },
+  {
+   "id": "episode-youtube-9TCIVobobUg",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 10 | \"Science Wars\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 10,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/9TCIVobobUg/hqdefault.jpg",
+   "air_date": "2026-04-13"
+  },
+  {
+   "id": "episode-youtube-dV2NonRlaC4",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Episode 11 | \"With This Fist, A Miracle\" (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 11,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/dV2NonRlaC4/hqdefault.jpg",
+   "air_date": "2026-04-14"
+  },
+  {
+   "id": "episode-youtube-zf_8R8IhyBM",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-12 | \"The Kingdom of Science's Counterattack\"(EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 12,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/zf_8R8IhyBM/hqdefault.jpg",
+   "air_date": "2026-04-15"
+  },
+  {
+   "id": "episode-youtube-0MENo7DR3xk",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-13 | \"The Medusa's True Face\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 13,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/0MENo7DR3xk/hqdefault.jpg",
+   "air_date": "2026-04-15"
+  },
+  {
+   "id": "episode-youtube-vw6SCg89v64",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-14 |  \"Deal Game, Test of Wit\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 14,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/vw6SCg89v64/hqdefault.jpg",
+   "air_date": "2026-04-16"
+  },
+  {
+   "id": "episode-youtube-wRDBZJCko4A",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-15 | \"Battle in Three Dimensions\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 15,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/wRDBZJCko4A/hqdefault.jpg",
+   "air_date": "2026-04-16"
+  },
+  {
+   "id": "episode-youtube-0SzX2fz6auU",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-16 | \"Total War\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 16,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/0SzX2fz6auU/hqdefault.jpg",
+   "air_date": "2026-04-17"
+  },
+  {
+   "id": "episode-youtube-UGYD6JFigRc",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-17 | \"Joker\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 17,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/UGYD6JFigRc/hqdefault.jpg",
+   "air_date": "2026-04-17"
+  },
+  {
+   "id": "episode-youtube-vPHk_OEMnK8",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-18 | \"Flicker of Doom\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 18,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/vPHk_OEMnK8/hqdefault.jpg",
+   "air_date": "2026-04-18"
+  },
+  {
+   "id": "episode-youtube-veXFZDIceA0",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-19 | \"Last Man Standing\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 19,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/veXFZDIceA0/hqdefault.jpg",
+   "air_date": "2026-04-18"
+  },
+  {
+   "id": "episode-youtube-jBrNAmKuO2U",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-20 | \"First Dream\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 20,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/jBrNAmKuO2U/hqdefault.jpg",
+   "air_date": "2026-04-19"
+  },
+  {
+   "id": "episode-youtube-85osfw8wXDI",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-21 | \"Treasure Island\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 21,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/85osfw8wXDI/hqdefault.jpg",
+   "air_date": "2026-04-19"
+  },
+  {
+   "id": "episode-youtube-Wp5M0FqCS9E",
+   "anime_id": "anime-ff21d5920ab0",
+   "season_id": "season-818c6c47cf",
+   "title": "⟪Dr. STONE Season 3⟫ Ep-22 | \"Beyond the New World\" (EN Sub/JP Dub)【Ani-One India】",
+   "episode_number": 22,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/Wp5M0FqCS9E/hqdefault.jpg",
+   "air_date": "2026-04-20"
+  },
+  {
+   "id": "episode-youtube-Gc3FNFvhq3Q",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-48 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 1,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/Gc3FNFvhq3Q/hqdefault.jpg",
+   "air_date": "2026-06-11"
+  },
+  {
+   "id": "episode-youtube-xzkFyO8UMiA",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-49 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 2,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/xzkFyO8UMiA/hqdefault.jpg",
+   "air_date": "2026-06-12"
+  },
+  {
+   "id": "episode-youtube--Bb_vwuolao",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-50 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 3,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/-Bb_vwuolao/hqdefault.jpg",
+   "air_date": "2026-06-13"
+  },
+  {
+   "id": "episode-youtube-HHW1hpaX7Ro",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-51 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 4,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/HHW1hpaX7Ro/hqdefault.jpg",
+   "air_date": "2026-06-14"
+  },
+  {
+   "id": "episode-youtube-fqYGnEVnGAU",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-52 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 5,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/fqYGnEVnGAU/hqdefault.jpg",
+   "air_date": "2026-06-15"
+  },
+  {
+   "id": "episode-youtube-rWQGiVEEqtk",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-53 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 6,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/rWQGiVEEqtk/hqdefault.jpg",
+   "air_date": "2026-06-16"
+  },
+  {
+   "id": "episode-youtube-81XPbK0amss",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-54 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 7,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/81XPbK0amss/hqdefault.jpg",
+   "air_date": "2026-06-17"
+  },
+  {
+   "id": "episode-youtube-jQD2I6n9i6o",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-55 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 8,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/jQD2I6n9i6o/hqdefault.jpg",
+   "air_date": "2026-06-18"
+  },
+  {
+   "id": "episode-youtube-sv2v36GGUrE",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-56 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 9,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/sv2v36GGUrE/hqdefault.jpg",
+   "air_date": "2026-06-20"
+  },
+  {
+   "id": "episode-youtube-OHJYVi6iTA8",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-57 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 10,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/OHJYVi6iTA8/hqdefault.jpg",
+   "air_date": "2026-06-21"
+  },
+  {
+   "id": "episode-youtube-aqdl5wlRito",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-58 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 11,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/aqdl5wlRito/hqdefault.jpg",
+   "air_date": "2026-06-22"
+  },
+  {
+   "id": "episode-youtube-MbxsAruMR6c",
+   "anime_id": "anime-92aa3a77436d",
+   "season_id": "season-fd3c619d4f",
+   "title": "⟪JUJUTSU KAISEN⟫ - The Culling Games Part-1 Ep-59 (EN Sub / JP Dub)【Ani-One India】",
+   "episode_number": 12,
+   "episode_type": "regular",
+   "synopsis": "",
+   "duration_seconds": null,
+   "thumbnail_url": "https://i.ytimg.com/vi/MbxsAruMR6c/hqdefault.jpg",
+   "air_date": "2026-06-23"
   }
  ],
  "provider_offers": [
@@ -4829,52 +6159,2529 @@
    "embedding_reviewed": true,
    "audience_suitable": true,
    "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-k_koDKcg30k",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-k_koDKcg30k",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=k_koDKcg30k",
+   "embed_url": "https://www.youtube-nocookie.com/embed/k_koDKcg30k",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790222Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-vintqCFsgK8",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-vintqCFsgK8",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=vintqCFsgK8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/vintqCFsgK8",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790266Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-LWB_h8tgoi4",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-LWB_h8tgoi4",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=LWB_h8tgoi4",
+   "embed_url": "https://www.youtube-nocookie.com/embed/LWB_h8tgoi4",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790285Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-iq1n4AY4pvs",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-iq1n4AY4pvs",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=iq1n4AY4pvs",
+   "embed_url": "https://www.youtube-nocookie.com/embed/iq1n4AY4pvs",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790300Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-hw2Dy5glreY",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-hw2Dy5glreY",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=hw2Dy5glreY",
+   "embed_url": "https://www.youtube-nocookie.com/embed/hw2Dy5glreY",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790312Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-iXrKW_xZOmU",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-iXrKW_xZOmU",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=iXrKW_xZOmU",
+   "embed_url": "https://www.youtube-nocookie.com/embed/iXrKW_xZOmU",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790322Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-Q76iljobeGU",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-Q76iljobeGU",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=Q76iljobeGU",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Q76iljobeGU",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790332Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-32yRjdJ-Vh0",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-32yRjdJ-Vh0",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=32yRjdJ-Vh0",
+   "embed_url": "https://www.youtube-nocookie.com/embed/32yRjdJ-Vh0",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790343Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-2os5RLftd6o",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-2os5RLftd6o",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=2os5RLftd6o",
+   "embed_url": "https://www.youtube-nocookie.com/embed/2os5RLftd6o",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790354Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-ViLbZpn7oMk",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-ViLbZpn7oMk",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=ViLbZpn7oMk",
+   "embed_url": "https://www.youtube-nocookie.com/embed/ViLbZpn7oMk",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790363Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-AKBACBAQN3M",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-AKBACBAQN3M",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=AKBACBAQN3M",
+   "embed_url": "https://www.youtube-nocookie.com/embed/AKBACBAQN3M",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790372Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-aCQAcRi-Qwg",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-aCQAcRi-Qwg",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=aCQAcRi-Qwg",
+   "embed_url": "https://www.youtube-nocookie.com/embed/aCQAcRi-Qwg",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790382Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-leZX-zaCux0",
+   "anime_id": "anime-c4a5ee15983e",
+   "episode_id": "episode-youtube-leZX-zaCux0",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=leZX-zaCux0",
+   "embed_url": "https://www.youtube-nocookie.com/embed/leZX-zaCux0",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790391Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-viw3xfxz3Hk",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-viw3xfxz3Hk",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=viw3xfxz3Hk",
+   "embed_url": "https://www.youtube-nocookie.com/embed/viw3xfxz3Hk",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790400Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-1EUsr3HvGOY",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-1EUsr3HvGOY",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=1EUsr3HvGOY",
+   "embed_url": "https://www.youtube-nocookie.com/embed/1EUsr3HvGOY",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790410Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-Z0rK9CAoXIE",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-Z0rK9CAoXIE",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=Z0rK9CAoXIE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Z0rK9CAoXIE",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790420Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-ii2AMzXCbwA",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-ii2AMzXCbwA",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=ii2AMzXCbwA",
+   "embed_url": "https://www.youtube-nocookie.com/embed/ii2AMzXCbwA",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790430Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-SovsA_1sFOg",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-SovsA_1sFOg",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=SovsA_1sFOg",
+   "embed_url": "https://www.youtube-nocookie.com/embed/SovsA_1sFOg",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790439Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-khlSXN1b2Qk",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-khlSXN1b2Qk",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=khlSXN1b2Qk",
+   "embed_url": "https://www.youtube-nocookie.com/embed/khlSXN1b2Qk",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790448Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-ov69HPsYaSk",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-ov69HPsYaSk",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=ov69HPsYaSk",
+   "embed_url": "https://www.youtube-nocookie.com/embed/ov69HPsYaSk",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790458Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-r0FAuu-EVsk",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-r0FAuu-EVsk",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=r0FAuu-EVsk",
+   "embed_url": "https://www.youtube-nocookie.com/embed/r0FAuu-EVsk",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790467Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-6xvuLhpKTJw",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-6xvuLhpKTJw",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=6xvuLhpKTJw",
+   "embed_url": "https://www.youtube-nocookie.com/embed/6xvuLhpKTJw",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790477Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-mYPNcqALFiU",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-mYPNcqALFiU",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=mYPNcqALFiU",
+   "embed_url": "https://www.youtube-nocookie.com/embed/mYPNcqALFiU",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790486Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-x4CWUim98AE",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-x4CWUim98AE",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=x4CWUim98AE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/x4CWUim98AE",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790496Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-rUnfM5vWFGY",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-rUnfM5vWFGY",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=rUnfM5vWFGY",
+   "embed_url": "https://www.youtube-nocookie.com/embed/rUnfM5vWFGY",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790505Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-WFE_j-btQKc",
+   "anime_id": "anime-8722fc21a712",
+   "episode_id": "episode-youtube-WFE_j-btQKc",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=WFE_j-btQKc",
+   "embed_url": "https://www.youtube-nocookie.com/embed/WFE_j-btQKc",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790516Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-VGthVRXKOc0",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-VGthVRXKOc0",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=VGthVRXKOc0",
+   "embed_url": "https://www.youtube-nocookie.com/embed/VGthVRXKOc0",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790526Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-wPmpJYpfkRY",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-wPmpJYpfkRY",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=wPmpJYpfkRY",
+   "embed_url": "https://www.youtube-nocookie.com/embed/wPmpJYpfkRY",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790539Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-T11VErZI6ZQ",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-T11VErZI6ZQ",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=T11VErZI6ZQ",
+   "embed_url": "https://www.youtube-nocookie.com/embed/T11VErZI6ZQ",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790549Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-sTMjEOmc1Xs",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-sTMjEOmc1Xs",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=sTMjEOmc1Xs",
+   "embed_url": "https://www.youtube-nocookie.com/embed/sTMjEOmc1Xs",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790558Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-jhR9Cq8dvTM",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-jhR9Cq8dvTM",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=jhR9Cq8dvTM",
+   "embed_url": "https://www.youtube-nocookie.com/embed/jhR9Cq8dvTM",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790567Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-jNCJIFuCnRw",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-jNCJIFuCnRw",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=jNCJIFuCnRw",
+   "embed_url": "https://www.youtube-nocookie.com/embed/jNCJIFuCnRw",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790576Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-PVplOQ1ASYE",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-PVplOQ1ASYE",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=PVplOQ1ASYE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/PVplOQ1ASYE",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790585Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-bfosBNcLJaU",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-bfosBNcLJaU",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=bfosBNcLJaU",
+   "embed_url": "https://www.youtube-nocookie.com/embed/bfosBNcLJaU",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790595Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-fcVBi22cwOs",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-fcVBi22cwOs",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=fcVBi22cwOs",
+   "embed_url": "https://www.youtube-nocookie.com/embed/fcVBi22cwOs",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790604Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-E7_pMYmAXFw",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-E7_pMYmAXFw",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=E7_pMYmAXFw",
+   "embed_url": "https://www.youtube-nocookie.com/embed/E7_pMYmAXFw",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790612Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-FfaGey217GA",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-FfaGey217GA",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=FfaGey217GA",
+   "embed_url": "https://www.youtube-nocookie.com/embed/FfaGey217GA",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790622Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-PGuLEaBkK5U",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-PGuLEaBkK5U",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=PGuLEaBkK5U",
+   "embed_url": "https://www.youtube-nocookie.com/embed/PGuLEaBkK5U",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790631Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-b2pdtixID44",
+   "anime_id": "anime-fd85326718e3",
+   "episode_id": "episode-youtube-b2pdtixID44",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=b2pdtixID44",
+   "embed_url": "https://www.youtube-nocookie.com/embed/b2pdtixID44",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790640Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-brNAHzpHLgM",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-brNAHzpHLgM",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=brNAHzpHLgM",
+   "embed_url": "https://www.youtube-nocookie.com/embed/brNAHzpHLgM",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790650Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-fKS2DixQr6Q",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-fKS2DixQr6Q",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=fKS2DixQr6Q",
+   "embed_url": "https://www.youtube-nocookie.com/embed/fKS2DixQr6Q",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790659Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-MTfrLrWQl88",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-MTfrLrWQl88",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=MTfrLrWQl88",
+   "embed_url": "https://www.youtube-nocookie.com/embed/MTfrLrWQl88",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790668Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-ECk5X3fhWa8",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-ECk5X3fhWa8",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=ECk5X3fhWa8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/ECk5X3fhWa8",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790679Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-KWxcqkVMOx4",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-KWxcqkVMOx4",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=KWxcqkVMOx4",
+   "embed_url": "https://www.youtube-nocookie.com/embed/KWxcqkVMOx4",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790688Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube--WwZMSKa5q4",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube--WwZMSKa5q4",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=-WwZMSKa5q4",
+   "embed_url": "https://www.youtube-nocookie.com/embed/-WwZMSKa5q4",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790698Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-yoRCPsSOa2M",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-yoRCPsSOa2M",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=yoRCPsSOa2M",
+   "embed_url": "https://www.youtube-nocookie.com/embed/yoRCPsSOa2M",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790707Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-2ri1N71EVnM",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-2ri1N71EVnM",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=2ri1N71EVnM",
+   "embed_url": "https://www.youtube-nocookie.com/embed/2ri1N71EVnM",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790716Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-eYsFGh_K8n0",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-eYsFGh_K8n0",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=eYsFGh_K8n0",
+   "embed_url": "https://www.youtube-nocookie.com/embed/eYsFGh_K8n0",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790726Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-jgEaeeU6-zU",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-jgEaeeU6-zU",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=jgEaeeU6-zU",
+   "embed_url": "https://www.youtube-nocookie.com/embed/jgEaeeU6-zU",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790735Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-C1MZ3iKHwKE",
+   "anime_id": "anime-b8a356c458ba",
+   "episode_id": "episode-youtube-C1MZ3iKHwKE",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=C1MZ3iKHwKE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/C1MZ3iKHwKE",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790744Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-argavSuOQ_M",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-argavSuOQ_M",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=argavSuOQ_M",
+   "embed_url": "https://www.youtube-nocookie.com/embed/argavSuOQ_M",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790755Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-QFL5yBIexGI",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-QFL5yBIexGI",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=QFL5yBIexGI",
+   "embed_url": "https://www.youtube-nocookie.com/embed/QFL5yBIexGI",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790764Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-we9KLzz4NAE",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-we9KLzz4NAE",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=we9KLzz4NAE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/we9KLzz4NAE",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790774Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-4vM3QPd5u0U",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-4vM3QPd5u0U",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=4vM3QPd5u0U",
+   "embed_url": "https://www.youtube-nocookie.com/embed/4vM3QPd5u0U",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790783Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-J2WlDT9SP3g",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-J2WlDT9SP3g",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=J2WlDT9SP3g",
+   "embed_url": "https://www.youtube-nocookie.com/embed/J2WlDT9SP3g",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790792Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-FQSS3GXFH9U",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-FQSS3GXFH9U",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=FQSS3GXFH9U",
+   "embed_url": "https://www.youtube-nocookie.com/embed/FQSS3GXFH9U",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790801Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-o-H5h2-5kdg",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-o-H5h2-5kdg",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=o-H5h2-5kdg",
+   "embed_url": "https://www.youtube-nocookie.com/embed/o-H5h2-5kdg",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790811Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-T3N8uHqZG1I",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-T3N8uHqZG1I",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=T3N8uHqZG1I",
+   "embed_url": "https://www.youtube-nocookie.com/embed/T3N8uHqZG1I",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790820Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-h_rYJrUOJwY",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-h_rYJrUOJwY",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=h_rYJrUOJwY",
+   "embed_url": "https://www.youtube-nocookie.com/embed/h_rYJrUOJwY",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790830Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-VFFZeKAXZZE",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-VFFZeKAXZZE",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=VFFZeKAXZZE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/VFFZeKAXZZE",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790839Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-YxUrPHbUL8s",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-YxUrPHbUL8s",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=YxUrPHbUL8s",
+   "embed_url": "https://www.youtube-nocookie.com/embed/YxUrPHbUL8s",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790848Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-7W4XeZAKDv8",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-7W4XeZAKDv8",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=7W4XeZAKDv8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/7W4XeZAKDv8",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790858Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-uYKvLYIbEJQ",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-uYKvLYIbEJQ",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=uYKvLYIbEJQ",
+   "embed_url": "https://www.youtube-nocookie.com/embed/uYKvLYIbEJQ",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790870Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-Af3BFGw6fxM",
+   "anime_id": "anime-658c1973ca7e",
+   "episode_id": "episode-youtube-Af3BFGw6fxM",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=Af3BFGw6fxM",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Af3BFGw6fxM",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790879Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-MntzwkxNeT8",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-MntzwkxNeT8",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=MntzwkxNeT8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/MntzwkxNeT8",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790888Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-fzi5G2SSlCc",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-fzi5G2SSlCc",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=fzi5G2SSlCc",
+   "embed_url": "https://www.youtube-nocookie.com/embed/fzi5G2SSlCc",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790896Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-nKrYm0MlQEo",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-nKrYm0MlQEo",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=nKrYm0MlQEo",
+   "embed_url": "https://www.youtube-nocookie.com/embed/nKrYm0MlQEo",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790905Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-kNf4Daovetw",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-kNf4Daovetw",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=kNf4Daovetw",
+   "embed_url": "https://www.youtube-nocookie.com/embed/kNf4Daovetw",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790915Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-l42zRzamlNk",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-l42zRzamlNk",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=l42zRzamlNk",
+   "embed_url": "https://www.youtube-nocookie.com/embed/l42zRzamlNk",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790924Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-TI3zYXMkEDU",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-TI3zYXMkEDU",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=TI3zYXMkEDU",
+   "embed_url": "https://www.youtube-nocookie.com/embed/TI3zYXMkEDU",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790933Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-58WIUIOViG4",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-58WIUIOViG4",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=58WIUIOViG4",
+   "embed_url": "https://www.youtube-nocookie.com/embed/58WIUIOViG4",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790942Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-Db2-1ALNDiI",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-Db2-1ALNDiI",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=Db2-1ALNDiI",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Db2-1ALNDiI",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790951Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-ArOOKEWV3ow",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-ArOOKEWV3ow",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=ArOOKEWV3ow",
+   "embed_url": "https://www.youtube-nocookie.com/embed/ArOOKEWV3ow",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790960Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-9TCIVobobUg",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-9TCIVobobUg",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=9TCIVobobUg",
+   "embed_url": "https://www.youtube-nocookie.com/embed/9TCIVobobUg",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790969Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-dV2NonRlaC4",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-dV2NonRlaC4",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=dV2NonRlaC4",
+   "embed_url": "https://www.youtube-nocookie.com/embed/dV2NonRlaC4",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790979Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-zf_8R8IhyBM",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-zf_8R8IhyBM",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=zf_8R8IhyBM",
+   "embed_url": "https://www.youtube-nocookie.com/embed/zf_8R8IhyBM",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790989Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-0MENo7DR3xk",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-0MENo7DR3xk",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=0MENo7DR3xk",
+   "embed_url": "https://www.youtube-nocookie.com/embed/0MENo7DR3xk",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.790999Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-vw6SCg89v64",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-vw6SCg89v64",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=vw6SCg89v64",
+   "embed_url": "https://www.youtube-nocookie.com/embed/vw6SCg89v64",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791009Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-wRDBZJCko4A",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-wRDBZJCko4A",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=wRDBZJCko4A",
+   "embed_url": "https://www.youtube-nocookie.com/embed/wRDBZJCko4A",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791018Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-0SzX2fz6auU",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-0SzX2fz6auU",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=0SzX2fz6auU",
+   "embed_url": "https://www.youtube-nocookie.com/embed/0SzX2fz6auU",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791027Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-UGYD6JFigRc",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-UGYD6JFigRc",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=UGYD6JFigRc",
+   "embed_url": "https://www.youtube-nocookie.com/embed/UGYD6JFigRc",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791036Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-vPHk_OEMnK8",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-vPHk_OEMnK8",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=vPHk_OEMnK8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/vPHk_OEMnK8",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791048Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-veXFZDIceA0",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-veXFZDIceA0",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=veXFZDIceA0",
+   "embed_url": "https://www.youtube-nocookie.com/embed/veXFZDIceA0",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791057Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-jBrNAmKuO2U",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-jBrNAmKuO2U",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=jBrNAmKuO2U",
+   "embed_url": "https://www.youtube-nocookie.com/embed/jBrNAmKuO2U",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791066Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-85osfw8wXDI",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-85osfw8wXDI",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=85osfw8wXDI",
+   "embed_url": "https://www.youtube-nocookie.com/embed/85osfw8wXDI",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791076Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-Wp5M0FqCS9E",
+   "anime_id": "anime-ff21d5920ab0",
+   "episode_id": "episode-youtube-Wp5M0FqCS9E",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=Wp5M0FqCS9E",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Wp5M0FqCS9E",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791086Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-Gc3FNFvhq3Q",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-Gc3FNFvhq3Q",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=Gc3FNFvhq3Q",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Gc3FNFvhq3Q",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791095Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-xzkFyO8UMiA",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-xzkFyO8UMiA",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=xzkFyO8UMiA",
+   "embed_url": "https://www.youtube-nocookie.com/embed/xzkFyO8UMiA",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791104Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube--Bb_vwuolao",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube--Bb_vwuolao",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=-Bb_vwuolao",
+   "embed_url": "https://www.youtube-nocookie.com/embed/-Bb_vwuolao",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791113Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-HHW1hpaX7Ro",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-HHW1hpaX7Ro",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=HHW1hpaX7Ro",
+   "embed_url": "https://www.youtube-nocookie.com/embed/HHW1hpaX7Ro",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791122Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-fqYGnEVnGAU",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-fqYGnEVnGAU",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=fqYGnEVnGAU",
+   "embed_url": "https://www.youtube-nocookie.com/embed/fqYGnEVnGAU",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791131Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-rWQGiVEEqtk",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-rWQGiVEEqtk",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=rWQGiVEEqtk",
+   "embed_url": "https://www.youtube-nocookie.com/embed/rWQGiVEEqtk",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791140Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-81XPbK0amss",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-81XPbK0amss",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=81XPbK0amss",
+   "embed_url": "https://www.youtube-nocookie.com/embed/81XPbK0amss",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791559Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-jQD2I6n9i6o",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-jQD2I6n9i6o",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=jQD2I6n9i6o",
+   "embed_url": "https://www.youtube-nocookie.com/embed/jQD2I6n9i6o",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791584Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-sv2v36GGUrE",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-sv2v36GGUrE",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=sv2v36GGUrE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/sv2v36GGUrE",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791594Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-OHJYVi6iTA8",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-OHJYVi6iTA8",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=OHJYVi6iTA8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/OHJYVi6iTA8",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791603Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-aqdl5wlRito",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-aqdl5wlRito",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=aqdl5wlRito",
+   "embed_url": "https://www.youtube-nocookie.com/embed/aqdl5wlRito",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791612Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
+  },
+  {
+   "id": "offer-youtube-MbxsAruMR6c",
+   "anime_id": "anime-92aa3a77436d",
+   "episode_id": "episode-youtube-MbxsAruMR6c",
+   "provider": "YouTube",
+   "region_codes": [
+    "IN"
+   ],
+   "offer_type": "free",
+   "playback_mode": "embed",
+   "official_url": "https://www.youtube.com/watch?v=MbxsAruMR6c",
+   "embed_url": "https://www.youtube-nocookie.com/embed/MbxsAruMR6c",
+   "audio_languages": [
+    "ja"
+   ],
+   "subtitle_languages": [
+    "en"
+   ],
+   "availability_status": "available",
+   "verified_at": "2026-12-19T07:28:53.791621Z",
+   "rights_reviewed": true,
+   "embedding_reviewed": true,
+   "audience_suitable": true,
+   "rights_evidence_url": "https://www.youtube.com/@AniOneIN"
   }
  ],
  "playable_episode_ids": [
+  "episode-youtube--Bb_vwuolao",
   "episode-youtube--CuKn9omCT0",
   "episode-youtube--SaIzI7keeE",
   "episode-youtube--VkN7G6WUgQ",
+  "episode-youtube--WwZMSKa5q4",
   "episode-youtube--atcj4rmKKM",
+  "episode-youtube-0MENo7DR3xk",
+  "episode-youtube-0SzX2fz6auU",
   "episode-youtube-0wngBZWRCLI",
+  "episode-youtube-1EUsr3HvGOY",
   "episode-youtube-1HUxcgltGO4",
   "episode-youtube-1uPVRTf1Xoc",
   "episode-youtube-1wO8IpyaLKg",
   "episode-youtube-2jns3DuK9U4",
+  "episode-youtube-2os5RLftd6o",
+  "episode-youtube-2ri1N71EVnM",
+  "episode-youtube-32yRjdJ-Vh0",
   "episode-youtube-3MoBFC0TAus",
   "episode-youtube-3h2OdNeqE-0",
   "episode-youtube-40gTakmHd_g",
   "episode-youtube-4RVTeFUdCPY",
   "episode-youtube-4buSD5caPFY",
   "episode-youtube-4gXOlZciwSw",
+  "episode-youtube-4vM3QPd5u0U",
+  "episode-youtube-58WIUIOViG4",
   "episode-youtube-5bZguXYTsv0",
   "episode-youtube-61NHzTij398",
   "episode-youtube-6_T45eUNVkQ",
   "episode-youtube-6lpMktPz33o",
+  "episode-youtube-6xvuLhpKTJw",
   "episode-youtube-75ZXAE4gCoo",
   "episode-youtube-79YDINAJHn8",
   "episode-youtube-7K4WSCGJe_g",
   "episode-youtube-7RxHeNhVmGw",
+  "episode-youtube-7W4XeZAKDv8",
+  "episode-youtube-81XPbK0amss",
+  "episode-youtube-85osfw8wXDI",
   "episode-youtube-9-0ulmwfEUw",
   "episode-youtube-96naPSX0h-k",
+  "episode-youtube-9TCIVobobUg",
   "episode-youtube-9m4ov50wJLI",
+  "episode-youtube-AKBACBAQN3M",
+  "episode-youtube-Af3BFGw6fxM",
+  "episode-youtube-ArOOKEWV3ow",
   "episode-youtube-B_4mbGOXsTQ",
   "episode-youtube-BhIipcRhIts",
+  "episode-youtube-C1MZ3iKHwKE",
+  "episode-youtube-Db2-1ALNDiI",
   "episode-youtube-DxHg-P6ONCM",
+  "episode-youtube-E7_pMYmAXFw",
+  "episode-youtube-ECk5X3fhWa8",
   "episode-youtube-EWo50DLgfaM",
   "episode-youtube-EWsP7pcMEJs",
   "episode-youtube-ErO_JlL4EsQ",
   "episode-youtube-Extk2LQ7Qi4",
   "episode-youtube-FEsHELqX_uo",
+  "episode-youtube-FQSS3GXFH9U",
+  "episode-youtube-FfaGey217GA",
   "episode-youtube-FhVk8qcy2FA",
   "episode-youtube-GDnoDrSDVQ0",
+  "episode-youtube-Gc3FNFvhq3Q",
   "episode-youtube-GpxYoMjK0AM",
   "episode-youtube-H-qu-r6qNQ0",
   "episode-youtube-H6Xyy3_qeB0",
+  "episode-youtube-HHW1hpaX7Ro",
   "episode-youtube-IDdWtmu7Jw4",
   "episode-youtube-IFnSqbpkM4A",
   "episode-youtube-Ip8WqQ65XPo",
   "episode-youtube-IpaXpIWUN7w",
+  "episode-youtube-J2WlDT9SP3g",
   "episode-youtube-JV4xe2y6Bw0",
   "episode-youtube-Jw7KoLWTU1c",
   "episode-youtube-K2GdRVTG9QQ",
@@ -4882,81 +8689,152 @@
   "episode-youtube-K8P79UBQaY0",
   "episode-youtube-KDF3AurEKrw",
   "episode-youtube-KLMI14yEbjs",
+  "episode-youtube-KWxcqkVMOx4",
   "episode-youtube-KfEVyT1rDRU",
   "episode-youtube-Kxa2Ek0MwFI",
   "episode-youtube-LCruXaNTQGY",
   "episode-youtube-LN63sTt07a8",
   "episode-youtube-LO_ao3q5HuI",
+  "episode-youtube-LWB_h8tgoi4",
   "episode-youtube-M27nrmgoy7g",
+  "episode-youtube-MTfrLrWQl88",
+  "episode-youtube-MbxsAruMR6c",
+  "episode-youtube-MntzwkxNeT8",
   "episode-youtube-O4VOFOyCl6s",
+  "episode-youtube-OHJYVi6iTA8",
   "episode-youtube-OJ-JIIea_1A",
+  "episode-youtube-PGuLEaBkK5U",
   "episode-youtube-PK6ryvbgDs4",
+  "episode-youtube-PVplOQ1ASYE",
   "episode-youtube-PWZz_TcjknM",
   "episode-youtube-PoHsXL8YpoE",
   "episode-youtube-Q0mgpwW6bAE",
   "episode-youtube-Q5OXUlavEMg",
+  "episode-youtube-Q76iljobeGU",
+  "episode-youtube-QFL5yBIexGI",
   "episode-youtube-R-0OogB0Vrk",
   "episode-youtube-RAmN-FSwXjQ",
   "episode-youtube-Sj0mwwe8YDE",
+  "episode-youtube-SovsA_1sFOg",
+  "episode-youtube-T11VErZI6ZQ",
+  "episode-youtube-T3N8uHqZG1I",
+  "episode-youtube-TI3zYXMkEDU",
+  "episode-youtube-UGYD6JFigRc",
   "episode-youtube-UZwMYDtC-IU",
+  "episode-youtube-VFFZeKAXZZE",
+  "episode-youtube-VGthVRXKOc0",
+  "episode-youtube-ViLbZpn7oMk",
+  "episode-youtube-WFE_j-btQKc",
+  "episode-youtube-Wp5M0FqCS9E",
   "episode-youtube-XjPTM8QAuI4",
   "episode-youtube-Xp9e1R02bO8",
   "episode-youtube-YA4jv1R1etM",
   "episode-youtube-YH9Y5d3JgR4",
   "episode-youtube-YfppS6PNia8",
+  "episode-youtube-YxUrPHbUL8s",
+  "episode-youtube-Z0rK9CAoXIE",
   "episode-youtube-Zrft8_G0yfE",
   "episode-youtube-ZsZdHC8UdXk",
   "episode-youtube-ZvJ8ks5YnxQ",
   "episode-youtube-_OBF5bjK338",
   "episode-youtube-_QGZSLbVIdo",
+  "episode-youtube-aCQAcRi-Qwg",
+  "episode-youtube-aqdl5wlRito",
+  "episode-youtube-argavSuOQ_M",
+  "episode-youtube-b2pdtixID44",
+  "episode-youtube-bfosBNcLJaU",
+  "episode-youtube-brNAHzpHLgM",
   "episode-youtube-c3YULeAZPFk",
   "episode-youtube-cCwui61LV3w",
   "episode-youtube-cPV7sEATuZs",
   "episode-youtube-cut8A6j4KNo",
   "episode-youtube-dBrWV_Jn7-w",
+  "episode-youtube-dV2NonRlaC4",
   "episode-youtube-duea33Hf5uQ",
   "episode-youtube-e3xblAl8_HE",
+  "episode-youtube-eYsFGh_K8n0",
   "episode-youtube-erNzkaqW7AE",
+  "episode-youtube-fKS2DixQr6Q",
   "episode-youtube-fcNgeGDZ18Q",
+  "episode-youtube-fcVBi22cwOs",
+  "episode-youtube-fqYGnEVnGAU",
+  "episode-youtube-fzi5G2SSlCc",
   "episode-youtube-gCjr4pc9NsE",
   "episode-youtube-gldLk8xlhbI",
   "episode-youtube-h6KQEodqTwM",
+  "episode-youtube-h_rYJrUOJwY",
   "episode-youtube-heZCCN1eqPk",
   "episode-youtube-hfl9R-jyn3s",
+  "episode-youtube-hw2Dy5glreY",
   "episode-youtube-iN__gU2PX6Q",
+  "episode-youtube-iXrKW_xZOmU",
   "episode-youtube-i_CB7DwBISk",
+  "episode-youtube-ii2AMzXCbwA",
+  "episode-youtube-iq1n4AY4pvs",
   "episode-youtube-itfGKL2MHR0",
+  "episode-youtube-jBrNAmKuO2U",
+  "episode-youtube-jNCJIFuCnRw",
+  "episode-youtube-jQD2I6n9i6o",
+  "episode-youtube-jgEaeeU6-zU",
+  "episode-youtube-jhR9Cq8dvTM",
   "episode-youtube-k5Mw2ScBcHU",
   "episode-youtube-k87UyPUVo3k",
+  "episode-youtube-kNf4Daovetw",
   "episode-youtube-kSgth4mvkA0",
   "episode-youtube-kURoHi8GW0E",
+  "episode-youtube-k_koDKcg30k",
+  "episode-youtube-khlSXN1b2Qk",
+  "episode-youtube-l42zRzamlNk",
+  "episode-youtube-leZX-zaCux0",
   "episode-youtube-mCMWDnUyg2o",
+  "episode-youtube-mYPNcqALFiU",
   "episode-youtube-n8aYHQeRIlM",
+  "episode-youtube-nKrYm0MlQEo",
   "episode-youtube-nRe0tgcq0YE",
   "episode-youtube-nu76Yvvtvyg",
   "episode-youtube-nyhlmPYlScY",
+  "episode-youtube-o-H5h2-5kdg",
   "episode-youtube-oeXtTvPO8H4",
+  "episode-youtube-ov69HPsYaSk",
   "episode-youtube-p4uR_XoDKZs",
   "episode-youtube-p5gXH-ooe90",
   "episode-youtube-p6ZCFlm3tBw",
   "episode-youtube-pGPo3mlOcLU",
+  "episode-youtube-r0FAuu-EVsk",
+  "episode-youtube-rUnfM5vWFGY",
+  "episode-youtube-rWQGiVEEqtk",
   "episode-youtube-rfoXnPaAYBs",
+  "episode-youtube-sTMjEOmc1Xs",
   "episode-youtube-sjUTJ7wCoHw",
   "episode-youtube-sqWRGyH55Rk",
+  "episode-youtube-sv2v36GGUrE",
   "episode-youtube-t8y36VvOihU",
   "episode-youtube-ts34TIpe0CA",
   "episode-youtube-txW-qvTbvKQ",
   "episode-youtube-u7n0E-dZWLM",
+  "episode-youtube-uYKvLYIbEJQ",
   "episode-youtube-v-uJy43CASU",
   "episode-youtube-vG78z8tIweQ",
+  "episode-youtube-vPHk_OEMnK8",
+  "episode-youtube-veXFZDIceA0",
+  "episode-youtube-vintqCFsgK8",
+  "episode-youtube-viw3xfxz3Hk",
   "episode-youtube-vlQ_VZj4A6o",
+  "episode-youtube-vw6SCg89v64",
   "episode-youtube-w6DuqiqJYqM",
+  "episode-youtube-wPmpJYpfkRY",
+  "episode-youtube-wRDBZJCko4A",
+  "episode-youtube-we9KLzz4NAE",
+  "episode-youtube-x4CWUim98AE",
   "episode-youtube-x74dUBzSvxA",
   "episode-youtube-xaPNQLVONhg",
   "episode-youtube-xiXPS21H8Vc",
   "episode-youtube-xuGyX5DHryc",
+  "episode-youtube-xzkFyO8UMiA",
   "episode-youtube-y89DSaXCtVw",
+  "episode-youtube-yoRCPsSOa2M",
   "episode-youtube-z3HzabXA1WQ",
+  "episode-youtube-zf_8R8IhyBM",
   "episode-youtube-zzMWxM8oig0"
  ],
  "rejected_records": 0,
