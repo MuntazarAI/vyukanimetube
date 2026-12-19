@@ -1,12 +1,8 @@
 name: Deploy static site (GitHub Pages)
 
-# Manual-only until GitHub Pages is enabled on this repository
-# (private repos need a paid plan for Pages; make the repo public or
-# upgrade, then re-add the push trigger below):
-# on:
-#   push:
-#     branches: [main]
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
