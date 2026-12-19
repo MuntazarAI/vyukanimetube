@@ -390,7 +390,14 @@ export default function WatchSection() {
       byAnime.set(episode.anime_id, current)
     }
     return [...byAnime.entries()]
-      .map(([id, items]) => ({ id, title: items[0].anime_title, latest: items[0].air_date ?? '', items: items.slice(0, 6) }))
+      .map(([id, items]) => {
+        const byEpisode = new Map<number, WatchEpisode>()
+        for (const episode of [...items].sort((a, b) => audioPreferenceRank(a) - audioPreferenceRank(b))) {
+          if (!byEpisode.has(episode.episode_number)) byEpisode.set(episode.episode_number, episode)
+        }
+        const ordered = [...byEpisode.values()].sort((a, b) => a.episode_number - b.episode_number)
+        return { id, title: items[0].anime_title, latest: items[0].air_date ?? '', items: ordered.slice(-6) }
+      })
       .sort((a, b) => b.latest.localeCompare(a.latest))
   })()
   const embedUrl = selected

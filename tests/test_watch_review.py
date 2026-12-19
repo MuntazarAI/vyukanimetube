@@ -99,11 +99,14 @@ def test_rejects_unregistered_or_mismatched_channel():
     assert "registry" in rejected[0]
 
 
-def test_rejects_duplicate_video_and_preserves_existing():
-    existing = [{"id": "old", "youtube_video_id": VIDEO_ID}]
-    approved, rejected = compile_approvals([candidate()], [review()], CHANNELS, existing)
-    assert approved == existing
-    assert "already present" in rejected[0]
+def test_corrected_review_replaces_existing_record():
+    existing = [{"id": "old", "youtube_video_id": VIDEO_ID, "reviewed_at": "2026-01-01T00:00:00+00:00"}]
+    approved, rejected = compile_approvals([candidate()], [review(episode_number=7)], CHANNELS, existing)
+    assert rejected == []
+    assert len(approved) == 1
+    assert approved[0]["episode_number"] == 7
+    assert approved[0]["id"] == f"youtube-{VIDEO_ID}"
+    assert approved[0]["reviewed_at"] == "2026-01-01T00:00:00+00:00"
 
 
 def test_rejects_invalid_episode_metadata():

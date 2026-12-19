@@ -643,7 +643,7 @@ function App() {
       <header className="topbar">
         <button className="brand brand-button" onClick={() => { closeDetail(); window.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-label="VyukAnimeTube home">
           <div className="brand-mark">
-            <Play size={19} fill="currentColor" />
+            <img className="brand-logo-img" src="/favicon.svg" alt="" width={36} height={36} />
           </div>
           <div>VYUK<span>ANIME</span>TUBE</div>
         </button>

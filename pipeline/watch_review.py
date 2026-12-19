@@ -56,6 +56,7 @@ def compile_approvals(candidates, reviews, channels, existing=None):
         for item in approved
         if isinstance(item, dict)
     }
+    seen_reviews = set()
     rejected = []
 
     for review in reviews:
@@ -68,9 +69,10 @@ def compile_approvals(candidates, reviews, channels, existing=None):
         if candidate is None:
             rejected.append(f"{video_id}: candidate not found in discovery queue.")
             continue
-        if video_id in known_videos:
-            rejected.append(f"{video_id}: already present in approved catalogue.")
+        if video_id in seen_reviews:
+            rejected.append(f"{video_id}: duplicate manual review entry.")
             continue
+        seen_reviews.add(video_id)
         if not _technical_gate(candidate):
             rejected.append(f"{video_id}: technical checks have not all passed.")
             continue
@@ -181,8 +183,17 @@ def compile_approvals(candidates, reviews, channels, existing=None):
             "available_regions": sorted(set(regions)),
             **optional_record,
         }
-        approved.append(record)
-        known_videos.add(video_id)
+        if video_id in known_videos:
+            # A corrected review wins over the previously compiled record
+            # (for example renumbered episodes); keep the original timestamp.
+            for index, existing_record in enumerate(approved):
+                if isinstance(existing_record, dict) and existing_record.get("youtube_video_id") == video_id:
+                    record["reviewed_at"] = existing_record.get("reviewed_at", record["reviewed_at"])
+                    approved[index] = record
+                    break
+        else:
+            approved.append(record)
+            known_videos.add(video_id)
 
     return approved, rejected
 
@@ -201,7 +212,7 @@ def main():
         raise SystemExit("Manual reviews and approved episodes must both be JSON arrays.")
 
     approved, rejected = compile_approvals(candidates, reviews, channels, existing)
-    if len(approved) != len(existing):
+    if approved != existing:
         temporary = APPROVED_PATH.with_suffix(".json.tmp")
         temporary.write_text(json.dumps(approved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporary.replace(APPROVED_PATH)
