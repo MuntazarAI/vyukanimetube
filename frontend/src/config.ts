@@ -90,6 +90,9 @@ function shapeMedia(item: Record<string, unknown>): Record<string, unknown> | nu
     score: scoreRaw !== undefined ? Math.round((scoreRaw / 10) * 10) / 10 : null,
     popularity: asNumber(item.popularity) ?? null,
     is_adult: item.isAdult === true,
+    media_type: typeof item.type === 'string' ? item.type : null,
+    chapters: typeof item.chapters === 'number' ? item.chapters : null,
+    volumes: typeof item.volumes === 'number' ? item.volumes : null,
     age_rating: typeof item.ageRating === 'string' ? item.ageRating : null,
     cover_image: asString(cover.extraLarge) ?? asString(cover.large) ?? null,
     banner_image: asString(item.bannerImage) ?? null,
@@ -101,16 +104,19 @@ function shapeMedia(item: Record<string, unknown>): Record<string, unknown> | nu
 }
 
 const DISCOVERY_QUERY = `
-query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [MediaSort!]) {
+query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [MediaSort!], $mediaType: MediaType!) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { currentPage hasNextPage }
-    media(type: ANIME, sort: $sort, search: $search, genre: $genre) {
+    media(type: $mediaType, sort: $sort, search: $search, genre: $genre) {
       id
       title { romaji english native }
       description(asHtml: false)
       genres
       format
       episodes
+      chapters
+      volumes
+      type
       status
       averageScore
       popularity
@@ -139,6 +145,7 @@ async function aniListDiscovery(url: URL, init?: RequestInit): Promise<Response>
         search: url.searchParams.get('search')?.trim() || null,
         genre: url.searchParams.get('genre')?.trim() || null,
         sort: [sort],
+        mediaType: url.searchParams.get('media_type') === 'MANGA' ? 'MANGA' : 'ANIME',
       },
     }),
   })

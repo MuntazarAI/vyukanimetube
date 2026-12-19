@@ -93,10 +93,10 @@ def get_catalog():
 
 
 @app.get("/api/v1/discovery/anime")
-def get_anime_discovery(search: str = "", genre: str = "", page: int = 1, per_page: int = 24, sort: str = "POPULARITY_DESC"):
+def get_anime_discovery(search: str = "", genre: str = "", page: int = 1, per_page: int = 24, sort: str = "POPULARITY_DESC", media_type: str = "ANIME"):
     """Search AniList metadata for discovery; results are not streaming approvals."""
     try:
-        return anilist_catalog.discover_anime(search, genre, page, per_page, sort)
+        return anilist_catalog.discover_anime(search, genre, page, per_page, sort, media_type)
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 

@@ -283,7 +283,7 @@ def test_anilist_discovery_maps_metadata_without_granting_playback_rights(monkey
 def test_anilist_discovery_clamps_pagination_and_caches(monkeypatch):
     monkeypatch.setattr(anilist_catalog, "_CACHE", {})
     calls = []
-    def fake_fetch(search, genre, sort, page, per_page):
+    def fake_fetch(search, genre, sort, page, per_page, media_type="ANIME"):
         calls.append((search, genre, sort, page, per_page))
         return {"pageInfo": {"hasNextPage": False}, "media": []}
     monkeypatch.setattr(anilist_catalog, "_fetch_page", fake_fetch)
@@ -314,7 +314,7 @@ def test_anilist_discovery_uses_sort_in_cache_key(monkeypatch):
     monkeypatch.setattr(anilist_catalog, "_CACHE", {})
     calls = []
 
-    def fake_fetch(search, genre, sort, page, per_page):
+    def fake_fetch(search, genre, sort, page, per_page, media_type="ANIME"):
         calls.append(sort)
         return {"pageInfo": {"hasNextPage": False}, "media": []}
 

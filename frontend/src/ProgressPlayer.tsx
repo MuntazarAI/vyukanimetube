@@ -14,6 +14,7 @@ interface ProgressPlayerProps {
   initialTime: number
   onProgress: (progress: PlayerProgress) => void
   posterUrl?: string
+  seekRequest?: { seconds: number; nonce: number } | null
 }
 type YouTubePlayer = {
   destroy: () => void
@@ -63,15 +64,20 @@ function getVideoId(url: string) {
   catch { return '' }
 }
 
-export default function ProgressPlayer({ embedUrl, title, initialTime, onProgress, posterUrl }: ProgressPlayerProps) {
+export default function ProgressPlayer({ embedUrl, title, initialTime, onProgress, posterUrl, seekRequest }: ProgressPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const onProgressRef = useRef(onProgress)
   const initialTimeRef = useRef(initialTime)
+  const playerRef = useRef<YouTubePlayer | null>(null)
   const [apiFailed, setApiFailed] = useState(false)
   useEffect(() => {
     onProgressRef.current = onProgress
     initialTimeRef.current = initialTime
   })
+  useEffect(() => {
+    if (!seekRequest) return
+    try { playerRef.current?.seekTo(seekRequest.seconds, true) } catch { /* seek unavailable for this player state */ }
+  }, [seekRequest])
   useEffect(() => {
     let parsed: URL
     try { parsed = new URL(embedUrl) } catch { return }
@@ -110,6 +116,7 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
         },
         events: {
           onReady: () => {
+            if (player) playerRef.current = player
             try {
               if (initialTimeRef.current > 10) player?.seekTo(initialTimeRef.current, true)
             } catch { /* seek unavailable for this player state */ }
@@ -127,6 +134,7 @@ export default function ProgressPlayer({ embedUrl, title, initialTime, onProgres
       if (interval) window.clearInterval(interval)
       reportProgress()
       try { player?.destroy() } catch { /* player already gone */ }
+      playerRef.current = null
       if (playerTarget && playerTarget.parentNode === container) {
         container.removeChild(playerTarget)
       }

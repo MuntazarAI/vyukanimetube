@@ -14,16 +14,19 @@ API_URL = "https://graphql.anilist.co"
 CACHE_TTL_SECONDS = 300
 _CACHE: dict[tuple[str, str, str, int, int], tuple[float, dict[str, Any]]] = {}
 _QUERY = """
-query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [MediaSort!]) {
+query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [MediaSort!], $mediaType: MediaType!) {
   Page(page: $page, perPage: $perPage) {
     pageInfo { currentPage hasNextPage }
-    media(type: ANIME, sort: $sort, search: $search, genre: $genre) {
+    media(type: $mediaType, sort: $sort, search: $search, genre: $genre) {
       id
       title { romaji english native }
       description(asHtml: false)
       genres
       format
       episodes
+      chapters
+      volumes
+      type
       status
       averageScore
       popularity
@@ -38,7 +41,7 @@ query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [Media
 """
 
 
-def _fetch_page(search: str, genre: str, sort: str, page: int, per_page: int) -> dict[str, Any]:
+def _fetch_page(search: str, genre: str, sort: str, page: int, per_page: int, media_type: str = "ANIME") -> dict[str, Any]:
     body = json.dumps({
         "query": _QUERY,
         "variables": {
@@ -47,6 +50,7 @@ def _fetch_page(search: str, genre: str, sort: str, page: int, per_page: int) ->
             "search": search or None,
             "genre": genre or None,
             "sort": sort,
+            "mediaType": media_type,
         },
     }).encode("utf-8")
     request = Request(
@@ -79,23 +83,26 @@ def _clean_description(value: Any) -> str:
     return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]*>", " ", value))).strip()
 
 
-def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: int = 24, sort: str = "POPULARITY_DESC") -> dict[str, Any]:
+def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: int = 24, sort: str = "POPULARITY_DESC", media_type: str = "ANIME") -> dict[str, Any]:
     """Return paginated, unreviewed anime metadata; never video playback offers."""
     normalized_search = search.strip()[:100]
     normalized_genre = genre.strip()[:40]
+    normalized_media_type = media_type.strip().upper() if isinstance(media_type, str) else "ANIME"
+    if normalized_media_type not in {"ANIME", "MANGA"}:
+        normalized_media_type = "ANIME"
     page = max(1, min(int(page), 1000))
     per_page = max(1, min(int(per_page), 50))
     allowed_sorts = {"TRENDING_DESC", "POPULARITY_DESC", "SCORE_DESC", "START_DATE_DESC"}
     normalized_sort = sort.strip().upper() if isinstance(sort, str) else "POPULARITY_DESC"
     if normalized_sort not in allowed_sorts:
         normalized_sort = "POPULARITY_DESC"
-    key = (normalized_search.casefold(), normalized_genre.casefold(), normalized_sort, page, per_page)
+    key = (normalized_search.casefold(), normalized_genre.casefold(), normalized_sort, page, per_page, normalized_media_type)
     now = time.monotonic()
     cached = _CACHE.get(key)
     if cached and now - cached[0] < CACHE_TTL_SECONDS:
         return cached[1]
 
-    page_data = _fetch_page(normalized_search, normalized_genre, normalized_sort, page, per_page)
+    page_data = _fetch_page(normalized_search, normalized_genre, normalized_sort, page, per_page, normalized_media_type)
     records = []
     media_items = page_data.get("media", [])
     if not isinstance(media_items, list):
@@ -121,6 +128,9 @@ def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: i
             "release_year": item.get("seasonYear"),
             "format": item.get("format"),
             "episodes": item.get("episodes"),
+            "chapters": item.get("chapters") if isinstance(item.get("chapters"), int) and not isinstance(item.get("chapters"), bool) else None,
+            "volumes": item.get("volumes") if isinstance(item.get("volumes"), int) and not isinstance(item.get("volumes"), bool) else None,
+            "media_type": item.get("type") if isinstance(item.get("type"), str) else normalized_media_type,
             "status": item.get("status"),
             "score": round(item["averageScore"] / 10, 1) if isinstance(item.get("averageScore"), int) and not isinstance(item.get("averageScore"), bool) else None,
             "popularity": item.get("popularity") if isinstance(item.get("popularity"), int) and not isinstance(item.get("popularity"), bool) else None,

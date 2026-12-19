@@ -120,6 +120,7 @@ export default function WatchSection() {
   const [seasonFilter, setSeasonFilter] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'title' | 'channel'>('newest')
   const [releaseDay, setReleaseDay] = useState<number | null>(null)
+  const [skipRequest, setSkipRequest] = useState<{ seconds: number; nonce: number } | null>(null)
   const [technicalFilter, setTechnicalFilter] = useState<'all' | 'passed' | 'pending' | 'failed'>('all')
   const [discoveryLimit, setDiscoveryLimit] = useState(60)
   const [discoveryOpened, setDiscoveryOpened] = useState(false)
@@ -359,6 +360,7 @@ export default function WatchSection() {
         : (pref.subtitle === 'en' || pref.subtitle === 'hi') && subs.includes(pref.subtitle) ? pref.subtitle
           : audio.includes('ja') && subs.includes('en') ? 'en' : subs.includes('hi') ? 'hi' : 'off',
     )
+    setSkipRequest(null)
     const hash = `#/watch/${episode.id}`
     if (window.location.hash !== hash) window.history.pushState(null, '', hash)
   }
@@ -501,8 +503,12 @@ export default function WatchSection() {
                   initialTime={progress[selected.id]?.seconds ?? 0}
                   onProgress={next => saveProgress(selected, next)}
                   posterUrl={selected.poster_url}
+                  seekRequest={skipRequest}
                 />
               </PlayerErrorBoundary>
+              {selected && (progress[selected.id]?.seconds ?? 0) < 240 && (
+                <button className="skip-recap-button" onClick={() => setSkipRequest({ seconds: (progress[selected.id]?.seconds ?? 0) + 90, nonce: Date.now() })}>Skip Recap ›</button>
+              )}
               {showUpNext && nextEpisode && (
                 <button className="up-next-card" onClick={() => chooseEpisode(nextEpisode)}>
                   <span>UP NEXT</span>

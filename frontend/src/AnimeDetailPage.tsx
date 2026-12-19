@@ -112,6 +112,9 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
   const [copied, setCopied] = useState(false)
   const [sortNewestFirst, setSortNewestFirst] = useState(false)
   const [episodeFilter, setEpisodeFilter] = useState<'all' | 'unwatched' | 'inprogress'>('all')
+  const [filterOpenId, setFilterOpenId] = useState<string | null>(null)
+  const [epAudioFilter, setEpAudioFilter] = useState('all')
+  const [epSubFilter, setEpSubFilter] = useState('all')
   const [visibleCounts, setVisibleCounts] = useState<Record<string, number>>({})
   const [collapsedSeasons, setCollapsedSeasons] = useState<Record<string, boolean>>({})
   const [userRating, setUserRating] = useState<number>(() => {
@@ -367,7 +370,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
                 role="radio"
                 aria-checked={userRating === index + 1}
                 aria-label={`Rate this ${index + 1} stars`}
-                className="detail-star-button"
+                className={`detail-star-button${userRating ? '' : ' average'}`}
                 onClick={() => {
                   const next = userRating === index + 1 ? 0 : index + 1
                   setUserRating(next)
@@ -378,8 +381,8 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
               </button>
             ))}
             <span>
-              {anime.score != null ? `AniList score ${anime.score}/10` : ''}
-              {anime.popularity ? ` · ${formatCount(anime.popularity)} on AniList lists` : ''}
+              {anime.score != null ? `Average Rating: ${(anime.score / 2).toFixed(1)}` : ''}
+              {anime.popularity ? ` (${formatCount(anime.popularity)} on AniList lists)` : ''}
               {userRating ? ` · Your rating ${userRating}/5` : ''}
             </span>
           </div>
@@ -443,7 +446,13 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
                     if (!collapsedByNumber.has(episode.episode_number)) collapsedByNumber.set(episode.episode_number, episode)
                   }
                   const collapsedEpisodes = [...collapsedByNumber.values()].sort((a, b) => a.episode_number - b.episode_number)
-                  const filtered = collapsedEpisodes.filter(episode => episodeFilter === 'all' ? true : episodeFilter === 'unwatched' ? progressState(episode).state !== 'watched' : progressState(episode).state === 'progress')
+                  const filtered = collapsedEpisodes.filter(episode => {
+                    const offer = offerByEpisode.get(episode.id)
+                    const watchedOk = episodeFilter === 'all' ? true : episodeFilter === 'unwatched' ? progressState(episode).state !== 'watched' : progressState(episode).state === 'progress'
+                    const audioOk = epAudioFilter === 'all' || (offer?.audio_languages ?? []).includes(epAudioFilter)
+                    const subOk = epSubFilter === 'all' || (offer?.subtitle_languages ?? []).includes(epSubFilter)
+                    return watchedOk && audioOk && subOk
+                  })
                   const sorted = sortNewestFirst ? [...filtered].reverse() : filtered
                   const visibleCount = visibleCounts[group.season.id] ?? 12
                   const visible = sorted.slice(0, visibleCount)
@@ -456,8 +465,33 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
                         </button>
                         <span>{collapsedEpisodes.length} episodes</span>
                         <div className="season-controls">
-                          <button className="season-control-button" onClick={() => setSortNewestFirst(value => !value)}>{sortNewestFirst ? 'NEWEST FIRST' : 'OLDEST FIRST'}</button>
-                          <button className="season-control-button" onClick={() => setEpisodeFilter(filter => filter === 'all' ? 'unwatched' : filter === 'unwatched' ? 'inprogress' : 'all')}>FILTER: {episodeFilter === 'all' ? 'ALL' : episodeFilter === 'unwatched' ? 'UNWATCHED' : 'IN PROGRESS'}</button>
+                          <button className="season-control-button" onClick={() => setSortNewestFirst(value => !value)}>{sortNewestFirst ? 'NEWEST' : 'OLDEST'}</button>
+                          <div className="season-options-wrap">
+                            <button className="season-control-button" aria-haspopup="menu" aria-expanded={filterOpenId === group.season.id} onClick={() => setFilterOpenId(current => current === group.season.id ? null : group.season.id)}>FILTER</button>
+                            {filterOpenId === group.season.id && (
+                              <div className="episode-menu season-options-menu filter-panel" role="menu" aria-label="Filter episodes">
+                                <label>Audio
+                                  <select value={epAudioFilter} onChange={event => setEpAudioFilter(event.target.value)}>
+                                    <option value="all">All audio</option>
+                                    {guideAudio.map(lang => <option key={lang} value={lang}>{languageLabel(lang)}</option>)}
+                                  </select>
+                                </label>
+                                <label>Subtitles
+                                  <select value={epSubFilter} onChange={event => setEpSubFilter(event.target.value)}>
+                                    <option value="all">All subtitles</option>
+                                    {guideSubtitles.map(lang => <option key={lang} value={lang}>{languageLabel(lang)}</option>)}
+                                  </select>
+                                </label>
+                                <label>Watch state
+                                  <select value={episodeFilter} onChange={event => setEpisodeFilter(event.target.value as 'all' | 'unwatched' | 'inprogress')}>
+                                    <option value="all">All</option>
+                                    <option value="unwatched">Unwatched</option>
+                                    <option value="inprogress">In progress</option>
+                                  </select>
+                                </label>
+                              </div>
+                            )}
+                          </div>
                           <div className="season-options-wrap">
                             <button className="season-control-button" aria-haspopup="menu" aria-expanded={seasonMenuId === group.season.id} onClick={() => setSeasonMenuId(current => current === group.season.id ? null : group.season.id)}>⋮ OPTIONS</button>
                             {seasonMenuId === group.season.id && (

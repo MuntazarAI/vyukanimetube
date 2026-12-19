@@ -809,6 +809,18 @@ main { max-width:none; padding:0 6% 80px; }
 .franchise-card:hover .franchise-overlay, .franchise-card:focus-visible .franchise-overlay { opacity:1; }
 .franchise-overlay small { color:#ffb37a; }
 .franchise-overlay-icons { display:flex; gap:10px; color:#f47521; }
+.categories-wrap { position:relative; }
+.categories-panel { position:absolute; top:calc(100% + 12px); left:0; display:grid; grid-template-columns:1fr 1fr; min-width:300px; background:#17181d; border:1px solid #ffffff24; border-radius:12px; padding:10px; z-index:60; box-shadow:0 18px 40px #0009; }
+.categories-panel button { background:none; border:none; color:#fff; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer; font:inherit; font-size:14px; }
+.categories-panel button:hover { background:#ffffff14; }
+a.poster-shelf-card { display:block; text-decoration:none; color:inherit; }
+.player-frame { position:relative; }
+.skip-recap-button { position:absolute; right:14px; bottom:64px; z-index:6; background:#000a; border:1px solid #ffffff44; color:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-family:inherit; }
+.season-toggle-button { text-transform:uppercase; font-weight:800; }
+.detail-star-button.average { color:#fff; }
+.filter-panel { min-width:220px; gap:10px; padding:12px; }
+.filter-panel label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:#9a9aa8; font-weight:700; }
+.filter-panel select { background:#0b0b10; color:#fff; border:1px solid #ffffff24; border-radius:8px; padding:8px; font:inherit; font-size:13px; }
 .hero h1 { font-weight:800; }
 .hero-meta-line { color:#e8e8ef !important; }
 .hero-synopsis { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }

@@ -53,6 +53,9 @@ interface MetadataAnime {
   popularity?: number | null
   is_adult?: boolean
   age_rating?: string | null
+  media_type?: string | null
+  chapters?: number | null
+  volumes?: number | null
   cover_image?: string | null
   banner_image?: string | null
   metadata_source: string
@@ -63,6 +66,7 @@ interface MetadataAnime {
 interface Preferences {
   subtitle: string
   audio: string
+  notifications: string
 }
 
 function readStoredPreferences(): Preferences {
@@ -71,8 +75,9 @@ function readStoredPreferences(): Preferences {
     return {
       subtitle: parsed.subtitle === 'en' || parsed.subtitle === 'hi' || parsed.subtitle === 'off' ? parsed.subtitle : 'auto',
       audio: parsed.audio === 'hi' ? 'hi' : 'ja',
+      notifications: parsed.notifications === 'off' ? 'off' : 'on',
     }
-  } catch { return { subtitle: 'auto', audio: 'ja' } }
+  } catch { return { subtitle: 'auto', audio: 'ja', notifications: 'on' } }
 }
 
 interface HomeContinueItem {
@@ -134,6 +139,8 @@ function App() {
   const [playableInfo, setPlayableInfo] = useState<Record<string, { audio: string[]; subs: string[] }>>({})
   const [newEpisodeDays, setNewEpisodeDays] = useState<NewEpisodeDay[]>([])
   const [showAllNewDays, setShowAllNewDays] = useState(false)
+  const [mangaItems, setMangaItems] = useState<MetadataAnime[]>([])
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
   const canonicalRef = useRef<unknown>(null)
   const [discoveryHasNextPage, setDiscoveryHasNextPage] = useState(false)
   const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
@@ -201,6 +208,7 @@ function App() {
       const next: Preferences = {
         subtitle: raw.subtitle === 'en' || raw.subtitle === 'hi' || raw.subtitle === 'off' ? raw.subtitle : 'auto',
         audio: raw.audio === 'hi' ? 'hi' : 'ja',
+        notifications: raw.notifications === 'off' ? 'off' : 'on',
       }
       setPreferences(next)
       try { localStorage.setItem('vyuk-preferences', JSON.stringify(next)) } catch { /* storage unavailable */ }
@@ -427,6 +435,20 @@ function App() {
       for (const result of results) if (result.status === 'fulfilled') next[result.value[0]] = result.value[1]
       setShelves(next)
     })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const params = new URLSearchParams({ page: '1', per_page: '14', sort: 'TRENDING_DESC', media_type: 'MANGA' })
+        const response = await apiFetch(`${API_ROOT}/discovery/anime?${params.toString()}`, { signal: controller.signal })
+        if (!response.ok || controller.signal.aborted) return
+        const data = await response.json() as { anime?: MetadataAnime[] }
+        if (!controller.signal.aborted) setMangaItems(data.anime ?? [])
+      } catch { /* manga shelf is optional */ }
+    })()
     return () => controller.abort()
   }, [])
 
@@ -731,9 +753,18 @@ function App() {
           <button onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>
             Simulcast
           </button>
-          <button onClick={() => document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' })}>
-            Categories
-          </button>
+          <div className="categories-wrap">
+            <button aria-haspopup="menu" aria-expanded={categoriesOpen} onClick={() => setCategoriesOpen(value => !value)}>
+              Categories ▾
+            </button>
+            {categoriesOpen && (
+              <div className="categories-panel" role="menu" aria-label="Categories">
+                {availableGenres.slice(1, 19).map(genre => (
+                  <button key={genre} role="menuitem" onClick={() => { setCategoriesOpen(false); setGenre(genre); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>{genre}</button>
+                ))}
+              </div>
+            )}
+          </div>
           <button onClick={() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' })}>
             My Library
           </button>
@@ -783,7 +814,7 @@ function App() {
           <div className="header-notif-wrap">
             <button className="icon-button notif-button" aria-label="Notifications" aria-expanded={notifOpen} onClick={() => setNotifOpen(value => !value)}>
               <Bell size={17} />
-              {notifications.length > 0 && <span className="notif-badge">{notifications.length}</span>}
+              {notifications.length > 0 && preferences.notifications !== 'off' && <span className="notif-badge">{notifications.length}</span>}
             </button>
             {notifOpen && (
               <div className="notif-panel" role="menu" aria-label="New episodes notifications">
@@ -972,6 +1003,21 @@ function App() {
             {newEpisodeDays.length > 1 && (
               <button className="show-more-pill" onClick={() => setShowAllNewDays(value => !value)}>{showAllNewDays ? 'Show Less' : 'Show More'}</button>
             )}
+          </section>
+        )}
+
+        {mangaItems.length > 0 && (
+          <section className="section" aria-label="Manga">
+            <div className="section-heading"><div><h2>Manga</h2><p>Trending manga from AniList. Read chapters on official sources.</p></div></div>
+            <div className="poster-shelf-row">
+              {mangaItems.map(item => (
+                <a className="poster-shelf-card" key={item.id} href={item.source_url} target="_blank" rel="noreferrer">
+                  {item.cover_image && <img src={item.cover_image} alt={item.title + ' cover'} loading="lazy" decoding="async" />}
+                  <strong>{item.title}</strong>
+                  <small>{[item.chapters ? `${item.chapters} chapters` : null, item.volumes ? `${item.volumes} volumes` : null, item.format].filter(Boolean).join(' · ')}</small>
+                </a>
+              ))}
+            </div>
           </section>
         )}
 
@@ -1167,6 +1213,12 @@ function App() {
                 <select value={preferences.audio} onChange={event => updatePreferences({ ...preferences, audio: event.target.value })}>
                   <option value="ja">Japanese first</option>
                   <option value="hi">Hindi first</option>
+                </select>
+              </label>
+              <label>Notifications
+                <select value={preferences.notifications} onChange={event => updatePreferences({ ...preferences, notifications: event.target.value })}>
+                  <option value="on">On (new episode badge)</option>
+                  <option value="off">Off</option>
                 </select>
               </label>
               <p className="player-note">Saved on this device and synced to your account when signed in. Applies to episodes you open next.</p>
