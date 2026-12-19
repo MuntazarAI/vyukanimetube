@@ -850,7 +850,6 @@ function App() {
         )}
       </header>
 
-      <main id="main-content">
         <section className="hero" aria-label="Featured anime">
           {heroItem?.banner_image && <img className="featured-art" key={heroItem.id} src={heroItem.banner_image} alt="" /> }
           <div className="hero-content">
@@ -905,6 +904,7 @@ function App() {
             </>
           )}
         </section>
+      <main id="main-content">
 
         {[
           { key: 'trending', label: 'Trending Anime in India', sub: 'What fans are watching right now.' },

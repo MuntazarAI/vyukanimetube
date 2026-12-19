@@ -766,6 +766,8 @@ body { background:#000; }
 .new-episode-thumb.stacked::before, .new-episode-thumb.stacked::after { content:""; position:absolute; inset:0; border:1px solid #ffffff33; border-radius:8px; background:#23252b; }
 .new-episode-thumb.stacked::before { transform:translate(5px,-5px); }
 .new-episode-thumb.stacked::after { transform:translate(10px,-10px); }
+main { max-width:none; padding:0 6% 80px; }
+.hero { width:100%; margin:0; border:0; border-radius:0; min-height:min(82vh,760px); padding:120px 6% 100px; }
 .hero .hero-buttons .primary-button { display:inline-flex; flex-direction:row; align-items:center; white-space:nowrap; }
 .header-actions .primary-button { white-space:nowrap; }
 @media (max-width:1150px) { .header-actions .primary-button { display:none; } }
