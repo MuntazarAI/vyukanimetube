@@ -90,13 +90,14 @@ interface Props {
   onClose: () => void
   onFindEpisodes: () => void
   onOpenRelated: (anime: Anime) => void
+  onSelectGenre?: (genre: string) => void
 }
 
 function normalizeTitle(value: string) {
     return value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 }
 
-function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes, onOpenRelated }: Props) {
+function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes, onOpenRelated, onSelectGenre }: Props) {
   const [guide, setGuide] = useState<EpisodeGuide | null>(null)
   const [franchise, setFranchise] = useState<FranchiseRelation[]>([])
   const [franchiseStatus, setFranchiseStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>(
@@ -258,7 +259,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
   }
 
   function copyShareLink() {
-    const text = `${window.location.href.split('#')[0]} — Watching ${anime.title} on VyukAnimeTube`
+    const text = `${window.location.href.split('#')[0]}#/anime/${anime.source_id} — Watching ${anime.title} on VyukAnimeTube`
     try { void navigator.clipboard?.writeText(text) } catch { /* clipboard unavailable */ }
     setCopied(true)
     window.setTimeout(() => setCopied(false), 2000)
@@ -336,7 +337,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
         <div className="detail-hero-content">
           <h1>{anime.title}</h1>
           <p className="detail-hero-meta">
-            {[anime.release_year, anime.format, anime.episodes ? `${anime.episodes} episodes` : null].filter(Boolean).join('  ·  ')}
+            {[anime.is_adult ? '18+' : null, anime.release_year, anime.format, anime.episodes ? `${anime.episodes} episodes` : null].filter(Boolean).join('  ·  ')}
             {genres.length ? `  ·  ${genres.join(', ')}` : ''}
           </p>
           <div className="detail-score" role="radiogroup" aria-label="Rate this anime">
@@ -393,7 +394,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
       <div className="detail-page-body">
         <section className="detail-overview">
           <div className="detail-section-heading"><span>OVERVIEW</span><h2>About this anime</h2></div>
-          {genres.length > 0 && <div className="detail-genres">{genres.map(genre => <span key={genre}>{genre}</span>)}</div>}
+          {genres.length > 0 && <div className="detail-genres">{genres.map(genre => onSelectGenre ? <button key={genre} type="button" className="genre-link" onClick={() => onSelectGenre(genre)}>{genre}</button> : <span key={genre}>{genre}</span>)}</div>}
           <div className="detail-facts">
             {facts.map(({ label, value, icon: Icon }) => (
               <div className="detail-fact" key={label}><Icon size={16} /><span>{label}</span><strong>{value}</strong></div>

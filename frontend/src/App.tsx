@@ -6,7 +6,7 @@ import { API_ROOT, GOOGLE_CLIENT_ID, STATIC_MODE, apiFetch } from './config'
 import {
   Search, Play, Sparkles, Bookmark,
   Globe2, ShieldCheck,
-  Clapperboard, Check, LogOut, Menu
+  Clapperboard, Check, LogOut, Menu, Bell
 } from 'lucide-react'
 
 interface GoogleCredentialResponse { credential: string }
@@ -59,6 +59,30 @@ interface MetadataAnime {
   source_url: string
 }
 
+interface Preferences {
+  subtitle: string
+  audio: string
+}
+
+function readStoredPreferences(): Preferences {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('vyuk-preferences') ?? '{}') as Record<string, unknown>
+    return {
+      subtitle: parsed.subtitle === 'en' || parsed.subtitle === 'hi' || parsed.subtitle === 'off' ? parsed.subtitle : 'auto',
+      audio: parsed.audio === 'hi' ? 'hi' : 'ja',
+    }
+  } catch { return { subtitle: 'auto', audio: 'ja' } }
+}
+
+interface HomeContinueItem {
+  episodeId: string; animeTitle: string; episodeNumber: number
+  thumbnail: string | null; percent: number; minutesLeft: number
+}
+
+interface SiteNotification {
+  episodeId: string; animeTitle: string; episodeNumber: number; airDate: string
+}
+
 interface Ranking {
   anime_id: string; title: string; rank: number; score: number
   positive: number; negative: number; neutral: number
@@ -94,8 +118,23 @@ function App() {
   const [shelves, setShelves] = useState<Record<string, MetadataAnime[]>>({})
   const [heroIndex, setHeroIndex] = useState(0)
   const [continueByTitle, setContinueByTitle] = useState<Record<string, { episodeId: string; episodeNumber: number }>>({})
+  const [homeContinue, setHomeContinue] = useState<HomeContinueItem[]>([])
+  const [notifications, setNotifications] = useState<SiteNotification[]>([])
+  const [notifOpen, setNotifOpen] = useState(false)
+  const canonicalRef = useRef<unknown>(null)
   const [discoveryHasNextPage, setDiscoveryHasNextPage] = useState(false)
   const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
+
+  function openDetail(item: MetadataAnime) {
+    setDetailAnime(item)
+    const hash = `#/anime/${item.source_id || item.id}`
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash)
+  }
+
+  function closeDetail() {
+    setDetailAnime(null)
+    if (window.location.hash !== '#/') window.history.pushState(null, '', '#/')
+  }
   const [rankings, setRankings] = useState<Ranking[]>([])
   const [taxonomy, setTaxonomy] = useState<TaxonomyTag[]>([])
   const [related, setRelated] = useState<{ anime_id: string; title: string; similarity: number; shared_tags: string[] }[]>([])
@@ -131,8 +170,11 @@ function App() {
   })
   const googleButtonRef = useRef<HTMLDivElement>(null)
   const librarySyncedRef = useRef(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [preferences, setPreferences] = useState<Preferences>(() => readStoredPreferences())
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
-  const mergeServerLibrary = useCallback((server: { watchlist?: unknown; statuses?: unknown; progress?: unknown }) => {
+  const mergeServerLibrary = useCallback((server: { watchlist?: unknown; statuses?: unknown; progress?: unknown; preferences?: unknown }) => {
     if (Array.isArray(server.watchlist)) {
       const serverIds = server.watchlist.filter((id): id is string => typeof id === 'string')
       setSaved(current => [...new Set([...serverIds, ...current])])
@@ -140,6 +182,15 @@ function App() {
     if (server.statuses && typeof server.statuses === 'object') {
       const serverStatuses = server.statuses as Record<string, LibraryStatus>
       setStatusByAnime(current => ({ ...current, ...serverStatuses }))
+    }
+    if (server.preferences && typeof server.preferences === 'object') {
+      const raw = server.preferences as Record<string, unknown>
+      const next: Preferences = {
+        subtitle: raw.subtitle === 'en' || raw.subtitle === 'hi' || raw.subtitle === 'off' ? raw.subtitle : 'auto',
+        audio: raw.audio === 'hi' ? 'hi' : 'ja',
+      }
+      setPreferences(next)
+      try { localStorage.setItem('vyuk-preferences', JSON.stringify(next)) } catch { /* storage unavailable */ }
     }
     if (server.progress && typeof server.progress === 'object') {
       const local = readStoredProgress()
@@ -157,8 +208,9 @@ function App() {
   const pullServerLibrary = useCallback(async (token: string) => {
     try {
       const response = await apiFetch(`${API_ROOT}/me/library`, { headers: { Authorization: `Bearer ${token}` } })
+      if (response.status === 401) { signOut(); return }
       if (!response.ok) return
-      const data = await response.json() as { library?: { watchlist?: unknown; statuses?: unknown; progress?: unknown } }
+      const data = await response.json() as { library?: { watchlist?: unknown; statuses?: unknown; progress?: unknown; preferences?: unknown } }
       if (data.library) mergeServerLibrary(data.library)
     } catch { /* offline or static mode */ }
     librarySyncedRef.current = true
@@ -176,11 +228,11 @@ function App() {
       void apiFetch(`${API_ROOT}/me/library`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
-        body: JSON.stringify({ watchlist: saved, statuses: statusByAnime, progress: readStoredProgress() }),
+        body: JSON.stringify({ watchlist: saved, statuses: statusByAnime, progress: readStoredProgress(), preferences }),
       }).catch(() => { /* sync retry on next change */ })
     }, 800)
     return () => window.clearTimeout(timer)
-  }, [saved, statusByAnime, authToken])
+  }, [saved, statusByAnime, authToken, preferences])
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || STATIC_MODE || authUser || !googleButtonRef.current) return
@@ -223,6 +275,11 @@ function App() {
     document.head.appendChild(script)
   }, [authUser, pullServerLibrary])
 
+  function updatePreferences(next: Preferences) {
+    setPreferences(next)
+    try { localStorage.setItem('vyuk-preferences', JSON.stringify(next)) } catch { /* storage unavailable */ }
+  }
+
   function signOut() {
     setAuthUser(null)
     setAuthToken('')
@@ -232,6 +289,33 @@ function App() {
       localStorage.removeItem('vyuk-auth-user')
     } catch { /* storage unavailable */ }
   }
+
+  useEffect(() => {
+    const applyHash = () => {
+      const hash = window.location.hash
+      const watchMatch = hash.match(/^#\/watch\/([^/]+)$/)
+      if (watchMatch) {
+        setDetailAnime(null)
+        window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: decodeURIComponent(watchMatch[1]) } }))
+        return
+      }
+      const animeMatch = hash.match(/^#\/anime\/([^/]+)$/)
+      if (animeMatch) {
+        const key = decodeURIComponent(animeMatch[1])
+        const found = [...discoveryAnime, ...metadataAnime].find(item => String(item.source_id) === key || String(item.id) === key)
+        if (found) setDetailAnime(found)
+        return
+      }
+      setDetailAnime(null)
+    }
+    applyHash()
+    window.addEventListener('hashchange', applyHash)
+    window.addEventListener('popstate', applyHash)
+    return () => {
+      window.removeEventListener('hashchange', applyHash)
+      window.removeEventListener('popstate', applyHash)
+    }
+  }, [discoveryAnime, metadataAnime])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -333,6 +417,70 @@ function App() {
     return () => controller.abort()
   }, [])
 
+  const rebuildContinueExtras = useCallback(() => {
+    const data = canonicalRef.current as {
+      episodes?: Array<Record<string, unknown>>
+      anime?: Array<Record<string, unknown>>
+      playable_episode_ids?: string[]
+    } | null
+    if (!data) return
+    let progress: Record<string, { seconds: number; duration: number; updatedAt?: number }> = {}
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem('vyuk-watch-progress') ?? '{}')
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) progress = parsed as typeof progress
+    } catch { progress = {} }
+    const playable = new Set<string>(Array.isArray(data.playable_episode_ids) ? data.playable_episode_ids : [])
+    const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    const animeById = new Map<string, string>((Array.isArray(data.anime) ? data.anime : []).map(item => [String(item.id), String(item.title ?? '')]))
+    const byTitle: Record<string, { episodeId: string; episodeNumber: number }> = {}
+    const home: (HomeContinueItem & { updatedAt: number })[] = []
+    const episodes = Array.isArray(data.episodes) ? data.episodes : []
+    for (const episode of episodes) {
+      const epId = String(episode.id ?? '')
+      if (!playable.has(epId)) continue
+      const savedProgress = progress[epId]
+      if (!savedProgress || !(savedProgress.seconds > 10) || !(savedProgress.duration > 0) || savedProgress.seconds / savedProgress.duration >= 0.95) continue
+      const animeTitle = animeById.get(String(episode.anime_id ?? ''))
+      if (!animeTitle) continue
+      byTitle[normalize(animeTitle)] = { episodeId: epId, episodeNumber: Number(episode.episode_number ?? 0) }
+      home.push({
+        episodeId: epId,
+        animeTitle,
+        episodeNumber: Number(episode.episode_number ?? 0),
+        thumbnail: typeof episode.thumbnail_url === 'string' ? episode.thumbnail_url : null,
+        percent: Math.round((savedProgress.seconds / savedProgress.duration) * 100),
+        minutesLeft: Math.max(1, Math.ceil((savedProgress.duration - savedProgress.seconds) / 60)),
+        updatedAt: savedProgress.updatedAt ?? 0,
+      })
+    }
+    home.sort((a, b) => b.updatedAt - a.updatedAt)
+    setContinueByTitle(byTitle)
+    setHomeContinue(home.slice(0, 12).map(item => ({
+      episodeId: item.episodeId, animeTitle: item.animeTitle, episodeNumber: item.episodeNumber,
+      thumbnail: item.thumbnail, percent: item.percent, minutesLeft: item.minutesLeft,
+    })))
+    const dated = episodes.filter(ep => playable.has(String(ep.id ?? '')) && typeof ep.air_date === 'string' && ep.air_date)
+    if (dated.length) {
+      const maxTime = Math.max(...dated.map(ep => new Date(`${String(ep.air_date)}T12:00:00`).getTime()))
+      setNotifications(dated
+        .filter(ep => maxTime - new Date(`${String(ep.air_date)}T12:00:00`).getTime() <= 7 * 86400000)
+        .sort((a, b) => String(b.air_date).localeCompare(String(a.air_date)))
+        .slice(0, 8)
+        .map(ep => ({
+          episodeId: String(ep.id ?? ''),
+          animeTitle: animeById.get(String(ep.anime_id ?? '')) ?? 'Anime',
+          episodeNumber: Number(ep.episode_number ?? 0),
+          airDate: String(ep.air_date),
+        })))
+    }
+  }, [])
+
+  useEffect(() => {
+    const onImported = () => rebuildContinueExtras()
+    window.addEventListener('vyuk-library-imported', onImported)
+    return () => window.removeEventListener('vyuk-library-imported', onImported)
+  }, [rebuildContinueExtras])
+
   useEffect(() => {
     const controller = new AbortController()
     void (async () => {
@@ -340,27 +488,14 @@ function App() {
         const response = await apiFetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
         if (!response.ok || controller.signal.aborted) return
         const data = await response.json()
-        let progress: Record<string, { seconds: number; duration: number; updatedAt?: number }> = {}
-        try {
-          const parsed: unknown = JSON.parse(localStorage.getItem('vyuk-watch-progress') ?? '{}')
-          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) progress = parsed as typeof progress
-        } catch { progress = {} }
-        const playable = new Set<string>(Array.isArray(data.playable_episode_ids) ? data.playable_episode_ids : [])
-        const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-        const byTitle: Record<string, { episodeId: string; episodeNumber: number }> = {}
-        for (const episode of (Array.isArray(data.episodes) ? data.episodes : [])) {
-          if (!playable.has(episode.id as string)) continue
-          const savedProgress = progress[episode.id as string]
-          if (!savedProgress || !(savedProgress.seconds > 10) || !(savedProgress.duration > 0) || savedProgress.seconds / savedProgress.duration >= 0.95) continue
-          const anime = (Array.isArray(data.anime) ? data.anime : []).find((item: { id: string }) => item.id === episode.anime_id)
-          if (!anime) continue
-          byTitle[normalize(anime.title as string)] = { episodeId: episode.id as string, episodeNumber: episode.episode_number as number }
+        if (!controller.signal.aborted) {
+          canonicalRef.current = data
+          rebuildContinueExtras()
         }
-        if (!controller.signal.aborted) setContinueByTitle(byTitle)
       } catch { /* hero falls back to View Details */ }
     })()
     return () => controller.abort()
-  }, [])
+  }, [rebuildContinueExtras])
 
   async function showRelated(item: Ranking) {
     setRelatedTitle(item.title)
@@ -400,7 +535,7 @@ function App() {
     : undefined
   useEffect(() => {
     if (heroSlides.length < 2) return
-    const timer = window.setInterval(() => setHeroIndex(index => index + 1), 6000)
+    const timer = window.setInterval(() => { if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setHeroIndex(index => index + 1) }, 6000)
     return () => window.clearInterval(timer)
   }, [heroSlides.length])
   const savedItems = Array.from(new Map([...metadataAnime, ...discoveryArchive, ...anime].filter(item => saved.includes(item.id)).map(item => [item.id, item])).values())
@@ -504,8 +639,9 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="topbar">
-        <button className="brand brand-button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="VyukAnimeTube home">
+        <button className="brand brand-button" onClick={() => { closeDetail(); window.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-label="VyukAnimeTube home">
           <div className="brand-mark">
             <Play size={19} fill="currentColor" />
           </div>
@@ -550,7 +686,7 @@ function App() {
                     key={item.id}
                     type="button"
                     className="search-suggestion"
-                    onMouseDown={event => { event.preventDefault(); setSearchFocused(false); setDetailAnime(item) }}
+                    onMouseDown={event => { event.preventDefault(); setSearchFocused(false); openDetail(item) }}
                   >
                     {item.cover_image && <img src={item.cover_image} alt="" loading="lazy" />}
                     <span>
@@ -569,11 +705,40 @@ function App() {
           <button className="icon-button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)}>
             <Menu size={17} />
           </button>
+          <div className="header-notif-wrap">
+            <button className="icon-button notif-button" aria-label="Notifications" aria-expanded={notifOpen} onClick={() => setNotifOpen(value => !value)}>
+              <Bell size={17} />
+              {notifications.length > 0 && <span className="notif-badge">{notifications.length}</span>}
+            </button>
+            {notifOpen && (
+              <div className="notif-panel" role="menu" aria-label="New episodes notifications">
+                {notifications.length === 0 ? <p className="player-note">No new episodes in the last week.</p> : notifications.map(item => (
+                  <button key={item.episodeId} role="menuitem" className="notif-item" onClick={() => { setNotifOpen(false); window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: item.episodeId } })); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                    <strong>{item.animeTitle}</strong>
+                    <small>EP {item.episodeNumber} · {item.airDate}</small>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {authUser ? (
-            <div className="user-chip">
-              {authUser.picture ? <img src={authUser.picture} alt="" /> : <span className="user-initial">{authUser.name.slice(0, 1).toUpperCase()}</span>}
-              <span className="user-name">{authUser.name.split(' ')[0]}</span>
-              <button className="icon-button" aria-label="Sign out" onClick={signOut}><LogOut size={16} /></button>
+            <div className="user-chip-wrap">
+              <div className="user-chip">
+                {authUser.picture ? <img src={authUser.picture} alt="" /> : <span className="user-initial">{authUser.name.slice(0, 1).toUpperCase()}</span>}
+                <button className="user-name-button" onClick={() => setUserMenuOpen(value => !value)} aria-expanded={userMenuOpen} aria-haspopup="menu" aria-label="Account menu">
+                  <span className="user-name">{authUser.name.split(' ')[0]}</span>
+                </button>
+                <button className="icon-button" aria-label="Sign out" onClick={signOut}><LogOut size={16} /></button>
+              </div>
+              {userMenuOpen && (
+                <div className="user-menu-panel" role="menu" aria-label="Account menu">
+                  <div className="user-menu-head"><strong>{authUser.name}</strong><small>{authUser.email}</small></div>
+                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' }) }}>My Library</button>
+                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); setSettingsOpen(true) }}>Settings</button>
+                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>Continue Watching</button>
+                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); signOut() }}>Sign out</button>
+                </div>
+              )}
             </div>
           ) : GOOGLE_CLIENT_ID && !STATIC_MODE ? (
             <div ref={googleButtonRef} className="google-login-button" />
@@ -610,7 +775,7 @@ function App() {
         )}
       </header>
 
-      <main>
+      <main id="main-content">
         <section className="hero" aria-label="Featured anime">
           {heroItem?.banner_image && <img className="featured-art" key={heroItem.id} src={heroItem.banner_image} alt="" /> }
           <div className="hero-content">
@@ -631,7 +796,7 @@ function App() {
                   Continue Watching E{heroContinue.episodeNumber}
                 </button>
               ) : (
-                <button className="primary-button" disabled={!heroItem} onClick={() => heroItem && setDetailAnime(heroItem)}>
+                <button className="primary-button" disabled={!heroItem} onClick={() => heroItem && openDetail(heroItem)}>
                   <Play size={15} style={{ verticalAlign: 'middle', marginRight: 7 }} />
                   View Details
                 </button>
@@ -660,7 +825,7 @@ function App() {
             <div className="section-heading"><div><h2>{shelf.label}</h2><p>{shelf.sub}</p></div></div>
             <div className="poster-shelf-row">
               {(shelves[shelf.key] ?? []).map(item => (
-                <button className="poster-shelf-card" key={item.id} onClick={() => setDetailAnime(item)}>
+                <button className="poster-shelf-card" key={item.id} onClick={() => openDetail(item)}>
                   {item.cover_image && <img src={item.cover_image} alt={item.title + ' poster'} loading="lazy" />}
                   <strong>{item.title}</strong>
                   <small>{[item.release_year, item.format, item.episodes ? `${item.episodes} episodes` : null].filter(Boolean).join(' · ')}</small>
@@ -672,13 +837,45 @@ function App() {
                 <img src={promoItem.banner_image ?? undefined} alt="" loading="lazy" />
                 <div className="promo-banner-content">
                   <h3>{promoItem.title}</h3>
-                  <button className="primary-button" onClick={() => setDetailAnime(promoItem)}>Watch Now</button>
+                  <button className="primary-button" onClick={() => openDetail(promoItem)}>Watch Now</button>
                 </div>
               </div>
             )}
           </section>
         ))}
 
+
+        {(shelves.trending?.length ?? 0) > 0 && (
+          <section className="section" aria-label="Top 10">
+            <div className="section-heading"><div><h2>Top 10 in India</h2><p>What fans are watching right now.</p></div></div>
+            <div className="top10-row">
+              {(shelves.trending ?? []).slice(0, 10).map((item, index) => (
+                <button className="top10-card" key={item.id} onClick={() => openDetail(item)}>
+                  <span className="top10-rank" aria-hidden="true">{index + 1}</span>
+                  {item.cover_image && <img src={item.cover_image} alt={item.title + ' poster'} loading="lazy" />}
+                  <strong>{item.title}</strong>
+                  <small>{[item.release_year, item.format].filter(Boolean).join(' · ')}</small>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {homeContinue.length > 0 && (
+          <section className="section" aria-label="Continue Watching">
+            <div className="section-heading"><div><h2>Continue Watching</h2><p>Pick up right where you left off.</p></div></div>
+            <div className="continue-home-row">
+              {homeContinue.map(item => (
+                <button className="continue-home-card" key={item.episodeId} onClick={() => { window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: item.episodeId } })); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                  {item.thumbnail && <img src={item.thumbnail} alt="" loading="lazy" />}
+                  <span className="continue-home-bar"><span style={{ width: `${item.percent}%` }} /></span>
+                  <strong>{item.animeTitle}</strong>
+                  <small>EP {item.episodeNumber} · {item.minutesLeft} min left</small>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="section" id="genres">
           <div className="section-heading">
@@ -781,7 +978,7 @@ function App() {
                       {(item.genres?.length ?? 0) > 0 && <p className="metadata-genres-text">{(item.genres ?? []).join(' · ')}</p>}
                       {item.description && <p className="metadata-description">{item.description}</p>}
                       <div className="metadata-card-actions">
-                        <button className="primary-button" onClick={() => setDetailAnime(item)}>View details</button>
+                        <button className="primary-button" onClick={() => openDetail(item)}>View details</button>
                         <button className="secondary-button" onClick={() => toggleSaved(item.id)} aria-pressed={saved.includes(item.id)}>{saved.includes(item.id) ? 'Remove from My List' : 'Add to My List'}</button>
                       </div>
                       <a className="metadata-source-link" href={item.source_url} target="_blank" rel="noreferrer">AniList record ↗</a>
@@ -806,15 +1003,40 @@ function App() {
             anime={detailAnime}
             saved={saved.includes(detailAnime.id)}
             onToggleSaved={() => toggleSaved(detailAnime.id)}
-            onClose={() => setDetailAnime(null)}
-            onOpenRelated={relatedAnime => setDetailAnime(relatedAnime)}
+            onClose={closeDetail}
+            onOpenRelated={relatedAnime => openDetail(relatedAnime as MetadataAnime)}
+            onSelectGenre={genre => { closeDetail(); setGenre(genre); setDiscoveryPage(1); window.setTimeout(() => document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }), 80) }}
             onFindEpisodes={() => {
-              setDetailAnime(null)
+              closeDetail()
               window.setTimeout(() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }), 80)
             }}
           />
         )}
 
+
+        {settingsOpen && (
+          <div className="settings-overlay" onClick={() => setSettingsOpen(false)}>
+            <div className="settings-panel" role="dialog" aria-label="Settings" onClick={event => event.stopPropagation()}>
+              <h2>Settings</h2>
+              <label>Default subtitles
+                <select value={preferences.subtitle} onChange={event => updatePreferences({ ...preferences, subtitle: event.target.value })}>
+                  <option value="auto">Auto (English for Japanese audio)</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi</option>
+                  <option value="off">Off</option>
+                </select>
+              </label>
+              <label>Preferred audio
+                <select value={preferences.audio} onChange={event => updatePreferences({ ...preferences, audio: event.target.value })}>
+                  <option value="ja">Japanese first</option>
+                  <option value="hi">Hindi first</option>
+                </select>
+              </label>
+              <p className="player-note">Saved on this device and synced to your account when signed in. Applies to episodes you open next.</p>
+              <button className="primary-button" onClick={() => setSettingsOpen(false)}>Done</button>
+            </div>
+          </div>
+        )}
 
         <section className="section" id="library">
           <div className="section-heading">
@@ -866,7 +1088,7 @@ function App() {
                       </select>
                     </label>
                     <div className="library-card-actions">
-                      {metadata && <button className="secondary-button" onClick={() => { setDetailAnime(metadata); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Details</button>}
+                      {metadata && <button className="secondary-button" onClick={() => { openDetail(metadata); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Details</button>}
                       <button className="secondary-button" onClick={() => toggleSaved(item.id)}><Check size={12} /> Remove</button>
                     </div>
                   </article>

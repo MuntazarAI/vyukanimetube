@@ -78,3 +78,33 @@ def test_submit_watch_link_validates_and_stores(tmp_path, monkeypatch):
     assert record["status"] == "pending_review"
     stored = (tmp_path / "data" / "submissions" / "watch_links.jsonl").read_text(encoding="utf-8")
     assert "abcdefghijk" in stored
+
+
+def test_session_sliding_expiry(user_db):
+    import sqlite3
+    import time
+
+    auth.upsert_user({"sub": "google-slide", "email": "slide@example.com", "name": "Slide", "picture": None})
+    token = auth.create_session("google-slide")
+    token_hash = auth.hashlib.sha256(token.encode("utf-8")).hexdigest()
+    with sqlite3.connect(user_db) as connection:
+        connection.execute(
+            "UPDATE sessions SET expires_at = ? WHERE token_hash = ?",
+            (time.time() + 3600, token_hash),
+        )
+
+    user = auth.user_for_token(token)
+    assert user["email"] == "slide@example.com"
+
+    with sqlite3.connect(user_db) as connection:
+        expires_at = connection.execute(
+            "SELECT expires_at FROM sessions WHERE token_hash = ?", (token_hash,)
+        ).fetchone()[0]
+    assert expires_at > time.time() + 80 * 24 * 60 * 60
+
+
+def test_preferences_roundtrip(user_db):
+    auth.upsert_user({"sub": "google-prefs", "email": "prefs@example.com", "name": "Prefs", "picture": None})
+    saved = auth.save_library("google-prefs", {"preferences": {"subtitle": "hi", "audio": "ja", "bad": {"nested": 1}}})
+    assert saved["preferences"] == {"subtitle": "hi", "audio": "ja"}
+    assert auth.get_library("google-prefs")["preferences"] == {"subtitle": "hi", "audio": "ja"}

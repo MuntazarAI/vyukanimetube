@@ -71,8 +71,24 @@ function languageName(code: string) {
   return LANGUAGE_NAMES[code] ?? code.toUpperCase()
 }
 
+function readPreferences(): { subtitle: string; audio: string } {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('vyuk-preferences') ?? '{}') as Record<string, unknown>
+    return {
+      subtitle: parsed.subtitle === 'en' || parsed.subtitle === 'hi' || parsed.subtitle === 'off' ? parsed.subtitle : 'auto',
+      audio: parsed.audio === 'hi' ? 'hi' : 'ja',
+    }
+  } catch { return { subtitle: 'auto', audio: 'ja' } }
+}
+
 function audioPreferenceRank(episode: WatchEpisode) {
   const languages = episode.audio_languages ?? []
+  if (readPreferences().audio === 'hi') {
+    if (languages.includes('hi')) return 0
+    if (languages.includes('ja')) return 1
+    if (languages.includes('en')) return 2
+    return 3
+  }
   if (languages.includes('ja')) return 0
   if (languages.includes('en')) return 1
   if (languages.includes('hi')) return 2
@@ -103,6 +119,7 @@ export default function WatchSection() {
   const [seriesFilter, setSeriesFilter] = useState('')
   const [seasonFilter, setSeasonFilter] = useState('')
   const [sortOrder, setSortOrder] = useState<'newest' | 'title' | 'channel'>('newest')
+  const [releaseDay, setReleaseDay] = useState<number | null>(null)
   const [technicalFilter, setTechnicalFilter] = useState<'all' | 'passed' | 'pending' | 'failed'>('all')
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
@@ -187,7 +204,12 @@ export default function WatchSection() {
         if (initialSelection) {
           const audio = initialSelection.audio_languages ?? []
           const subs = initialSelection.subtitle_languages ?? []
-          setSubtitleLanguage(audio.includes('ja') && subs.includes('en') ? 'en' : subs.includes('hi') ? 'hi' : 'off')
+          const pref = readPreferences()
+          setSubtitleLanguage(
+            pref.subtitle === 'off' ? 'off'
+              : (pref.subtitle === 'en' || pref.subtitle === 'hi') && subs.includes(pref.subtitle) ? pref.subtitle
+                : audio.includes('ja') && subs.includes('en') ? 'en' : subs.includes('hi') ? 'hi' : 'off',
+          )
         }
         setStatus(approved.length ? 'ready' : 'empty')
       })
@@ -317,7 +339,14 @@ export default function WatchSection() {
     try { localStorage.setItem('vyuk-last-episode', episode.id) } catch { /* Storage unavailable */ }
     const audio = episode.audio_languages ?? []
     const subs = episode.subtitle_languages ?? []
-    setSubtitleLanguage(audio.includes('ja') && subs.includes('en') ? 'en' : subs.includes('hi') ? 'hi' : 'off')
+    const pref = readPreferences()
+    setSubtitleLanguage(
+      pref.subtitle === 'off' ? 'off'
+        : (pref.subtitle === 'en' || pref.subtitle === 'hi') && subs.includes(pref.subtitle) ? pref.subtitle
+          : audio.includes('ja') && subs.includes('en') ? 'en' : subs.includes('hi') ? 'hi' : 'off',
+    )
+    const hash = `#/watch/${episode.id}`
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash)
   }
   const saveProgress = (episode: WatchEpisode, next: { seconds: number; duration: number }) => {
     if (next.duration <= 0) return
@@ -339,7 +368,7 @@ export default function WatchSection() {
   const newEpisodesByAnime = (() => {
     const byAnime = new Map<string, WatchEpisode[]>()
     const sorted = episodes
-      .filter(episode => episode.air_date)
+      .filter(episode => episode.air_date && (releaseDay === null || new Date(`${episode.air_date}T12:00:00`).getDay() === releaseDay))
       .sort((a, b) => (b.air_date ?? '').localeCompare(a.air_date ?? '') || audioPreferenceRank(a) - audioPreferenceRank(b))
     for (const episode of sorted) {
       const current = byAnime.get(episode.anime_id) ?? []
@@ -396,9 +425,18 @@ export default function WatchSection() {
           </div>
         </div>
       )}
-      {newEpisodesByAnime.length > 0 && (
+      {episodes.some(episode => episode.air_date) && (
         <div className="continue-watching-shelf" aria-label="New episodes">
           <h3>New episodes</h3>
+          <div className="release-calendar" role="group" aria-label="Filter new episodes by release day">
+            <span>Release calendar</span>
+            {[null, 1, 2, 3, 4, 5, 6, 0].map(day => (
+              <button key={String(day)} className={`genre-chip ${releaseDay === day ? 'selected' : ''}`} onClick={() => setReleaseDay(day)}>
+                {day === null ? 'All days' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day]}
+              </button>
+            ))}
+          </div>
+          {newEpisodesByAnime.length === 0 && <p className="player-note">No new episodes released on this day yet.</p>}
           {newEpisodesByAnime.map(group => (
             <div key={group.id}>
               <h4 className="new-episodes-day">{group.title}<small className="new-episodes-date"> · Latest {group.latest}</small></h4>

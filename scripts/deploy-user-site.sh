@@ -31,4 +31,8 @@ git add -A
 git -c user.name='MuntazarAI' -c user.email='MuntazarAI@users.noreply.github.com' commit -qm 'Update VyukAnimeTube site' --allow-empty
 git push origin main
 
+# The static build above overwrites frontend/dist, which the laptop preview
+# service also serves. Restart it so the preview rebuilds with login enabled.
+systemctl --user restart vyuk-frontend >/dev/null 2>&1 || true
+
 echo "Live: https://muntazarai.github.io/"

@@ -10,7 +10,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = Path(os.getenv("VYUK_USERS_DB", PROJECT_ROOT / "data" / "users.db"))
-SESSION_TTL_SECONDS = 7 * 24 * 60 * 60
+SESSION_TTL_SECONDS = 90 * 24 * 60 * 60  # long-lived sign-in, extended on use (sliding)
 
 
 class AuthNotConfigured(RuntimeError):
@@ -96,20 +96,41 @@ def user_for_token(token: str) -> dict | None:
     if not token:
         return None
     token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    now = time.time()
     with _connect() as connection:
         row = connection.execute(
             """
-            SELECT users.sub, users.email, users.name, users.picture
+            SELECT users.sub, users.email, users.name, users.picture, sessions.expires_at
             FROM sessions JOIN users ON users.sub = sessions.sub
             WHERE sessions.token_hash = ? AND sessions.expires_at > ?
             """,
-            (token_hash, time.time()),
+            (token_hash, now),
         ).fetchone()
-    return dict(row) if row else None
+        if row and row["expires_at"] - now < SESSION_TTL_SECONDS // 2:
+            # Sliding renewal: active sign-ins stay signed in indefinitely.
+            connection.execute(
+                "UPDATE sessions SET expires_at = ? WHERE token_hash = ?",
+                (now + SESSION_TTL_SECONDS, token_hash),
+            )
+    if not row:
+        return None
+    user = dict(row)
+    user.pop("expires_at", None)
+    return user
 
 
 def _empty_library() -> dict:
-    return {"watchlist": [], "statuses": {}, "progress": {}}
+    return {"watchlist": [], "statuses": {}, "progress": {}, "preferences": {}}
+
+
+def _clean_preferences(value) -> dict:
+    if not isinstance(value, dict):
+        return {}
+    cleaned = {}
+    for key, item in list(value.items())[:20]:
+        if isinstance(key, str) and isinstance(item, (str, bool)) and len(key) <= 40 and len(str(item)) <= 80:
+            cleaned[key] = item
+    return cleaned
 
 
 def get_library(sub: str) -> dict:
@@ -129,6 +150,7 @@ def get_library(sub: str) -> dict:
             library["statuses"] = payload["statuses"]
         if isinstance(payload.get("progress"), dict):
             library["progress"] = payload["progress"]
+        library["preferences"] = _clean_preferences(payload.get("preferences"))
     return library
 
 
@@ -141,6 +163,7 @@ def save_library(sub: str, payload: dict) -> dict:
         library["statuses"] = payload["statuses"]
     if isinstance(payload.get("progress"), dict):
         library["progress"] = payload["progress"]
+    library["preferences"] = _clean_preferences(payload.get("preferences"))
     with _connect() as connection:
         connection.execute(
             """
