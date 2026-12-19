@@ -14,13 +14,13 @@ export const API_URL = `${API_ROOT}/catalog`
 const staticMode = import.meta.env.VITE_STATIC_DATA === '1'
 
 const STATIC_FILES: Record<string, string> = {
-  '/canonical/watch': '/data/canonical-watch.json',
-  '/watch/episodes': '/data/watch-episodes.json',
-  '/watch/discovered': '/data/watch-discovered.json',
-  '/metadata/catalog': '/data/metadata-catalog.json',
-  '/recommendations/rankings': '/data/rankings.json',
-  '/taxonomy': '/data/taxonomy.json',
-  '/health': '/data/health.json',
+  '/canonical/watch': 'data/canonical-watch.json',
+  '/watch/episodes': 'data/watch-episodes.json',
+  '/watch/discovered': 'data/watch-discovered.json',
+  '/metadata/catalog': 'data/metadata-catalog.json',
+  '/recommendations/rankings': 'data/rankings.json',
+  '/taxonomy': 'data/taxonomy.json',
+  '/health': 'data/health.json',
 }
 
 function routeKeyOf(input: string): string {
@@ -240,7 +240,7 @@ export function apiFetch(input: string, init?: RequestInit): Promise<Response> {
   }
   if (segments[0] === 'anime' && segments[2] === 'related') {
     const animeId = decodeURIComponent(segments[1])
-    return fetch('/data/related.json', init).then(async response => {
+    return fetch('data/related.json', init).then(async response => {
       const map = asRecord(await response.json())
       const related = Array.isArray(map[animeId]) ? map[animeId] : []
       return jsonResponse({
