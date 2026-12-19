@@ -1,5 +1,5 @@
 {
- "count": 1085,
+ "count": 1107,
  "episodes": [
   {
    "id": "youtube-GpxYoMjK0AM",
@@ -19490,6 +19490,402 @@
    "banner_url": null,
    "subtitle_languages": [
     "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-zdwp8fnzy-A",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 1,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 1 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=zdwp8fnzy-A",
+   "embed_url": "https://www.youtube-nocookie.com/embed/zdwp8fnzy-A",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-RrzOS8WLIaE",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 2,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 2 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=RrzOS8WLIaE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/RrzOS8WLIaE",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-6X5X6CQff8o",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 3,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 3 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=6X5X6CQff8o",
+   "embed_url": "https://www.youtube-nocookie.com/embed/6X5X6CQff8o",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-Q4i7OTrErJE",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 4,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 4 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=Q4i7OTrErJE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Q4i7OTrErJE",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-RD5e_1pcjcY",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 5,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 5 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=RD5e_1pcjcY",
+   "embed_url": "https://www.youtube-nocookie.com/embed/RD5e_1pcjcY",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-xFDhNw2dQ0A",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 6,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 6 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=xFDhNw2dQ0A",
+   "embed_url": "https://www.youtube-nocookie.com/embed/xFDhNw2dQ0A",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-8KDZi1eFMsM",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 7,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 7 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=8KDZi1eFMsM",
+   "embed_url": "https://www.youtube-nocookie.com/embed/8KDZi1eFMsM",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-xdFMJmhMSGg",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 8,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 8 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=xdFMJmhMSGg",
+   "embed_url": "https://www.youtube-nocookie.com/embed/xdFMJmhMSGg",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-ciLZUao0bdY",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 9,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 9 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=ciLZUao0bdY",
+   "embed_url": "https://www.youtube-nocookie.com/embed/ciLZUao0bdY",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-48QKsmp23T0",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 10,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 10 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=48QKsmp23T0",
+   "embed_url": "https://www.youtube-nocookie.com/embed/48QKsmp23T0",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-pGQ22dA2pBI",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 11,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 11 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=pGQ22dA2pBI",
+   "embed_url": "https://www.youtube-nocookie.com/embed/pGQ22dA2pBI",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-x2Pd-uKEyr4",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 12,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 12 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=x2Pd-uKEyr4",
+   "embed_url": "https://www.youtube-nocookie.com/embed/x2Pd-uKEyr4",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-IADIJ176EJ4",
+   "anime_title": "Laid-Back Camp Season 2",
+   "episode_number": 13,
+   "episode_title": "⟪Laid-Back Camp⟫ | Episode 13 (EN Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=IADIJ176EJ4",
+   "embed_url": "https://www.youtube-nocookie.com/embed/IADIJ176EJ4",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "en"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-qGxNmvNfYuI",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 1,
+   "episode_title": "I Have a Crush at Work | Episode 1 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=qGxNmvNfYuI",
+   "embed_url": "https://www.youtube-nocookie.com/embed/qGxNmvNfYuI",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-QedsSY3Yl4g",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 2,
+   "episode_title": "I Have a Crush at Work | Episode 2 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=QedsSY3Yl4g",
+   "embed_url": "https://www.youtube-nocookie.com/embed/QedsSY3Yl4g",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-k01EP-F8HVE",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 3,
+   "episode_title": "I Have a Crush at Work | Episode 3 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=k01EP-F8HVE",
+   "embed_url": "https://www.youtube-nocookie.com/embed/k01EP-F8HVE",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-Gm9hdq5M9d8",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 4,
+   "episode_title": "I Have a Crush at Work | Episode 4 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=Gm9hdq5M9d8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Gm9hdq5M9d8",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-vHGHPK7No08",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 5,
+   "episode_title": "I Have a Crush at Work | Episode 5 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=vHGHPK7No08",
+   "embed_url": "https://www.youtube-nocookie.com/embed/vHGHPK7No08",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-Xy1zUcVp8t8",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 6,
+   "episode_title": "I Have a Crush at Work | Episode 6 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=Xy1zUcVp8t8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/Xy1zUcVp8t8",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-I2nuJlFIFv8",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 7,
+   "episode_title": "I Have a Crush at Work | Episode 7 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=I2nuJlFIFv8",
+   "embed_url": "https://www.youtube-nocookie.com/embed/I2nuJlFIFv8",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-5BhBhobciQ0",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 8,
+   "episode_title": "I Have a Crush at Work | Episode 8 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=5BhBhobciQ0",
+   "embed_url": "https://www.youtube-nocookie.com/embed/5BhBhobciQ0",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
+   ],
+   "audio_languages": [
+    "ja"
+   ]
+  },
+  {
+   "id": "youtube-LGiEhehdoOQ",
+   "anime_title": "I Have a Crush at Work",
+   "episode_number": 9,
+   "episode_title": "I Have a Crush at Work | Episode 9 (Hindi Sub / JP Dub)【Ani-One India】",
+   "provider": "YouTube",
+   "channel_name": "Ani-One India",
+   "source_url": "https://www.youtube.com/watch?v=LGiEhehdoOQ",
+   "embed_url": "https://www.youtube-nocookie.com/embed/LGiEhehdoOQ",
+   "poster_url": null,
+   "banner_url": null,
+   "subtitle_languages": [
+    "hi"
    ],
    "audio_languages": [
     "ja"
