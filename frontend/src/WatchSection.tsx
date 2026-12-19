@@ -122,6 +122,7 @@ export default function WatchSection() {
   const [releaseDay, setReleaseDay] = useState<number | null>(null)
   const [technicalFilter, setTechnicalFilter] = useState<'all' | 'passed' | 'pending' | 'failed'>('all')
   const [discoveryLimit, setDiscoveryLimit] = useState(60)
+  const [discoveryOpened, setDiscoveryOpened] = useState(false)
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
   useEffect(() => {
@@ -135,7 +136,9 @@ export default function WatchSection() {
 
   useEffect(() => {
     if (!pendingEpisodeId) return
+    const pendingKey = pendingEpisodeId.replace(/^episode-/, '')
     const episode = episodes.find(item => item.id === pendingEpisodeId)
+      ?? episodes.find(item => item.id.replace(/^episode-/, '') === pendingKey)
     if (!episode) return
     const timer = window.setTimeout(() => {
       chooseEpisode(episode)
@@ -218,6 +221,12 @@ export default function WatchSection() {
         if (!(error instanceof Error) || error.name !== 'AbortError') setStatus('error')
       })
 
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    if (!discoveryOpened) return
+    const controller = new AbortController()
     apiFetch(`${API_ROOT}/watch/discovered`, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Discovery queue unavailable')
@@ -230,9 +239,8 @@ export default function WatchSection() {
       .catch(() => {
         // The approved player remains usable if the discovery queue is unavailable.
       })
-
     return () => controller.abort()
-  }, [])
+  }, [discoveryOpened])
 
   const availableCategories = Array.from(new Set(candidates.flatMap(candidate => candidate.categories ?? []))).sort()
   const technicalPassed = candidates.filter(candidate => candidate.technical_review?.technical_pass === true).length
@@ -610,7 +618,7 @@ export default function WatchSection() {
         </div>
       )}
 
-      <details className="discovery-queue developer-tools">
+      <details className="discovery-queue developer-tools" onToggle={event => { if (event.currentTarget.open) setDiscoveryOpened(true) }}>
         <summary>Catalogue discovery and review</summary>
         <form
           className="watch-link-form"
