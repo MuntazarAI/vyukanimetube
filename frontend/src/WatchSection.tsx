@@ -121,6 +121,7 @@ export default function WatchSection() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'title' | 'channel'>('newest')
   const [releaseDay, setReleaseDay] = useState<number | null>(null)
   const [technicalFilter, setTechnicalFilter] = useState<'all' | 'passed' | 'pending' | 'failed'>('all')
+  const [discoveryLimit, setDiscoveryLimit] = useState(60)
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
 
   useEffect(() => {
@@ -249,6 +250,11 @@ export default function WatchSection() {
         return (b.published_at ?? '').localeCompare(a.published_at ?? '')
       })
   }, [candidates, selectedCategory, searchQuery, sortOrder, technicalFilter])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDiscoveryLimit(60), 0)
+    return () => window.clearTimeout(timer)
+  }, [selectedCategory, searchQuery, sortOrder, technicalFilter])
 
   const groupedEpisodes = useMemo(() => {
     const groups = new Map<string, WatchEpisode[]>()
@@ -412,7 +418,7 @@ export default function WatchSection() {
               const percent = Math.min(100, Math.round((saved.seconds / saved.duration) * 100))
               return (
                 <button className="continue-watching-card" key={episode.id} onClick={() => chooseEpisode(episode)}>
-                  {episode.poster_url && <img src={episode.poster_url} alt="" />}
+                  {episode.poster_url && <img src={episode.poster_url} alt="" loading="lazy" decoding="async" />}
                   <span className="continue-watching-copy">
                     <strong>{episode.anime_title}</strong>
                     <small>{episode.season_title} · EP {episode.episode_number}</small>
@@ -443,7 +449,7 @@ export default function WatchSection() {
               <div className="continue-watching-items">
                 {group.items.map(episode => (
                   <button className="continue-watching-card" key={episode.id} onClick={() => chooseEpisode(episode)}>
-                    {episode.poster_url && <img src={episode.poster_url} alt="" />}
+                    {episode.poster_url && <img src={episode.poster_url} alt="" loading="lazy" decoding="async" />}
                     <span className="continue-watching-copy">
                       <strong>{episode.season_title} · EP {episode.episode_number}</strong>
                       <small>{cleanVideoTitle(episode.episode_title)} · {episode.air_date}</small>
@@ -681,7 +687,7 @@ export default function WatchSection() {
               <button className={technicalFilter === 'pending' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setTechnicalFilter('pending')}>Pending ({technicalPending})</button>
               <button className={technicalFilter === 'failed' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setTechnicalFilter('failed')}>Failed ({technicalFailed})</button>
             </div>
-            <p className="watch-result-count">Showing {visibleCandidates.length} of {candidates.length} discovered uploads</p>
+            <p className="watch-result-count">Showing {Math.min(discoveryLimit, visibleCandidates.length)} of {visibleCandidates.length} matching uploads ({candidates.length} total)</p>
             <div className="genre-list discovery-category-filter" aria-label="Filter discovered uploads by suggested category">
               <button className={selectedCategory === 'All' ? 'genre-chip selected' : 'genre-chip'} onClick={() => setSelectedCategory('All')}>All ({candidates.length})</button>
               {availableCategories.map(category => (
@@ -695,7 +701,7 @@ export default function WatchSection() {
             </div>
             <p className="muted-note">Categories are suggested from upload titles and may be incomplete. Confirm genres against trusted anime metadata before treating them as official.</p>
             <div className="discovery-grid">
-            {visibleCandidates.map(candidate => (
+            {visibleCandidates.slice(0, discoveryLimit).map(candidate => (
               <a
                 className="discovery-card"
                 key={candidate.video_id}
@@ -707,6 +713,7 @@ export default function WatchSection() {
                   src={`https://i.ytimg.com/vi/${candidate.video_id}/hqdefault.jpg`}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                 />
                 <span className="discovery-card-title">{candidate.title}</span>
                 {candidate.categories?.length ? <div className="reason-tags">{candidate.categories.map(category => <span key={category}>{category}</span>)}</div> : <div className="reason-tags"><span>Unclassified</span></div>}
@@ -729,6 +736,11 @@ export default function WatchSection() {
             ))}
             {visibleCandidates.length === 0 && <div className="empty-state">No uploads match your search and category filters. Try another title or clear the search.</div>}
             </div>
+            {visibleCandidates.length > discoveryLimit && (
+              <button className="secondary-button" onClick={() => setDiscoveryLimit(limit => limit + 120)}>
+                Show more uploads ({visibleCandidates.length - discoveryLimit} more)
+              </button>
+            )}
           </>
         )}
       </details>
