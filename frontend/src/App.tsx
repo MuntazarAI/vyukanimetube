@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, CSSProperties } from 'react'
 import WatchSection from './WatchSection'
 import AnimeDetailPage from './AnimeDetailPage'
-import { API_ROOT } from './config'
+import { API_ROOT, apiFetch } from './config'
 import {
   Search, Play, Sparkles, Bookmark,
   Globe2, ShieldCheck,
@@ -109,7 +109,7 @@ function App() {
     const controller = new AbortController()
     async function loadMetadataCatalog() {
       try {
-        const response = await fetch(`${API_ROOT}/metadata/catalog`, { signal: controller.signal })
+        const response = await apiFetch(`${API_ROOT}/metadata/catalog`, { signal: controller.signal })
         if (!response.ok) throw new Error(`Metadata API returned HTTP ${response.status}`)
         const data: { count: number; anime: MetadataAnime[]; source: string } = await response.json()
         if (!controller.signal.aborted) {
@@ -134,7 +134,7 @@ function App() {
       if (query.trim()) params.set('search', query.trim())
       if (genre !== 'All') params.set('genre', genre)
       try {
-        const response = await fetch(`${API_ROOT}/discovery/anime?${params.toString()}`, { signal: controller.signal })
+        const response = await apiFetch(`${API_ROOT}/discovery/anime?${params.toString()}`, { signal: controller.signal })
         if (!response.ok) throw new Error(`Anime discovery returned HTTP ${response.status}`)
         const data: { anime: MetadataAnime[]; has_next_page: boolean } = await response.json()
         if (!controller.signal.aborted) {
@@ -163,8 +163,8 @@ function App() {
     async function loadDiscoveryData() {
       try {
         const [rankingResponse, taxonomyResponse] = await Promise.all([
-          fetch(`${API_ROOT}/recommendations/rankings`, { signal: controller.signal }),
-          fetch(`${API_ROOT}/taxonomy`, { signal: controller.signal }),
+          apiFetch(`${API_ROOT}/recommendations/rankings`, { signal: controller.signal }),
+          apiFetch(`${API_ROOT}/taxonomy`, { signal: controller.signal }),
         ])
         if (!rankingResponse.ok || !taxonomyResponse.ok) throw new Error('Discovery API error')
         const rankingData = await rankingResponse.json()
@@ -192,7 +192,7 @@ function App() {
     ] as const
     void Promise.allSettled(shelfSorts.map(async ([key, sort]) => {
       const params = new URLSearchParams({ page: '1', per_page: '14', sort })
-      const response = await fetch(`${API_ROOT}/discovery/anime?${params.toString()}`, { signal: controller.signal })
+      const response = await apiFetch(`${API_ROOT}/discovery/anime?${params.toString()}`, { signal: controller.signal })
       if (!response.ok) throw new Error('Shelf unavailable')
       const data: { anime?: MetadataAnime[] } = await response.json()
       return [key, data.anime ?? []] as const
@@ -209,7 +209,7 @@ function App() {
     const controller = new AbortController()
     void (async () => {
       try {
-        const response = await fetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
+        const response = await apiFetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
         if (!response.ok || controller.signal.aborted) return
         const data = await response.json()
         let progress: Record<string, { seconds: number; duration: number; updatedAt?: number }> = {}
@@ -238,7 +238,7 @@ function App() {
     setRelatedTitle(item.title)
     setRelated([])
     try {
-      const response = await fetch(`${API_ROOT}/anime/${encodeURIComponent(item.anime_id)}/related`)
+      const response = await apiFetch(`${API_ROOT}/anime/${encodeURIComponent(item.anime_id)}/related`)
       if (!response.ok) throw new Error('Related anime request failed')
       const data = await response.json()
       setRelated(data.related ?? [])

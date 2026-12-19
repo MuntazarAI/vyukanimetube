@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Bookmark, CalendarDays, Clapperboard, ExternalLink, Play, Share2, Star, Tv } from 'lucide-react'
-import { API_ROOT } from './config'
+import { API_ROOT, apiFetch } from './config'
 
 interface Anime {
   id: string
@@ -135,7 +135,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
     if (!/^\d+$/.test(anime.source_id)) {
       return () => controller.abort()
     }
-    fetch(`${API_ROOT}/discovery/anime/${encodeURIComponent(anime.source_id)}/relations`, { signal: controller.signal })
+    apiFetch(`${API_ROOT}/discovery/anime/${encodeURIComponent(anime.source_id)}/relations`, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Franchise metadata unavailable')
         return response.json()
@@ -157,7 +157,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
+    apiFetch(`${API_ROOT}/canonical/watch?region=IN`, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Verified episode catalogue unavailable')
         return response.json()
