@@ -125,6 +125,7 @@ def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: i
             "score": round(item["averageScore"] / 10, 1) if isinstance(item.get("averageScore"), int) and not isinstance(item.get("averageScore"), bool) else None,
             "popularity": item.get("popularity") if isinstance(item.get("popularity"), int) and not isinstance(item.get("popularity"), bool) else None,
             "is_adult": item.get("isAdult") is True,
+            "age_rating": item.get("ageRating") if isinstance(item.get("ageRating"), str) else None,
             "cover_image": cover.get("extraLarge") or cover.get("large"),
             "banner_image": item.get("bannerImage"),
             "metadata_source": "AniList",

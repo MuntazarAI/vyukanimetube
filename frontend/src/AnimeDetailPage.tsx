@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Bookmark, CalendarDays, Clapperboard, ExternalLink, Play, Share2, Star, Tv } from 'lucide-react'
+import { ArrowLeft, Bookmark, CalendarDays, Clapperboard, ExternalLink, MoreVertical, Play, Plus, RotateCcw, Share2, Star, Tv } from 'lucide-react'
 import { API_ROOT, apiFetch } from './config'
 
 interface Anime {
@@ -16,6 +16,7 @@ interface Anime {
   score?: number | null
   popularity?: number | null
   is_adult?: boolean
+  age_rating?: string | null
   cover_image?: string | null
   banner_image?: string | null
   metadata_source: string
@@ -104,8 +105,10 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
     () => (/^\d+$/.test(anime.source_id) ? 'loading' : 'empty')
   )
   const [guideStatus, setGuideStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
-  const [showDetails, setShowDetails] = useState(true)
+  const [showDetails, setShowDetails] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [epMenuId, setEpMenuId] = useState<string | null>(null)
+  const [seasonMenuId, setSeasonMenuId] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [sortNewestFirst, setSortNewestFirst] = useState(false)
   const [episodeFilter, setEpisodeFilter] = useState<'all' | 'unwatched' | 'inprogress'>('all')
@@ -241,13 +244,12 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
     return { episode: firstUnwatched, label: anyWatched ? `Up Next E${firstUnwatched.episode_number}` : `Play E${firstUnwatched.episode_number}` }
   })()
 
-  function markSeriesWatched(watched: boolean) {
-    if (!guide) return
+  function markEpisodeList(list: CanonicalEpisode[], watched: boolean, updatedAt: number) {
     const next = { ...progress }
-    for (const episode of guide.episodes) {
+    for (const episode of list) {
       if (watched) {
         const duration = episode.duration_seconds && episode.duration_seconds > 0 ? episode.duration_seconds : 60
-        next[episode.id] = { seconds: duration, duration, updatedAt: Date.now() }
+        next[episode.id] = { seconds: duration, duration, updatedAt }
       } else {
         delete next[episode.id]
       }
@@ -256,6 +258,23 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
     try { localStorage.setItem('vyuk-watch-progress', JSON.stringify(next)) } catch { /* storage unavailable */ }
     window.dispatchEvent(new CustomEvent('vyuk-library-imported'))
     setMoreOpen(false)
+    setEpMenuId(null)
+    setSeasonMenuId(null)
+  }
+
+  function markSeriesWatched(watched: boolean, updatedAt: number) {
+    if (!guide) return
+    markEpisodeList(guide.episodes, watched, updatedAt)
+  }
+
+  function markSingleEpisode(episode: CanonicalEpisode, watched: boolean, updatedAt: number) {
+    markEpisodeList([episode], watched, updatedAt)
+  }
+
+  function copyEpisodeLink(episodeId: string) {
+    const text = `${window.location.href.split('#')[0]}#/watch/${episodeId}`
+    try { void navigator.clipboard?.writeText(text) } catch { /* clipboard unavailable */ }
+    setEpMenuId(null)
   }
 
   function copyShareLink() {
@@ -291,7 +310,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
           {episode.thumbnail_url
             ? <img src={episode.thumbnail_url} alt="" loading="lazy" />
             : <span className="episode-card-number">{episode.episode_number}</span>}
-          <span className="episode-play-circle"><Play size={20} fill="currentColor" /></span>
+          <span className="episode-play-circle">{state === 'watched' ? <RotateCcw size={20} /> : <Play size={20} fill="currentColor" />}</span>
           {episode.duration_seconds ? <span className="episode-duration-badge">{Math.round(episode.duration_seconds / 60)}m</span> : null}
           {state === 'watched' && <span className="episode-watched-badge">Watched</span>}
           {state === 'progress' && minutesLeft !== null && <span className="episode-left-badge">{minutesLeft}m left</span>}
@@ -330,15 +349,15 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
         <button className="detail-more-button" onClick={() => setMoreOpen(value => !value)} aria-haspopup="menu" aria-expanded={moreOpen}>⋮ MORE</button>
         {moreOpen && (
           <div className="detail-more-menu" role="menu">
-            <button role="menuitem" onClick={() => markSeriesWatched(true)}>Mark Series as Watched</button>
-            <button role="menuitem" onClick={() => markSeriesWatched(false)}>Mark Series as Unwatched</button>
+            <button role="menuitem" onClick={() => markSeriesWatched(true, Date.now())}>Mark Series as Watched</button>
+            <button role="menuitem" onClick={() => markSeriesWatched(false, Date.now())}>Mark Series as Unwatched</button>
           </div>
         )}
         <div className="detail-hero-content">
           <h1>{anime.title}</h1>
           <p className="detail-hero-meta">
-            {[anime.is_adult ? '18+' : null, anime.release_year, anime.format, anime.episodes ? `${anime.episodes} episodes` : null].filter(Boolean).join('  ·  ')}
-            {genres.length ? `  ·  ${genres.join(', ')}` : ''}
+            <span>{[anime.is_adult ? '18+' : anime.age_rating, anime.release_year, anime.format, anime.episodes ? `${anime.episodes} episodes` : null].filter(Boolean).join('  ·  ')}</span>
+            {genres.map(genre => onSelectGenre ? <span key={genre}> · <button type="button" className="genre-meta-link" onClick={() => onSelectGenre(genre)}>{genre}</button></span> : <span key={genre}> · {genre}</span>)}
           </p>
           <div className="detail-score" role="radiogroup" aria-label="Rate this anime">
             {[0, 1, 2, 3, 4].map(index => (
@@ -376,8 +395,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
             <button className="secondary-button" onClick={copyShareLink}><Share2 size={14} /> {copied ? 'Link Copied' : 'Share'}</button>
           </div>
           <div className="detail-hero-bottom">
-            <p className="detail-hero-synopsis">{anime.description || 'A synopsis has not been supplied by the metadata provider yet.'}</p>
-            {showDetails && (
+            <p className={showDetails ? 'detail-hero-synopsis expanded' : 'detail-hero-synopsis'}>{anime.description || 'A synopsis has not been supplied by the metadata provider yet.'}</p>
               <div className="detail-hero-side">
                 <p><strong>Audio:</strong> {guideAudio.length ? guideAudio.map(languageLabel).join(', ') : 'No verified audio tracks yet'}</p>
                 <p><strong>Subtitles:</strong> {guideSubtitles.length ? guideSubtitles.map(languageLabel).join(', ') : 'No verified subtitle tracks yet'}</p>
@@ -385,7 +403,6 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
                 {genres.length > 0 && <p><strong>Genres:</strong> {genres.join(', ')}</p>}
                 <p><strong>Metadata:</strong> {anime.metadata_source}</p>
               </div>
-            )}
           </div>
           <button className="detail-toggle" onClick={() => setShowDetails(value => !value)}>{showDetails ? 'FEWER DETAILS' : 'MORE DETAILS'}</button>
         </div>
@@ -441,12 +458,34 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
                         <div className="season-controls">
                           <button className="season-control-button" onClick={() => setSortNewestFirst(value => !value)}>{sortNewestFirst ? 'NEWEST FIRST' : 'OLDEST FIRST'}</button>
                           <button className="season-control-button" onClick={() => setEpisodeFilter(filter => filter === 'all' ? 'unwatched' : filter === 'unwatched' ? 'inprogress' : 'all')}>FILTER: {episodeFilter === 'all' ? 'ALL' : episodeFilter === 'unwatched' ? 'UNWATCHED' : 'IN PROGRESS'}</button>
-                          <button className="season-control-button" onClick={() => markSeriesWatched(true)}>OPTIONS</button>
+                          <div className="season-options-wrap">
+                            <button className="season-control-button" aria-haspopup="menu" aria-expanded={seasonMenuId === group.season.id} onClick={() => setSeasonMenuId(current => current === group.season.id ? null : group.season.id)}>⋮ OPTIONS</button>
+                            {seasonMenuId === group.season.id && (
+                              <div className="episode-menu season-options-menu" role="menu">
+                                <button role="menuitem" onClick={() => markEpisodeList(collapsedEpisodes, true, Date.now())}>Mark season watched</button>
+                                <button role="menuitem" onClick={() => markEpisodeList(collapsedEpisodes, false, Date.now())}>Mark season unwatched</button>
+                                <button role="menuitem" onClick={() => markSeriesWatched(true, Date.now())}>Mark series watched</button>
+                                <button role="menuitem" onClick={() => markSeriesWatched(false, Date.now())}>Mark series unwatched</button>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                       {!collapsed && (
                         <>
-                          <div className="episode-card-grid">{visible.map(episode => renderEpisodeCard(episode))}</div>
+                          <div className="episode-card-grid">{visible.map(episode => (
+                            <div className="episode-card-wrap" key={episode.id}>
+                              {renderEpisodeCard(episode)}
+                              <button className="episode-kebab" aria-label={`Episode ${episode.episode_number} options`} aria-expanded={epMenuId === episode.id} onClick={() => setEpMenuId(current => current === episode.id ? null : episode.id)}><MoreVertical size={16} /></button>
+                              {epMenuId === episode.id && (
+                                <div className="episode-menu" role="menu">
+                                  <button role="menuitem" onClick={() => markSingleEpisode(episode, true, Date.now())}>Mark watched</button>
+                                  <button role="menuitem" onClick={() => markSingleEpisode(episode, false, Date.now())}>Mark unwatched</button>
+                                  <button role="menuitem" onClick={() => copyEpisodeLink(episode.id)}>Copy link</button>
+                                </div>
+                              )}
+                            </div>
+                          ))}</div>
                           {visible.length < sorted.length && (
                             <button className="show-more-button" onClick={() => setVisibleCounts(prev => ({ ...prev, [group.season.id]: visibleCount + 12 }))}>Show More</button>
                           )}
@@ -484,6 +523,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
                 })}>
                   {item.cover_image ? <img src={item.cover_image} alt="" loading="lazy" /> : <span className="franchise-card-placeholder"><Clapperboard size={22} /></span>}
                   <span className="franchise-card-copy"><small>{item.relation_type.replaceAll('_', ' ')}</small><strong>{item.title}</strong><em>{[item.format, item.release_year, item.score != null ? `${item.score}/10` : null].filter(Boolean).join(' · ') || 'Anime'}</em></span>
+                  <span className="franchise-overlay"><strong>{item.title}</strong><small>{[item.format, item.release_year, item.score != null ? `${item.score}/10 AniList` : null].filter(Boolean).join(' · ')}</small><span className="franchise-overlay-icons"><Play size={17} fill="currentColor" /><Bookmark size={16} /><Plus size={17} /></span></span>
                   <span className="franchise-card-arrow">›</span>
                 </button>
               ))}

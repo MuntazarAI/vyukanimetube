@@ -6,7 +6,7 @@ import { API_ROOT, GOOGLE_CLIENT_ID, STATIC_MODE, apiFetch } from './config'
 import {
   Search, Play, Sparkles, Bookmark,
   Globe2, ShieldCheck,
-  Clapperboard, Check, LogOut, Menu, Bell
+  Clapperboard, Check, LogOut, Menu, Bell, ChevronLeft, ChevronRight, Mic, Captions, Plus
 } from 'lucide-react'
 
 interface GoogleCredentialResponse { credential: string }
@@ -52,6 +52,7 @@ interface MetadataAnime {
   score?: number | null
   popularity?: number | null
   is_adult?: boolean
+  age_rating?: string | null
   cover_image?: string | null
   banner_image?: string | null
   metadata_source: string
@@ -81,6 +82,15 @@ interface HomeContinueItem {
 
 interface SiteNotification {
   episodeId: string; animeTitle: string; episodeNumber: number; airDate: string
+}
+
+interface NewEpisodeItem {
+  episodeId: string; animeTitle: string; episodeNumber: number; count: number
+  thumbnail: string | null; audio: string[]; subs: string[]
+}
+
+interface NewEpisodeDay {
+  date: string; isToday: boolean; items: NewEpisodeItem[]
 }
 
 interface Ranking {
@@ -121,6 +131,9 @@ function App() {
   const [homeContinue, setHomeContinue] = useState<HomeContinueItem[]>([])
   const [notifications, setNotifications] = useState<SiteNotification[]>([])
   const [notifOpen, setNotifOpen] = useState(false)
+  const [playableInfo, setPlayableInfo] = useState<Record<string, { audio: string[]; subs: string[] }>>({})
+  const [newEpisodeDays, setNewEpisodeDays] = useState<NewEpisodeDay[]>([])
+  const [showAllNewDays, setShowAllNewDays] = useState(false)
   const canonicalRef = useRef<unknown>(null)
   const [discoveryHasNextPage, setDiscoveryHasNextPage] = useState(false)
   const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
@@ -422,6 +435,7 @@ function App() {
       episodes?: Array<Record<string, unknown>>
       anime?: Array<Record<string, unknown>>
       playable_episode_ids?: string[]
+      provider_offers?: Array<Record<string, unknown>>
     } | null
     if (!data) return
     let progress: Record<string, { seconds: number; duration: number; updatedAt?: number }> = {}
@@ -454,6 +468,53 @@ function App() {
       })
     }
     home.sort((a, b) => b.updatedAt - a.updatedAt)
+    const offerByEpisode = new Map<string, Record<string, unknown>>()
+    for (const offer of (Array.isArray(data.provider_offers) ? data.provider_offers : [])) offerByEpisode.set(String(offer.episode_id ?? ''), offer)
+    const langInfo = new Map<string, { audio: Set<string>; subs: Set<string> }>()
+    for (const episode of episodes) {
+      if (!playable.has(String(episode.id ?? ''))) continue
+      const title = animeById.get(String(episode.anime_id ?? ''))
+      if (!title) continue
+      const key = normalize(title)
+      const entry = langInfo.get(key) ?? { audio: new Set<string>(), subs: new Set<string>() }
+      const offer = offerByEpisode.get(String(episode.id ?? ''))
+      for (const lang of (offer?.audio_languages as string[] | undefined) ?? []) entry.audio.add(lang)
+      for (const lang of (offer?.subtitle_languages as string[] | undefined) ?? []) entry.subs.add(lang)
+      langInfo.set(key, entry)
+    }
+    setPlayableInfo(Object.fromEntries([...langInfo.entries()].map(([k, v]) => [k, { audio: [...v.audio], subs: [...v.subs] }])))
+    const datedAll = episodes.filter(ep => playable.has(String(ep.id ?? '')) && typeof ep.air_date === 'string' && ep.air_date)
+    const byDate = new Map<string, Array<Record<string, unknown>>>()
+    for (const ep of datedAll) {
+      const date = String(ep.air_date)
+      const arr = byDate.get(date) ?? []
+      arr.push(ep)
+      byDate.set(date, arr)
+    }
+    const todayStr = new Date().toISOString().slice(0, 10)
+    setNewEpisodeDays([...byDate.keys()].sort((a, b) => b.localeCompare(a)).slice(0, 4).map(date => {
+      const perAnime = new Map<string, Array<Record<string, unknown>>>()
+      for (const ep of byDate.get(date) ?? []) {
+        const aid = String(ep.anime_id ?? '')
+        const arr = perAnime.get(aid) ?? []
+        arr.push(ep)
+        perAnime.set(aid, arr)
+      }
+      const items = [...perAnime.values()].map(list => {
+        const latest = [...list].sort((a, b) => Number(b.episode_number ?? 0) - Number(a.episode_number ?? 0))[0]
+        const offer = offerByEpisode.get(String(latest.id ?? ''))
+        return {
+          episodeId: String(latest.id ?? ''),
+          animeTitle: animeById.get(String(latest.anime_id ?? '')) ?? 'Anime',
+          episodeNumber: Number(latest.episode_number ?? 0),
+          count: list.length,
+          thumbnail: typeof latest.thumbnail_url === 'string' ? latest.thumbnail_url : null,
+          audio: Array.isArray(offer?.audio_languages) ? (offer.audio_languages as string[]) : [],
+          subs: Array.isArray(offer?.subtitle_languages) ? (offer.subtitle_languages as string[]) : [],
+        }
+      }).sort((a, b) => b.count - a.count || a.animeTitle.localeCompare(b.animeTitle))
+      return { date, isToday: date === todayStr, items }
+    }))
     setContinueByTitle(byTitle)
     setHomeContinue(home.slice(0, 12).map(item => ({
       episodeId: item.episodeId, animeTitle: item.animeTitle, episodeNumber: item.episodeNumber,
@@ -533,6 +594,20 @@ function App() {
   const heroContinue = heroItem
     ? Object.entries(continueByTitle).find(([title]) => [heroItem.title, ...(heroItem.alternative_titles ?? [])].some(value => normalizeHeroTitle(value) === title))?.[1]
     : undefined
+  const heroPlayableInfo = heroItem ? (() => {
+    for (const t of [heroItem.title, ...(heroItem.alternative_titles ?? [])]) {
+      const found = playableInfo[normalizeHeroTitle(t)]
+      if (found) return found
+    }
+    return null
+  })() : null
+  function playableLangsFor(item: MetadataAnime) {
+    for (const t of [item.title, ...(item.alternative_titles ?? [])]) {
+      const found = playableInfo[normalizeHeroTitle(t)]
+      if (found) return found
+    }
+    return null
+  }
   useEffect(() => {
     if (heroSlides.length < 2) return
     const timer = window.setInterval(() => { if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setHeroIndex(index => index + 1) }, 6000)
@@ -785,8 +860,18 @@ function App() {
             <h1>
               {heroItem?.title ?? "Your next anime adventure."}
             </h1>
-            {heroItem && <p className="hero-meta-line">{[heroItem.release_year, heroItem.format, heroItem.episodes ? `${heroItem.episodes} episodes` : null, ...(heroItem.genres ?? []).slice(0, 3)].filter(Boolean).join(' · ')}</p>}
-            <p>
+            {heroItem && (
+              <p className="hero-meta-line">
+                {heroItem.is_adult ? <span className="age-badge">18+</span> : heroItem.age_rating ? <span className="age-badge">{heroItem.age_rating}</span> : null}
+                <span>{[heroItem.release_year, heroItem.format, heroItem.episodes ? `${heroItem.episodes} episodes` : null].filter(Boolean).join(' · ')}</span>
+                {heroPlayableInfo?.audio.map(lang => <span className="lang-badge" key={`ha-${lang}`}>{lang.toUpperCase()} audio</span>)}
+                {heroPlayableInfo?.subs.map(lang => <span className="lang-badge" key={`hs-${lang}`}>{lang.toUpperCase()} CC</span>)}
+                {(heroItem.genres ?? []).slice(0, 4).map(genre => (
+                  <button key={genre} type="button" className="genre-meta-link" onClick={() => { setGenre(genre); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>{genre}</button>
+                ))}
+              </p>
+            )}
+            <p className="hero-synopsis">
               {heroItem?.description?.slice(0, 260) ?? "Explore anime and discover officially authorised places to watch."}
             </p>
             <div className="hero-buttons">
@@ -801,9 +886,8 @@ function App() {
                   View Details
                 </button>
               )}
-              <button className="secondary-button" disabled={!heroItem} onClick={() => heroItem && toggleSaved(heroItem.id)} aria-label={heroItem && saved.includes(heroItem.id) ? 'Remove from My List' : 'Add to My List'}>
-                <Bookmark size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-                {heroItem && saved.includes(heroItem.id) ? 'Saved' : 'My List'}
+              <button className={`hero-bookmark-button${heroItem && saved.includes(heroItem.id) ? ' saved' : ''}`} disabled={!heroItem} onClick={() => heroItem && toggleSaved(heroItem.id)} aria-pressed={heroItem ? saved.includes(heroItem.id) : undefined} aria-label={heroItem && saved.includes(heroItem.id) ? 'Remove from My List' : 'Add to My List'}>
+                <Bookmark size={18} fill={heroItem && saved.includes(heroItem.id) ? 'currentColor' : 'none'} />
               </button>
             </div>
             {heroSlides.length > 1 && (
@@ -814,10 +898,16 @@ function App() {
               </div>
             )}
           </div>
+          {heroSlides.length > 1 && (
+            <>
+              <button className="hero-arrow hero-arrow-prev" aria-label="Previous featured" onClick={() => setHeroIndex(index => (index - 1 + heroSlides.length) % heroSlides.length)}><ChevronLeft size={22} /></button>
+              <button className="hero-arrow hero-arrow-next" aria-label="Next featured" onClick={() => setHeroIndex(index => (index + 1) % heroSlides.length)}><ChevronRight size={22} /></button>
+            </>
+          )}
         </section>
 
         {[
-          { key: 'trending', label: 'Trending Now', sub: 'What fans are watching right now.' },
+          { key: 'trending', label: 'Trending Anime in India', sub: 'What fans are watching right now.' },
           { key: 'popular', label: 'Most Popular', sub: 'All-time favourites.' },
           { key: 'top', label: 'Top Rated', sub: 'Highest rated by fans.' },
         ].filter(shelf => (shelves[shelf.key]?.length ?? 0) > 0).map((shelf, shelfIndex) => (
@@ -826,9 +916,17 @@ function App() {
             <div className="poster-shelf-row">
               {(shelves[shelf.key] ?? []).map(item => (
                 <button className="poster-shelf-card" key={item.id} onClick={() => openDetail(item)}>
+                  {saved.includes(item.id) && <span className="poster-ribbon" aria-hidden="true"><Bookmark size={12} fill="currentColor" /></span>}
                   {item.cover_image && <img src={item.cover_image} alt={item.title + ' poster'} loading="lazy" />}
+                  <span className="poster-hover"><strong>{item.title}</strong><small>{item.description ? `${item.description.slice(0, 140)}…` : ''}</small><span className="franchise-overlay-icons"><Play size={16} fill="currentColor" /><Bookmark size={15} /><Plus size={16} /></span></span>
                   <strong>{item.title}</strong>
                   <small>{[item.release_year, item.format, item.episodes ? `${item.episodes} episodes` : null].filter(Boolean).join(' · ')}</small>
+                  {(() => { const info = playableLangsFor(item); return info ? (
+                    <span className="poster-lang-line">
+                      {info.audio.map(lang => <span key={`a-${lang}`}>{lang.toUpperCase()} <Mic size={11} /></span>)}
+                      {info.subs.map(lang => <span key={`s-${lang}`}>{lang.toUpperCase()} <Captions size={11} /></span>)}
+                    </span>
+                  ) : null })()}
                 </button>
               ))}
             </div>
@@ -845,16 +943,55 @@ function App() {
         ))}
 
 
+        {newEpisodeDays.length > 0 && (
+          <section className="section" aria-label="New Episodes">
+            <div className="section-heading new-episodes-head">
+              <div><h2>New Episodes</h2><p>Latest episodes added from official sources, grouped by release day.</p></div>
+              <button className="release-calendar-link" onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>VIEW RELEASE CALENDAR ›</button>
+            </div>
+            {(showAllNewDays ? newEpisodeDays : newEpisodeDays.slice(0, 1)).map(group => (
+              <div key={group.date}>
+                <h3 className="new-episodes-day-title">{group.isToday ? 'Today' : new Date(`${group.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</h3>
+                <div className="new-episodes-grid">
+                  {group.items.map(item => (
+                    <button className="new-episode-row" key={item.episodeId} onClick={() => { window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: item.episodeId } })); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                      <span className={`new-episode-thumb${item.count > 1 ? ' stacked' : ''}`}>{item.thumbnail && <img src={item.thumbnail} alt="" loading="lazy" decoding="async" />}</span>
+                      <span className="new-episode-copy">
+                        <strong>{item.animeTitle}</strong>
+                        <small>{item.count > 1 ? `${item.count} Episodes` : `Episode ${item.episodeNumber}`}</small>
+                        <span className="episode-card-badges">
+                          {item.audio.map(lang => <span className="lang-badge" key={`a-${lang}`}>{lang.toUpperCase()} audio</span>)}
+                          {item.subs.map(lang => <span className="lang-badge" key={`s-${lang}`}>{lang.toUpperCase()} CC</span>)}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {newEpisodeDays.length > 1 && (
+              <button className="show-more-pill" onClick={() => setShowAllNewDays(value => !value)}>{showAllNewDays ? 'Show Less' : 'Show More'}</button>
+            )}
+          </section>
+        )}
+
         {(shelves.trending?.length ?? 0) > 0 && (
-          <section className="section" aria-label="Top 10">
+          <section className="section" id="top10" aria-label="Top 10">
             <div className="section-heading"><div><h2>Top 10 in India</h2><p>What fans are watching right now.</p></div></div>
             <div className="top10-row">
               {(shelves.trending ?? []).slice(0, 10).map((item, index) => (
                 <button className="top10-card" key={item.id} onClick={() => openDetail(item)}>
                   <span className="top10-rank" aria-hidden="true">{index + 1}</span>
+                  {saved.includes(item.id) && <span className="poster-ribbon" aria-hidden="true"><Bookmark size={12} fill="currentColor" /></span>}
                   {item.cover_image && <img src={item.cover_image} alt={item.title + ' poster'} loading="lazy" />}
                   <strong>{item.title}</strong>
                   <small>{[item.release_year, item.format].filter(Boolean).join(' · ')}</small>
+                  {(() => { const info = playableLangsFor(item); return info ? (
+                    <span className="poster-lang-line">
+                      {info.audio.map(lang => <span key={`a-${lang}`}>{lang.toUpperCase()} <Mic size={11} /></span>)}
+                      {info.subs.map(lang => <span key={`s-${lang}`}>{lang.toUpperCase()} <Captions size={11} /></span>)}
+                    </span>
+                  ) : null })()}
                 </button>
               ))}
             </div>
@@ -862,7 +999,7 @@ function App() {
         )}
 
         {homeContinue.length > 0 && (
-          <section className="section" aria-label="Continue Watching">
+          <section className="section" id="continue-watching" aria-label="Continue Watching">
             <div className="section-heading"><div><h2>Continue Watching</h2><p>Pick up right where you left off.</p></div></div>
             <div className="continue-home-row">
               {homeContinue.map(item => (
@@ -1112,10 +1249,35 @@ function App() {
         </div>
       </main>
 
-      <footer>
-        <div className="brand">VYUK<span>ANIME</span>TUBE</div>
-        <div>Discover responsibly. Watch officially.</div>
-        <div>Independent project · 2026</div>
+      <footer className="site-footer">
+        <div className="footer-brand-row">
+          <div className="brand">VYUK<span>ANIME</span>TUBE</div>
+          <div>Discover responsibly. Watch officially.</div>
+        </div>
+        <div className="footer-columns">
+          <div>
+            <h3>Browse</h3>
+            <button onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>New Episodes</button>
+            <button onClick={() => document.getElementById('top10')?.scrollIntoView({ behavior: 'smooth' })}>Top 10 in India</button>
+            <button onClick={() => document.getElementById('continue-watching')?.scrollIntoView({ behavior: 'smooth' })}>Continue Watching</button>
+            <button onClick={() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' })}>My Library</button>
+            <button onClick={() => document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' })}>Categories</button>
+          </div>
+          <div>
+            <h3>Genres</h3>
+            {availableGenres.slice(1, 9).map(genre => (
+              <button key={genre} onClick={() => { setGenre(genre); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>{genre}</button>
+            ))}
+          </div>
+          <div>
+            <h3>Project</h3>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="https://github.com/MuntazarAI/vyukanimetube" target="_blank" rel="noreferrer">GitHub repository</a>
+            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top</button>
+          </div>
+        </div>
+        <div className="footer-bottom">Independent project · 2026 · Videos play from official YouTube sources only.</div>
       </footer>
     </div>
   )

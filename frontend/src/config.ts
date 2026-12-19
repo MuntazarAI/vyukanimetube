@@ -90,6 +90,7 @@ function shapeMedia(item: Record<string, unknown>): Record<string, unknown> | nu
     score: scoreRaw !== undefined ? Math.round((scoreRaw / 10) * 10) / 10 : null,
     popularity: asNumber(item.popularity) ?? null,
     is_adult: item.isAdult === true,
+    age_rating: typeof item.ageRating === 'string' ? item.ageRating : null,
     cover_image: asString(cover.extraLarge) ?? asString(cover.large) ?? null,
     banner_image: asString(item.bannerImage) ?? null,
     metadata_source: 'AniList',
