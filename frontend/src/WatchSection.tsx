@@ -103,7 +103,7 @@ function cleanVideoTitle(title: string) {
     .trim() || title
 }
 
-export default function WatchSection() {
+export default function WatchSection({ focused = false }: { focused?: boolean }) {
   const [episodes, setEpisodes] = useState<WatchEpisode[]>([])
   const [pendingEpisodeId, setPendingEpisodeId] = useState('')
   const [lastEpisode, setLastEpisode] = useState(() => { try { return localStorage.getItem('vyuk-last-episode') ?? '' } catch { return '' } })
@@ -425,8 +425,8 @@ export default function WatchSection() {
         </div>
       )}
 
-      {resumeEpisode && !selected && <button className="genre-chip resume-last-episode" onClick={() => chooseEpisode(resumeEpisode)}>Continue {resumeEpisode.anime_title} · {resumeEpisode.season_title} · EP {resumeEpisode.episode_number}{progress[resumeEpisode.id] ? ` · ${formatPlaybackTime(progress[resumeEpisode.id].seconds)} / ${formatPlaybackTime(progress[resumeEpisode.id].duration)}` : ''}</button>}
-      {continueWatching.length > 0 && (
+      {!focused && resumeEpisode && !selected && <button className="genre-chip resume-last-episode" onClick={() => chooseEpisode(resumeEpisode)}>Continue {resumeEpisode.anime_title} · {resumeEpisode.season_title} · EP {resumeEpisode.episode_number}{progress[resumeEpisode.id] ? ` · ${formatPlaybackTime(progress[resumeEpisode.id].seconds)} / ${formatPlaybackTime(progress[resumeEpisode.id].duration)}` : ''}</button>}
+      {!focused && continueWatching.length > 0 && (
         <div className="continue-watching-shelf" aria-label="Continue watching">
           <h3>Continue watching</h3>
           <div className="continue-watching-items">
@@ -448,7 +448,7 @@ export default function WatchSection() {
           </div>
         </div>
       )}
-      {episodes.some(episode => episode.air_date) && (
+      {!focused && episodes.some(episode => episode.air_date) && (
         <div className="continue-watching-shelf" aria-label="New episodes">
           <h3>New episodes</h3>
           <div className="release-calendar" role="group" aria-label="Filter new episodes by release day">
@@ -586,11 +586,11 @@ export default function WatchSection() {
             {prevEpisode && renderNextPrevCard(prevEpisode, 'PREVIOUS EPISODE')}
             <button className="see-more-episodes-button" onClick={() => document.getElementById('watch-library-list')?.scrollIntoView({ behavior: 'smooth' })}>SEE MORE EPISODES</button>
             <h3>Series library · {groupedEpisodes.length}</h3>
-            <div className="watch-library-toolbar" id="watch-library-list">
+            {!focused && <div className="watch-library-toolbar" id="watch-library-list">
               <label className="watch-search"><Search size={17} /><input aria-label="Search playable episodes" placeholder="Search playable anime" value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} /></label>
               <label className="watch-sort"><span>Series</span><select value={effectiveSeriesId} onChange={event => { setSeriesFilter(event.target.value); setSeasonFilter('') }}><option value="">All series</option>{groupedEpisodes.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}</select></label>
               {seriesFilter && <label className="watch-sort"><span>Season</span><select value={seasonFilter} onChange={event => setSeasonFilter(event.target.value)}><option value="">All seasons</option>{Array.from(new Map(episodes.filter(ep => ep.anime_id === seriesFilter).map(ep => [ep.season_id || '__none', ep.season_title])).entries()).map(([id, title]) => <option key={id} value={id}>{title}</option>)}</select></label>}
-            </div>
+            </div>}
             {groupedEpisodes.map(group => {
               if (effectiveSeriesId && group.id !== effectiveSeriesId) return null
               const matching = group.episodes.filter(episode => (!activeSeasonFilter || (episode.season_id || '__none') === activeSeasonFilter) && visibleEpisodes.some(visible => visible.id === episode.id))
@@ -631,7 +631,7 @@ export default function WatchSection() {
         </div>
       )}
 
-      <details className="discovery-queue developer-tools" onToggle={event => { if (event.currentTarget.open) setDiscoveryOpened(true) }}>
+      {!focused && (<details className="discovery-queue developer-tools" onToggle={event => { if (event.currentTarget.open) setDiscoveryOpened(true) }}>
         <summary>Catalogue discovery and review</summary>
         <form
           className="watch-link-form"
@@ -764,7 +764,7 @@ export default function WatchSection() {
             )}
           </>
         )}
-      </details>
+      </details>)}
     </section>
   )
 }

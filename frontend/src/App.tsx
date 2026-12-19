@@ -20,6 +20,20 @@ declare global {
   }
 }
 
+type RouteName = 'home' | 'anime' | 'watch' | 'browse' | 'categories' | 'calendar' | 'manga' | 'library' | 'settings'
+
+function parseRouteName(hash: string): RouteName {
+  if (hash.startsWith('#/watch/')) return 'watch'
+  if (hash.startsWith('#/anime/')) return 'anime'
+  if (hash === '#/browse') return 'browse'
+  if (hash === '#/categories') return 'categories'
+  if (hash === '#/calendar' || hash === '#/new') return 'calendar'
+  if (hash === '#/manga') return 'manga'
+  if (hash === '#/library') return 'library'
+  if (hash === '#/settings') return 'settings'
+  return 'home'
+}
+
 function readStoredProgress(): Record<string, unknown> {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem('vyuk-watch-progress') ?? '{}')
@@ -86,7 +100,7 @@ interface HomeContinueItem {
 }
 
 interface SiteNotification {
-  episodeId: string; animeTitle: string; episodeNumber: number; airDate: string
+  episodeId: string; animeTitle: string; episodeNumber: number; airDate: string; thumbnail?: string | null
 }
 
 interface NewEpisodeItem {
@@ -141,9 +155,11 @@ function App() {
   const [showAllNewDays, setShowAllNewDays] = useState(false)
   const [mangaItems, setMangaItems] = useState<MetadataAnime[]>([])
   const [categoriesOpen, setCategoriesOpen] = useState(false)
+  const [calendarByWeekday, setCalendarByWeekday] = useState<Record<number, SiteNotification[]>>({})
   const canonicalRef = useRef<unknown>(null)
   const [discoveryHasNextPage, setDiscoveryHasNextPage] = useState(false)
   const [detailAnime, setDetailAnime] = useState<MetadataAnime | null>(null)
+  const [routeName, setRouteName] = useState<RouteName>(() => parseRouteName(window.location.hash))
 
   function openDetail(item: MetadataAnime) {
     setDetailAnime(item)
@@ -154,6 +170,18 @@ function App() {
   function closeDetail() {
     setDetailAnime(null)
     if (window.location.hash !== '#/') window.history.pushState(null, '', '#/')
+    setRouteName('home')
+  }
+
+  function goRoute(hash: string) {
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash)
+    setRouteName(parseRouteName(hash))
+    window.scrollTo({ top: 0 })
+  }
+
+  function playEpisodeAndGo(episodeId: string) {
+    goRoute(`#/watch/${episodeId}`)
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId } })), 150)
   }
   const [rankings, setRankings] = useState<Ranking[]>([])
   const [taxonomy, setTaxonomy] = useState<TaxonomyTag[]>([])
@@ -314,10 +342,12 @@ function App() {
   useEffect(() => {
     const applyHash = () => {
       const hash = window.location.hash
+      setRouteName(parseRouteName(hash))
       const watchMatch = hash.match(/^#\/watch\/([^/]+)$/)
       if (watchMatch) {
         setDetailAnime(null)
-        window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: decodeURIComponent(watchMatch[1]) } }))
+        const episodeId = decodeURIComponent(watchMatch[1])
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId } })), 150)
         return
       }
       const animeMatch = hash.match(/^#\/anime\/([^/]+)$/)
@@ -452,6 +482,21 @@ function App() {
     return () => controller.abort()
   }, [])
 
+  useEffect(() => {
+    if (routeName !== 'manga') return
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const params = new URLSearchParams({ page: '1', per_page: '50', sort: 'TRENDING_DESC', media_type: 'MANGA' })
+        const response = await apiFetch(`${API_ROOT}/discovery/anime?${params.toString()}`, { signal: controller.signal })
+        if (!response.ok || controller.signal.aborted) return
+        const data = await response.json() as { anime?: MetadataAnime[] }
+        if (!controller.signal.aborted) setMangaItems(data.anime ?? [])
+      } catch { /* manga page is optional */ }
+    })()
+    return () => controller.abort()
+  }, [routeName])
+
   const rebuildContinueExtras = useCallback(() => {
     const data = canonicalRef.current as {
       episodes?: Array<Record<string, unknown>>
@@ -537,6 +582,24 @@ function App() {
       }).sort((a, b) => b.count - a.count || a.animeTitle.localeCompare(b.animeTitle))
       return { date, isToday: date === todayStr, items }
     }))
+    const weekdayItems: Record<number, SiteNotification[]> = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] }
+    const seenCalendar = new Set<string>()
+    for (const ep of [...datedAll].sort((a, b) => String(b.air_date).localeCompare(String(a.air_date)))) {
+      const key = `${String(ep.anime_id ?? '')}:${String(ep.episode_number ?? '')}`
+      if (seenCalendar.has(key)) continue
+      seenCalendar.add(key)
+      const wd = new Date(`${String(ep.air_date)}T12:00:00`).getDay()
+      if (weekdayItems[wd].length < 20) {
+        weekdayItems[wd].push({
+          episodeId: String(ep.id ?? ''),
+          animeTitle: animeById.get(String(ep.anime_id ?? '')) ?? 'Anime',
+          episodeNumber: Number(ep.episode_number ?? 0),
+          airDate: String(ep.air_date),
+          thumbnail: typeof ep.thumbnail_url === 'string' ? ep.thumbnail_url : null,
+        })
+      }
+    }
+    setCalendarByWeekday(weekdayItems)
     setContinueByTitle(byTitle)
     setHomeContinue(home.slice(0, 12).map(item => ({
       episodeId: item.episodeId, animeTitle: item.animeTitle, episodeNumber: item.episodeNumber,
@@ -735,7 +798,7 @@ function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell route-${routeName}`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="topbar">
         <button className="brand brand-button" onClick={() => { closeDetail(); window.scrollTo({ top: 0, behavior: 'smooth' }) }} aria-label="VyukAnimeTube home">
@@ -746,11 +809,11 @@ function App() {
         </button>
 
         <nav className="nav-links" aria-label="Primary">
-          <button className="active" onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>New</button>
-          <button onClick={() => { setDiscoverySort('POPULARITY_DESC'); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>
+          <button className="active" onClick={() => goRoute('#/calendar')}>New</button>
+          <button onClick={() => { setDiscoverySort('POPULARITY_DESC'); setDiscoveryPage(1); goRoute('#/browse') }}>
             Popular
           </button>
-          <button onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>
+          <button onClick={() => goRoute('#/calendar')}>
             Simulcast
           </button>
           <div className="categories-wrap">
@@ -760,8 +823,9 @@ function App() {
             {categoriesOpen && (
               <div className="categories-panel" role="menu" aria-label="Categories">
                 {availableGenres.slice(1, 19).map(genre => (
-                  <button key={genre} role="menuitem" onClick={() => { setCategoriesOpen(false); setGenre(genre); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>{genre}</button>
+                  <button key={genre} role="menuitem" onClick={() => { setCategoriesOpen(false); setGenre(genre); setDiscoveryPage(1); goRoute('#/browse') }}>{genre}</button>
                 ))}
+                <button className="categories-all-link" onClick={() => { setCategoriesOpen(false); goRoute('#/categories') }}>View all categories ›</button>
               </div>
             )}
           </div>
@@ -819,7 +883,7 @@ function App() {
             {notifOpen && (
               <div className="notif-panel" role="menu" aria-label="New episodes notifications">
                 {notifications.length === 0 ? <p className="player-note">No new episodes in the last week.</p> : notifications.map(item => (
-                  <button key={item.episodeId} role="menuitem" className="notif-item" onClick={() => { setNotifOpen(false); window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: item.episodeId } })); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                  <button key={item.episodeId} role="menuitem" className="notif-item" onClick={() => { setNotifOpen(false); playEpisodeAndGo(item.episodeId) }}>
                     <strong>{item.animeTitle}</strong>
                     <small>EP {item.episodeNumber} · {item.airDate}</small>
                   </button>
@@ -839,9 +903,9 @@ function App() {
               {userMenuOpen && (
                 <div className="user-menu-panel" role="menu" aria-label="Account menu">
                   <div className="user-menu-head"><strong>{authUser.name}</strong><small>{authUser.email}</small></div>
-                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' }) }}>My Library</button>
-                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); setSettingsOpen(true) }}>Settings</button>
-                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>Continue Watching</button>
+                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); goRoute('#/library') }}>My Library</button>
+                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); goRoute('#/settings') }}>Settings</button>
+                  <button role="menuitem" onClick={() => { setUserMenuOpen(false); goRoute('#/'); window.setTimeout(() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }), 80) }}>Continue Watching</button>
                   <button role="menuitem" onClick={() => { setUserMenuOpen(false); signOut() }}>Sign out</button>
                 </div>
               )}
@@ -855,12 +919,12 @@ function App() {
         </div>
         {menuOpen && (
           <div className="header-menu-panel" role="menu" aria-label="Site menu">
-            <button role="menuitem" onClick={() => { setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Home</button>
-            <button role="menuitem" onClick={() => { setMenuOpen(false); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>New Episodes</button>
-            <button role="menuitem" onClick={() => { setMenuOpen(false); setDiscoverySort('TRENDING_DESC'); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Trending Now</button>
-            <button role="menuitem" onClick={() => { setMenuOpen(false); setDiscoverySort('POPULARITY_DESC'); setDiscoveryPage(1); document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Popular</button>
-            <button role="menuitem" onClick={() => { setMenuOpen(false); document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' }) }}>Categories</button>
-            <button role="menuitem" onClick={() => { setMenuOpen(false); document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' }) }}>My Library ({saved.length})</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); goRoute('#/') }}>Home</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); goRoute('#/calendar') }}>New Episodes</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); setDiscoverySort('TRENDING_DESC'); setDiscoveryPage(1); goRoute('#/browse') }}>Trending Now</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); setDiscoverySort('POPULARITY_DESC'); setDiscoveryPage(1); goRoute('#/browse') }}>Popular</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); goRoute('#/categories') }}>Categories</button>
+            <button role="menuitem" onClick={() => { setMenuOpen(false); goRoute('#/library') }}>My Library ({saved.length})</button>
             <button role="menuitem" onClick={() => { setMenuOpen(false); setMobileSearchOpen(true) }}>Search anime</button>
           </div>
         )}
@@ -906,7 +970,7 @@ function App() {
             </p>
             <div className="hero-buttons">
               {heroContinue ? (
-                <button className="primary-button" onClick={() => { window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: heroContinue.episodeId } })); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                <button className="primary-button" onClick={() => playEpisodeAndGo(heroContinue.episodeId)}>
                   <Play size={15} style={{ verticalAlign: 'middle', marginRight: 7 }} />
                   Continue Watching E{heroContinue.episodeNumber}
                 </button>
@@ -985,7 +1049,7 @@ function App() {
                 <h3 className="new-episodes-day-title">{group.isToday ? 'Today' : new Date(`${group.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</h3>
                 <div className="new-episodes-grid">
                   {group.items.map(item => (
-                    <button className="new-episode-row" key={item.episodeId} onClick={() => { window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: item.episodeId } })); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                    <button className="new-episode-row" key={item.episodeId} onClick={() => playEpisodeAndGo(item.episodeId)}>
                       <span className={`new-episode-thumb${item.count > 1 ? ' stacked' : ''}`}>{item.thumbnail && <img src={item.thumbnail} alt="" loading="lazy" decoding="async" />}</span>
                       <span className="new-episode-copy">
                         <strong>{item.animeTitle}</strong>
@@ -1049,7 +1113,7 @@ function App() {
             <div className="section-heading"><div><h2>Continue Watching</h2><p>Pick up right where you left off.</p></div></div>
             <div className="continue-home-row">
               {homeContinue.map(item => (
-                <button className="continue-home-card" key={item.episodeId} onClick={() => { window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId: item.episodeId } })); document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }) }}>
+                <button className="continue-home-card" key={item.episodeId} onClick={() => playEpisodeAndGo(item.episodeId)}>
                   {item.thumbnail && <img src={item.thumbnail} alt="" loading="lazy" />}
                   <span className="continue-home-bar"><span style={{ width: `${item.percent}%` }} /></span>
                   <strong>{item.animeTitle}</strong>
@@ -1179,7 +1243,7 @@ function App() {
           )}
         </section>
 
-        <WatchSection />
+        {(routeName === 'home' || routeName === 'watch') && <WatchSection focused={routeName === 'watch'} />}
         {detailAnime && (
           <AnimeDetailPage
             key={detailAnime.id}
@@ -1226,6 +1290,91 @@ function App() {
             </div>
           </div>
         )}
+
+        <section className="section" id="calendar-page" aria-label="Release calendar">
+          <div className="section-heading"><div><h2>Release Calendar</h2><p>New episodes by release day, from official sources.</p></div></div>
+          {[1, 2, 3, 4, 5, 6, 0].map(day => (calendarByWeekday[day]?.length ?? 0) > 0 && (
+            <div key={day}>
+              <h3 className="new-episodes-day-title">{['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][day]}</h3>
+              <div className="new-episodes-grid">
+                {(calendarByWeekday[day] ?? []).map(item => (
+                  <button className="new-episode-row" key={item.episodeId} onClick={() => playEpisodeAndGo(item.episodeId)}>
+                    <span className="new-episode-thumb">{item.thumbnail && <img src={item.thumbnail} alt="" loading="lazy" decoding="async" />}</span>
+                    <span className="new-episode-copy">
+                      <strong>{item.animeTitle}</strong>
+                      <small>EP {item.episodeNumber} · {item.airDate}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          {Object.values(calendarByWeekday).every(items => items.length === 0) && <div className="empty-state">No dated episodes yet. New official uploads appear here by weekday.</div>}
+        </section>
+
+        <section className="section" id="categories-page" aria-label="Categories">
+          <div className="section-heading"><div><h2>Categories</h2><p>Browse anime by genre.</p></div></div>
+          <div className="genre-list">
+            {availableGenres.slice(1).map(genre => (
+              <button key={genre} className="genre-chip" onClick={() => { setGenre(genre); setDiscoveryPage(1); goRoute('#/browse') }}>{genre}</button>
+            ))}
+          </div>
+        </section>
+
+        <section className="section" id="manga-page" aria-label="Manga">
+          <div className="section-heading"><div><h2>Manga</h2><p>Trending manga from AniList. Read chapters on official sources.</p></div></div>
+          <div className="poster-shelf-row">
+            {mangaItems.map(item => (
+              <a className="poster-shelf-card" key={item.id} href={item.source_url} target="_blank" rel="noreferrer">
+                {item.cover_image && <img src={item.cover_image} alt={item.title + ' cover'} loading="lazy" decoding="async" />}
+                <strong>{item.title}</strong>
+                <small>{[item.chapters ? `${item.chapters} chapters` : null, item.volumes ? `${item.volumes} volumes` : null, item.format].filter(Boolean).join(' · ')}</small>
+              </a>
+            ))}
+          </div>
+          {mangaItems.length === 0 && <div className="empty-state">Loading trending manga…</div>}
+        </section>
+
+        <section className="section" id="settings-page" aria-label="Settings">
+          <div className="section-heading"><div><h2>Settings</h2><p>Preferences for this account.</p></div></div>
+          <div className="settings-page-grid">
+            <div className="settings-card">
+              <h3>Preferences</h3>
+              <label>Default subtitles
+                <select value={preferences.subtitle} onChange={event => updatePreferences({ ...preferences, subtitle: event.target.value })}>
+                  <option value="auto">Auto (English for Japanese audio)</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi</option>
+                  <option value="off">Off</option>
+                </select>
+              </label>
+              <label>Preferred audio
+                <select value={preferences.audio} onChange={event => updatePreferences({ ...preferences, audio: event.target.value })}>
+                  <option value="ja">Japanese first</option>
+                  <option value="hi">Hindi first</option>
+                </select>
+              </label>
+              <label>Notifications
+                <select value={preferences.notifications} onChange={event => updatePreferences({ ...preferences, notifications: event.target.value })}>
+                  <option value="on">On (new episode badge)</option>
+                  <option value="off">Off</option>
+                </select>
+              </label>
+              <p className="player-note">Saved on this device and synced to your account when signed in. Applies to episodes you open next.</p>
+            </div>
+            <div className="settings-card">
+              <h3>Account</h3>
+              {authUser ? (
+                <>
+                  <p><strong>{authUser.name}</strong><br />{authUser.email}</p>
+                  <button className="secondary-button" onClick={signOut}>Sign out</button>
+                </>
+              ) : (
+                <p>Not signed in. Use “Sign in with Google” in the header to sync your library and preferences.</p>
+              )}
+            </div>
+          </div>
+        </section>
 
         <section className="section" id="library">
           <div className="section-heading">
@@ -1309,11 +1458,11 @@ function App() {
         <div className="footer-columns">
           <div>
             <h3>Browse</h3>
-            <button onClick={() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' })}>New Episodes</button>
-            <button onClick={() => document.getElementById('top10')?.scrollIntoView({ behavior: 'smooth' })}>Top 10 in India</button>
-            <button onClick={() => document.getElementById('continue-watching')?.scrollIntoView({ behavior: 'smooth' })}>Continue Watching</button>
-            <button onClick={() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' })}>My Library</button>
-            <button onClick={() => document.getElementById('genres')?.scrollIntoView({ behavior: 'smooth' })}>Categories</button>
+            <button onClick={() => goRoute('#/calendar')}>New Episodes</button>
+            <button onClick={() => { goRoute('#/'); window.setTimeout(() => document.getElementById('top10')?.scrollIntoView({ behavior: 'smooth' }), 80) }}>Top 10 in India</button>
+            <button onClick={() => { goRoute('#/'); window.setTimeout(() => document.getElementById('continue-watching')?.scrollIntoView({ behavior: 'smooth' }), 80) }}>Continue Watching</button>
+            <button onClick={() => goRoute('#/library')}>My Library</button>
+            <button onClick={() => goRoute('#/categories')}>Categories</button>
           </div>
           <div>
             <h3>Genres</h3>

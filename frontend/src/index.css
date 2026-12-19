@@ -816,6 +816,18 @@ main { max-width:none; padding:0 6% 80px; }
 a.poster-shelf-card { display:block; text-decoration:none; color:inherit; }
 .player-frame { position:relative; }
 .skip-recap-button { position:absolute; right:14px; bottom:64px; z-index:6; background:#000a; border:1px solid #ffffff44; color:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:700; font-family:inherit; }
+.categories-all-link { grid-column:1/-1; border-top:1px solid #ffffff1a !important; margin-top:6px; padding-top:12px !important; color:#f47521 !important; font-weight:700; }
+.settings-page-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.settings-card { background:#17181d; border:1px solid #ffffff1a; border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:12px; }
+.settings-card h3 { margin:0; }
+.settings-card label { display:flex; flex-direction:column; gap:6px; font-weight:700; font-size:14px; }
+.settings-card select { background:#0b0b10; color:#fff; border:1px solid #ffffff24; border-radius:10px; padding:10px; font:inherit; }
+@media (max-width:700px) { .settings-page-grid { grid-template-columns:1fr; } }
+.route-browse main>.section, .route-library main>.section, .route-watch main>.section, .route-anime main>.section, .route-categories main>.section, .route-calendar main>.section, .route-manga main>.section, .route-settings main>.section { display:none; }
+.route-browse #metadata-catalog, .route-library #library, .route-calendar #calendar-page, .route-categories #categories-page, .route-manga #manga-page, .route-settings #settings-page { display:block; }
+.route-watch main>.watch-section { display:block; }
+.app-shell:not(.route-home) .hero { display:none; }
+.app-shell:not(.route-home) main>details, .app-shell:not(.route-home) .status-strip { display:none; }
 .season-toggle-button { text-transform:uppercase; font-weight:800; }
 .detail-star-button.average { color:#fff; }
 .filter-panel { min-width:220px; gap:10px; padding:12px; }
