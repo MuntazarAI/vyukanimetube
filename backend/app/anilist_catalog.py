@@ -27,6 +27,7 @@ query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [Media
       chapters
       volumes
       type
+      externalLinks { url site }
       status
       averageScore
       popularity
@@ -131,6 +132,11 @@ def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: i
             "chapters": item.get("chapters") if isinstance(item.get("chapters"), int) and not isinstance(item.get("chapters"), bool) else None,
             "volumes": item.get("volumes") if isinstance(item.get("volumes"), int) and not isinstance(item.get("volumes"), bool) else None,
             "media_type": item.get("type") if isinstance(item.get("type"), str) else normalized_media_type,
+            "external_links": [
+                {"url": link["url"], "site": link.get("site")}
+                for link in (item.get("externalLinks") or [])[:5]
+                if isinstance(link, dict) and isinstance(link.get("url"), str)
+            ],
             "status": item.get("status"),
             "score": round(item["averageScore"] / 10, 1) if isinstance(item.get("averageScore"), int) and not isinstance(item.get("averageScore"), bool) else None,
             "popularity": item.get("popularity") if isinstance(item.get("popularity"), int) and not isinstance(item.get("popularity"), bool) else None,

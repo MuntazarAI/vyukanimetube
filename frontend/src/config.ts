@@ -93,6 +93,7 @@ function shapeMedia(item: Record<string, unknown>): Record<string, unknown> | nu
     media_type: typeof item.type === 'string' ? item.type : null,
     chapters: typeof item.chapters === 'number' ? item.chapters : null,
     volumes: typeof item.volumes === 'number' ? item.volumes : null,
+    external_links: Array.isArray(item.externalLinks) ? item.externalLinks.filter((link: unknown): link is { url: string; site?: string } => typeof link === 'object' && link !== null && typeof (link as { url?: unknown }).url === 'string').slice(0, 5).map((link: { url: string; site?: string }) => ({ url: link.url, site: typeof link.site === 'string' ? link.site : undefined })) : [],
     age_rating: typeof item.ageRating === 'string' ? item.ageRating : null,
     cover_image: asString(cover.extraLarge) ?? asString(cover.large) ?? null,
     banner_image: asString(item.bannerImage) ?? null,
@@ -117,6 +118,7 @@ query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [Media
       chapters
       volumes
       type
+      externalLinks { url site }
       status
       averageScore
       popularity

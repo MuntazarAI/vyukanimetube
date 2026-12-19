@@ -756,6 +756,9 @@ body { background:#000; }
 .footer-columns button, .footer-columns a { display:block; background:none; border:none; color:#e8e8ef; text-decoration:none; padding:5px 0; cursor:pointer; font:inherit; font-size:14px; text-align:left; }
 .footer-columns button:hover, .footer-columns a:hover { color:#f47521; }
 .footer-bottom { margin-top:26px; padding-top:16px; border-top:1px solid #ffffff10; color:#8b8b9e; font-size:13px; }
+.route-home #metadata-catalog, .route-home #recommendations, .route-home #taxonomy, .route-home #genres, .route-home #library, .route-home main>details { display:none; }
+.status-strip { display:none; }
+.official-badge { display:inline-block; margin-top:8px; border:1px solid #f47521; color:#ffb37a; border-radius:999px; padding:2px 9px; font-size:11px; font-weight:700; width:fit-content; }
 @media (max-width:700px) { .footer-columns { grid-template-columns:1fr 1fr; } }
 .poster-shelf-card { overflow:hidden; }
 .poster-hover { position:absolute; inset:0; background:linear-gradient(0deg,#000e,#0005); display:flex; flex-direction:column; justify-content:flex-end; padding:12px; gap:6px; opacity:0; transition:opacity .18s; pointer-events:none; text-align:left; }

@@ -23,7 +23,7 @@ declare global {
 type RouteName = 'home' | 'anime' | 'watch' | 'browse' | 'categories' | 'calendar' | 'manga' | 'library' | 'settings'
 
 function parseRouteName(hash: string): RouteName {
-  if (hash.startsWith('#/watch/')) return 'watch'
+  if (hash.startsWith('#/watch/') || hash === '#/watch') return 'watch'
   if (hash.startsWith('#/anime/')) return 'anime'
   if (hash === '#/browse') return 'browse'
   if (hash === '#/categories') return 'categories'
@@ -70,6 +70,7 @@ interface MetadataAnime {
   media_type?: string | null
   chapters?: number | null
   volumes?: number | null
+  external_links?: Array<{ url: string; site?: string }>
   cover_image?: string | null
   banner_image?: string | null
   metadata_source: string
@@ -181,7 +182,7 @@ function App() {
 
   function playEpisodeAndGo(episodeId: string) {
     goRoute(`#/watch/${episodeId}`)
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId } })), 150)
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId } })), 300)
   }
   const [rankings, setRankings] = useState<Ranking[]>([])
   const [taxonomy, setTaxonomy] = useState<TaxonomyTag[]>([])
@@ -347,7 +348,7 @@ function App() {
       if (watchMatch) {
         setDetailAnime(null)
         const episodeId = decodeURIComponent(watchMatch[1])
-        window.setTimeout(() => window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId } })), 150)
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId } })), 300)
         return
       }
       const animeMatch = hash.match(/^#\/anime\/([^/]+)$/)
@@ -686,6 +687,15 @@ function App() {
     }
     return null
   })() : null
+  function mangaOfficialBadge(item: MetadataAnime) {
+    for (const link of item.external_links ?? []) {
+      const url = link.url.toLowerCase()
+      if (url.includes('mangaplus.shueisha.co.jp') || url.includes('viz.com') || url.includes('shonenjump.com')) return 'Shueisha / VIZ'
+      if (url.includes('webtoons.com') || url.includes('webtoon')) return 'WEBTOON'
+    }
+    return (item.external_links ?? []).length ? 'Official source' : null
+  }
+
   function playableLangsFor(item: MetadataAnime) {
     for (const t of [item.title, ...(item.alternative_titles ?? [])]) {
       const found = playableInfo[normalizeHeroTitle(t)]
@@ -1077,6 +1087,7 @@ function App() {
               {mangaItems.map(item => (
                 <a className="poster-shelf-card" key={item.id} href={item.source_url} target="_blank" rel="noreferrer">
                   {item.cover_image && <img src={item.cover_image} alt={item.title + ' cover'} loading="lazy" decoding="async" />}
+                  {mangaOfficialBadge(item) && <span className="official-badge">{mangaOfficialBadge(item)}</span>}
                   <strong>{item.title}</strong>
                   <small>{[item.chapters ? `${item.chapters} chapters` : null, item.volumes ? `${item.volumes} volumes` : null, item.format].filter(Boolean).join(' · ')}</small>
                 </a>
@@ -1243,7 +1254,7 @@ function App() {
           )}
         </section>
 
-        {(routeName === 'home' || routeName === 'watch') && <WatchSection focused={routeName === 'watch'} />}
+        {routeName === 'watch' && <WatchSection focused />}
         {detailAnime && (
           <AnimeDetailPage
             key={detailAnime.id}
@@ -1253,9 +1264,14 @@ function App() {
             onClose={closeDetail}
             onOpenRelated={relatedAnime => openDetail(relatedAnime as MetadataAnime)}
             onSelectGenre={genre => { closeDetail(); setGenre(genre); setDiscoveryPage(1); window.setTimeout(() => document.getElementById('metadata-catalog')?.scrollIntoView({ behavior: 'smooth' }), 80) }}
-            onFindEpisodes={() => {
-              closeDetail()
-              window.setTimeout(() => document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }), 80)
+            onFindEpisodes={episodeId => {
+              if (episodeId) {
+                closeDetail()
+                playEpisodeAndGo(episodeId)
+              } else {
+                closeDetail()
+                goRoute('#/watch')
+              }
             }}
           />
         )}
@@ -1327,6 +1343,7 @@ function App() {
             {mangaItems.map(item => (
               <a className="poster-shelf-card" key={item.id} href={item.source_url} target="_blank" rel="noreferrer">
                 {item.cover_image && <img src={item.cover_image} alt={item.title + ' cover'} loading="lazy" decoding="async" />}
+                {mangaOfficialBadge(item) && <span className="official-badge">{mangaOfficialBadge(item)}</span>}
                 <strong>{item.title}</strong>
                 <small>{[item.chapters ? `${item.chapters} chapters` : null, item.volumes ? `${item.volumes} volumes` : null, item.format].filter(Boolean).join(' · ')}</small>
               </a>

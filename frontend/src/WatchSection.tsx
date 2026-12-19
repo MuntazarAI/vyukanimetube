@@ -631,7 +631,7 @@ export default function WatchSection({ focused = false }: { focused?: boolean })
         </div>
       )}
 
-      {!focused && (<details className="discovery-queue developer-tools" onToggle={event => { if (event.currentTarget.open) setDiscoveryOpened(true) }}>
+      <details className="discovery-queue developer-tools" onToggle={event => { if (event.currentTarget.open) setDiscoveryOpened(true) }}>
         <summary>Catalogue discovery and review</summary>
         <form
           className="watch-link-form"
@@ -764,7 +764,7 @@ export default function WatchSection({ focused = false }: { focused?: boolean })
             )}
           </>
         )}
-      </details>)}
+      </details>
     </section>
   )
 }

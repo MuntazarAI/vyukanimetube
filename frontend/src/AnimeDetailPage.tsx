@@ -89,7 +89,7 @@ interface Props {
   saved: boolean
   onToggleSaved: () => void
   onClose: () => void
-  onFindEpisodes: () => void
+  onFindEpisodes: (episodeId?: string) => void
   onOpenRelated: (anime: Anime) => void
   onSelectGenre?: (genre: string) => void
 }
@@ -213,8 +213,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
   }, [guide])
 
   function playEpisode(episodeId: string) {
-    window.dispatchEvent(new CustomEvent('vyuk-play-episode', { detail: { episodeId } }))
-    onFindEpisodes()
+    onFindEpisodes(episodeId)
   }
 
   const LANGUAGE_LABELS: Record<string, string> = {
@@ -390,7 +389,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
             {nextTarget ? (
               <button className="primary-button" onClick={() => playEpisode(nextTarget.episode.id)}><Play size={15} fill="currentColor" /> {nextTarget.label}</button>
             ) : (
-              <button className="primary-button" onClick={onFindEpisodes}><Play size={15} fill="currentColor" /> Browse episodes</button>
+              <button className="primary-button" onClick={() => onFindEpisodes()}><Play size={15} fill="currentColor" /> Browse episodes</button>
             )}
             <button className="detail-bookmark-button" onClick={onToggleSaved} aria-label={saved ? 'Remove from My List' : 'Add to My List'} aria-pressed={saved}>
               <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} />
@@ -538,7 +537,7 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
           <div className="episode-availability-note">
             <strong>Playback and safety checks</strong>
             <p>Play buttons appear only for episodes with approved rights, India availability, audience suitability and embedding permission. Episode descriptions and artwork are shown only when supplied by reviewed records.</p>
-            <button className="secondary-button" onClick={onFindEpisodes}>Open full watch library <ExternalLink size={13} /></button>
+            <button className="secondary-button" onClick={() => onFindEpisodes()}>Open full watch library <ExternalLink size={13} /></button>
           </div>
         </section>
 
