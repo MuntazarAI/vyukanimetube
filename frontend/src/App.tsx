@@ -71,6 +71,7 @@ interface MetadataAnime {
   chapters?: number | null
   volumes?: number | null
   external_links?: Array<{ url: string; site?: string }>
+  streaming_episodes?: Array<{ url: string; site?: string; title?: string }>
   cover_image?: string | null
   banner_image?: string | null
   metadata_source: string

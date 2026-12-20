@@ -28,6 +28,7 @@ query ($page: Int, $perPage: Int, $search: String, $genre: String, $sort: [Media
       volumes
       type
       externalLinks { url site }
+      streamingEpisodes { site url title }
       status
       averageScore
       popularity
@@ -135,6 +136,15 @@ def discover_anime(search: str = "", genre: str = "", page: int = 1, per_page: i
             "external_links": [
                 {"url": link["url"], "site": link.get("site")}
                 for link in (item.get("externalLinks") or [])[:5]
+                if isinstance(link, dict) and isinstance(link.get("url"), str)
+            ],
+            "streaming_episodes": [
+                {
+                    "site": link.get("site") if isinstance(link.get("site"), str) else None,
+                    "url": link["url"],
+                    "title": link.get("title") if isinstance(link.get("title"), str) else None,
+                }
+                for link in (item.get("streamingEpisodes") or [])[:8]
                 if isinstance(link, dict) and isinstance(link.get("url"), str)
             ],
             "status": item.get("status"),

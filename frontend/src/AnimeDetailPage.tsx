@@ -22,6 +22,7 @@ interface Anime {
   metadata_source: string
   source_id: string
   source_url: string
+  streaming_episodes?: Array<{ url: string; site?: string; title?: string }>
 }
 
 interface CanonicalEpisode {
@@ -540,6 +541,21 @@ function AnimeDetailPage({ anime, saved, onToggleSaved, onClose, onFindEpisodes,
             <button className="secondary-button" onClick={() => onFindEpisodes()}>Open full watch library <ExternalLink size={13} /></button>
           </div>
         </section>
+
+        {anime.streaming_episodes && anime.streaming_episodes.length > 0 && (
+          <section className="detail-streaming">
+            <div className="detail-section-heading"><span>WATCH OFFICIALLY</span><h2>Official sources</h2></div>
+            <div className="streaming-links">
+              {anime.streaming_episodes.slice(0, 6).map((episode, index) => (
+                <a key={`${episode.url}-${index}`} href={episode.url} target="_blank" rel="noreferrer" className="streaming-link">
+                  <strong>{episode.title || 'Watch episode'}</strong>
+                  <small>{episode.site || 'Official source'} ↗</small>
+                </a>
+              ))}
+            </div>
+            <p className="franchise-disclaimer">These official links come from AniList metadata. Availability depends on the provider and your region.</p>
+          </section>
+        )}
 
         <section className="detail-franchise">
           <div className="detail-section-heading"><span>RELATED SERIES</span><h2>More Like This</h2></div>
