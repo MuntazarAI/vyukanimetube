@@ -831,6 +831,7 @@ a.poster-shelf-card { display:block; text-decoration:none; color:inherit; }
 .route-watch main>.watch-section { display:block; }
 .app-shell:not(.route-home) .hero { display:none; }
 .app-shell:not(.route-home) main>details, .app-shell:not(.route-home) .status-strip { display:none; }
+.route-home #settings-page, .route-home #calendar-page, .route-home #categories-page, .route-home #manga-page { display:none; }
 .season-toggle-button { text-transform:uppercase; font-weight:800; }
 .detail-star-button.average { color:#fff; }
 .filter-panel { min-width:220px; gap:10px; padding:12px; }
